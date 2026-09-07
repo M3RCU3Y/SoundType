@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "CC0 loud Olivetti College typewriter recording cut into compact per-key hits.",
   "license": "CC0 1.0. Source: Freesound sound 770623 by Spacekittycat.",
-  "tags": [
+  "previewImage": "preview.png","tags": [
     "typewriter",
     "olivetti",
     "loud",

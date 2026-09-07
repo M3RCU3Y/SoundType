@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "CC0 Chosic typewriter recording sliced into punchy desk-style one-shots.",
   "license": "Creative Commons CC0 Public Domain. Source: Chosic download-audio/54458.",
-  "tags": [
+  "previewImage": "preview.png","tags": [
     "typewriter",
     "desk",
     "typing",

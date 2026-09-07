@@ -136,7 +136,7 @@ public sealed class AudioProcessingTests
     }
 
     [Fact]
-    public void ThreeBandEqSampleProvider_ProcessesSamplesWithoutChangingReadCount()
+    public void MultiBandEqSampleProvider_ProcessesSamplesWithoutChangingReadCount()
     {
         ArraySampleProvider source = new(CreateSineWave(512));
         EqSettings settings = new()
@@ -146,7 +146,7 @@ public sealed class AudioProcessingTests
             MidGainDb = -2,
             TrebleGainDb = 4
         };
-        ThreeBandEqSampleProvider eq = new(source, settings);
+        MultiBandEqSampleProvider eq = new(source, settings);
         float[] buffer = new float[512];
 
         int read = eq.Read(buffer, 0, buffer.Length);
@@ -630,6 +630,80 @@ public sealed class AudioProcessingTests
         return samples;
     }
 
+    [Fact]
+    public async Task AudioEngine_ShrinkingVariationPoolImmediatelyUsesNewPool()
+    {
+        await using AudioEngine engine = new(new FakeAudioOutputDeviceFactory())
+        {
+            SampleVariationMode = SampleVariationMode.Natural,
+            SampleVariationAmount = 1
+        };
+        LoadedSoundPack pack = CreateLoadedPackWithSamples("pool", [[.1f, .1f], [.2f, .2f], [.3f, .3f], [.4f, .4f]]);
+        var samples = pack.Samples["normal"];
+        InvokeSelectSample(engine, pack.Metadata, "normal", samples);
+        InvokeSelectSample(engine, pack.Metadata, "normal", samples);
+        engine.SampleVariationMode = SampleVariationMode.Consistent;
+        engine.SampleVariationAmount = 0;
+        Assert.Same(samples[0], InvokeSelectSample(engine, pack.Metadata, "normal", samples));
+    }
+
+    [Fact]
+    public async Task AudioEngine_OverlayBypassesEqTrimAndPackPitch()
+    {
+        FakeAudioOutputDeviceFactory flat = new();
+        FakeAudioOutputDeviceFactory shaped = new();
+        await using AudioEngine flatEngine = new(flat);
+        await using AudioEngine shapedEngine = new(shaped)
+        {
+            Eq = new EqSettings { Enabled = true, BandGainsDb = Enumerable.Repeat(12.0, 10).ToList() }
+        };
+        LoadedSoundPack pack = CreateLoadedPack("overlay", CreateSineWave(1024));
+        pack.Metadata.Defaults.PitchVariation = .12;
+        flatEngine.LoadPack(pack);
+        shapedEngine.LoadPack(pack);
+        PlaybackRequest request = new() { BypassSoundShaping = true, SoundGroup = "normal", Key = new KeyIdentity("Enter", "Enter", KeyCategory.Special) };
+        Assert.True(flatEngine.TryPlay(request));
+        Assert.True(shapedEngine.TryPlay(request));
+        Assert.Equal(ReadOutput(flat.CreatedDevices.Single().Provider, 1024),
+                     ReadOutput(shaped.CreatedDevices.Single().Provider, 1024));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AudioEngine_FailedOutputStartupDisposesDevice(bool failInit)
+    {
+        FailingOutput device = new(failInit);
+        Assert.Throws<InvalidOperationException>(() => new AudioEngine(new SingleOutputFactory(device)));
+        Assert.Equal(1, device.DisposeCount);
+    }
+
+    [Fact]
+    public async Task AudioEngine_DisposalIsIdempotent()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        AudioEngine engine = new(factory);
+        await engine.DisposeAsync();
+        await engine.DisposeAsync();
+        Assert.Equal(1, factory.CreatedDevices.Single().DisposeCount);
+        Assert.False(engine.TryPlay(new PlaybackRequest { SoundGroup = "normal", Key = new KeyIdentity("A", "A", KeyCategory.Character) }));
+    }
+
+    private sealed class SingleOutputFactory(IAudioOutputDevice device) : IAudioOutputDeviceFactory
+    {
+        public IAudioOutputDevice Create() => device;
+    }
+
+    private sealed class FailingOutput(bool failInit) : IAudioOutputDevice
+    {
+        public int DisposeCount { get; private set; }
+        public PlaybackState PlaybackState => PlaybackState.Stopped;
+        public void Init(ISampleProvider provider) { if (failInit) throw new InvalidOperationException(); }
+        public void Play() => throw new InvalidOperationException();
+        public void Stop() { }
+        public void Dispose() => DisposeCount++;
+    }
+
     private static float[] ReadOutput(ISampleProvider provider, int count)
     {
         float[] buffer = new float[count];
@@ -728,6 +802,7 @@ public sealed class AudioProcessingTests
 
     private sealed class FakeAudioOutputDevice : IAudioOutputDevice
     {
+        public int DisposeCount { get; private set; }
         public PlaybackState PlaybackState { get; private set; } = PlaybackState.Stopped;
         public ISampleProvider Provider { get; private set; } = new ArraySampleProvider([], channels: 2);
 
@@ -742,7 +817,7 @@ public sealed class AudioProcessingTests
 
         public void MarkStopped() => PlaybackState = PlaybackState.Stopped;
 
-        public void Dispose() => PlaybackState = PlaybackState.Stopped;
+        public void Dispose() { DisposeCount++; PlaybackState = PlaybackState.Stopped; }
     }
 
     private sealed class ArraySampleProvider : ISampleProvider

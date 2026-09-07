@@ -3,6 +3,20 @@ namespace SoundType.Tests;
 public sealed class ReleaseReadinessTests
 {
     [Fact]
+    public void SettingsBindingDoesNotOverwriteSavedPlaybackPreferences()
+    {
+        string code = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "src", "SoundType.App", "MainWindow.xaml.cs"));
+        int start = code.IndexOf("private void BindSettingsToUi()", StringComparison.Ordinal);
+        int end = code.IndexOf("EnabledToggle.IsChecked", start, StringComparison.Ordinal);
+        string initialization = code[start..end];
+        Assert.DoesNotContain("_settings.MasterVolume =", initialization);
+        Assert.DoesNotContain("_settings.GroupVolumes.Normal =", initialization);
+        Assert.DoesNotContain("_settings.PitchVariation =", initialization);
+        Assert.DoesNotContain("_settings.StartHiddenInTray =", initialization);
+        Assert.DoesNotContain("ResolveMock", code);
+    }
+
+    [Fact]
     public void AppProject_DefinesPortableReleaseMetadataAndIcon()
     {
         string root = FindRepositoryRoot();

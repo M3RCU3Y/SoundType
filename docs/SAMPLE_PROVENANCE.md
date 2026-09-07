@@ -63,6 +63,31 @@ When adding or replacing samples, update the pack-local source file first, then 
 - `https://opengameart.org/content/pleasing-bell-sound-effect`
 - `https://opengameart.org/content/correct-bell`
 
+## September 2026 catalog additions
+
+Four additional CC0 recordings supply 16 distinct extracted keypresses each:
+
+| Folder | Recording | Author |
+| --- | --- | --- |
+| `Freesound-RoyalQuietDeLuxe` | https://freesound.org/people/videog/sounds/240839/ | videog |
+| `Freesound-SmithCorona` | https://freesound.org/people/escritor1/sounds/455044/ | escritor1 |
+| `Freesound-HHKBTopre` | https://freesound.org/people/grcekh/sounds/546164/ | grcekh |
+| `Freesound-IBMModelF` | https://freesound.org/people/Fractal_/sounds/500430/ | Fractal_ |
+
+These use the publicly available HQ MP3 previews, not lossless originals. Each
+pack's `SOURCE.txt` records the source hash and exact excerpt times. Samples are
+mono 44.1 kHz PCM16, high-pass filtered at 90 Hz, peak-normalized with headroom,
+and faded at the edges. No existing catalog samples were reused. The recordings
+do not identify individual keys, so special keys use the normal fallback.
+
+Enter overlays 13–16 add a reception bell by domrodrig and a bicycle bell by
+geraldfiebig, with a softer filtered version of each. See the overlay pack's
+`SOURCE.txt` for URLs, timing, and processing. Rebuild these additions with
+`tools/curate-recorded-packs.py` after placing the named HQ previews in
+`.external/catalog-expansion`; the script requires NumPy, SciPy and ffmpeg.
+
+Artwork provenance and the complete prompt set are in [PACK_ARTWORK.md](PACK_ARTWORK.md).
+
 ## Maintenance Notes
 
 - Keep `THIRD_PARTY_NOTICES.md` user-facing and concise.

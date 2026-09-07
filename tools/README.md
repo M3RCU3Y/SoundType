@@ -9,6 +9,7 @@ The tools folder holds developer utilities for sound packs and release packaging
 | `generate-original-sound-packs.ps1` | Legacy/dev fallback for generated WAV packs; current bundled packs favor sourced profiles |
 | `generate-placeholder-sounds.ps1` | Compatibility wrapper that calls the legacy generated-pack script |
 | `publish-portable.ps1` | Builds the Windows x64 portable output into `artifacts` |
+| `curate-recorded-packs.py` | Rebuilds the September 2026 CC0 keyboard/typewriter additions and four bell overlays; requires NumPy, SciPy, ffmpeg and the named source previews |
 
 ## Console Tools
 

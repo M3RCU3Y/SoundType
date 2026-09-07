@@ -317,13 +317,13 @@ public sealed class SoundPackTests
     }
 
     [Fact]
-    public void BuiltInSwitchPacks_HavePreviewPngArtwork()
+    public void BuiltInVisiblePacks_HavePreviewPngArtwork()
     {
         string packsRoot = Path.Combine(FindRepositoryRoot(), "assets", "packs");
         SoundPackLoader loader = new();
 
         IReadOnlyList<SoundPackMetadata> packs = loader.DiscoverPacks(packsRoot)
-            .Where(pack => pack.Tags.Any(tag => tag.Equals("switch", StringComparison.OrdinalIgnoreCase)))
+            .Where(pack => !pack.Tags.Any(tag => tag.Equals("hidden", StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
         Assert.NotEmpty(packs);

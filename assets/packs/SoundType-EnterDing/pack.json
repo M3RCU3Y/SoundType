@@ -2,7 +2,7 @@
   "id": "soundtype-enter-ding",
   "name": "SoundType Enter Ding",
   "author": "SoundType",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Hidden Enter ding options with processed CC0 typewriter line bells, warm desk bells, lower deep-bell coloring, and monotonic natural fades for the optional Enter ding overlay setting.",
   "license": "Processed CC0 source recordings. See SOURCE.txt and THIRD_PARTY_NOTICES.md.",
   "tags": [
@@ -24,7 +24,11 @@
       "normal/ding-09.wav",
       "normal/ding-10.wav",
       "normal/ding-11.wav",
-      "normal/ding-12.wav"
+      "normal/ding-12.wav",
+      "enter/ding-13.wav",
+      "enter/ding-14.wav",
+      "enter/ding-15.wav",
+      "enter/ding-16.wav"
     ],
     "enter": [
       "enter/ding-01.wav",
@@ -38,7 +42,11 @@
       "enter/ding-09.wav",
       "enter/ding-10.wav",
       "enter/ding-11.wav",
-      "enter/ding-12.wav"
+      "enter/ding-12.wav",
+      "enter/ding-13.wav",
+      "enter/ding-14.wav",
+      "enter/ding-15.wav",
+      "enter/ding-16.wav"
     ],
     "ding-01": [ "enter/ding-01.wav" ],
     "ding-02": [ "enter/ding-02.wav" ],
@@ -51,7 +59,11 @@
     "ding-09": [ "enter/ding-09.wav" ],
     "ding-10": [ "enter/ding-10.wav" ],
     "ding-11": [ "enter/ding-11.wav" ],
-    "ding-12": [ "enter/ding-12.wav" ]
+    "ding-12": [ "enter/ding-12.wav" ],
+    "ding-13": [ "enter/ding-13.wav" ],
+    "ding-14": [ "enter/ding-14.wav" ],
+    "ding-15": [ "enter/ding-15.wav" ],
+    "ding-16": [ "enter/ding-16.wav" ]
   },
   "keyOverrides": {
     "Enter": "enter"

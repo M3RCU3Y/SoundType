@@ -1567,7 +1567,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Toggle Listening" Foreground="{StaticResource MutedTextBrush}" FontSize="13" VerticalAlignment="Center"/>
                                 <Border Grid.Column="1" Background="#151C22" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="8,5">
-                                    <TextBlock Text="Ctrl + Alt + L" FontSize="12" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Text, ElementName=ToggleListeningHotkeyText}" FontSize="12" HorizontalAlignment="Center"/>
                                 </Border>
                             </Grid>
                             <Grid Margin="0,0,0,8">
@@ -1832,7 +1832,7 @@
                             BorderThickness="1"
                             CornerRadius="7">
                         <Grid>
-                            <TextBlock Text="Sort: Recently used"
+                            <TextBlock Text="Sort: Active first"
                                        FontSize="14"
                                        FontWeight="SemiBold"
                                        VerticalAlignment="Center"
@@ -2025,7 +2025,7 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="18,0,8,0" VerticalAlignment="Center">
                                     <TextBlock x:Name="SelectedPackNameText" FontSize="24" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock x:Name="SelectedPackAuthorText" Text="SoundType Team" FontSize="14" Foreground="{StaticResource MutedTextBrush}" Margin="0,8,0,10"/>
+                                    <TextBlock x:Name="SelectedPackAuthorText" Text="" FontSize="14" Foreground="{StaticResource MutedTextBrush}" Margin="0,8,0,10"/>
                                     <StackPanel Orientation="Horizontal">
                                         <Border Style="{StaticResource ChipBorderStyle}">
                                             <TextBlock x:Name="SelectedPackTypeText" FontSize="11" Foreground="{StaticResource MutedTextBrush}"/>
@@ -2059,17 +2059,17 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Size" FontSize="12" Foreground="{StaticResource MutedTextBrush}"/>
-                                    <TextBlock x:Name="SelectedPackSummarySizeText" Text="5.2 MB" FontSize="14" Margin="0,7,0,0"/>
+                                    <TextBlock x:Name="SelectedPackSummarySizeText" Text="" FontSize="14" Margin="0,7,0,0"/>
                                 </StackPanel>
                                 <Rectangle Grid.Column="1" Fill="#2C353D" Margin="10,0"/>
                                 <StackPanel Grid.Column="2" Margin="16,0,0,0">
                                     <TextBlock Text="Samples" FontSize="12" Foreground="{StaticResource MutedTextBrush}"/>
-                                    <TextBlock x:Name="SelectedPackSummarySamplesText" Text="1,248" FontSize="14" Margin="0,7,0,0"/>
+                                    <TextBlock x:Name="SelectedPackSummarySamplesText" Text="" FontSize="14" Margin="0,7,0,0"/>
                                 </StackPanel>
                                 <Rectangle Grid.Column="3" Fill="#2C353D" Margin="10,0"/>
                                 <StackPanel Grid.Column="4" Margin="16,0,0,0">
                                     <TextBlock Text="Keys" FontSize="12" Foreground="{StaticResource MutedTextBrush}"/>
-                                    <TextBlock x:Name="SelectedPackSummaryKeysText" Text="104 keys" FontSize="14" Margin="0,7,0,0"/>
+                                    <TextBlock x:Name="SelectedPackSummaryKeysText" Text="" FontSize="14" Margin="0,7,0,0"/>
                                 </StackPanel>
                                 <Rectangle Grid.Column="5" Fill="#2C353D" Margin="10,0"/>
                                 <StackPanel Grid.Column="6" Margin="16,0,0,0">
@@ -3597,7 +3597,7 @@
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock x:Name="SettingsActivePackSizeText" Text="5.2 MB" Foreground="{StaticResource MutedTextBrush}" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="SettingsActivePackSizeText" Text="" Foreground="{StaticResource MutedTextBrush}" FontSize="13" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <Button x:Name="SettingsChangePackButton"
                                             DockPanel.Dock="Right"
@@ -3648,18 +3648,18 @@
                                             <TextBlock Grid.Column="0" Text="&#xE9D2;" Style="{StaticResource SettingsIconTextStyle}" FontSize="18"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="Smooth pitch variation" Style="{StaticResource SettingsRowTitleStyle}"/>
-                                                <TextBlock Text="Add subtle pitch variation for realism" Style="{StaticResource SettingsRowDescriptionStyle}"/>
+                                                <TextBlock Text="Adjust pitch variation in Audio Effects" Style="{StaticResource SettingsRowDescriptionStyle}"/>
                                             </StackPanel>
-                                            <CheckBox Grid.Column="2" Style="{StaticResource SettingsSwitchStyle}" IsChecked="True" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="2" Content="Adjust" Click="ShowAudio_Click" VerticalAlignment="Center"/>
                                         </Grid>
                                         <Grid Grid.Row="3" Margin="2,0,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="&#xEC4A;" Style="{StaticResource SettingsIconTextStyle}" Foreground="{StaticResource MutedTextBrush}" FontSize="18"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="Low latency mode" Style="{StaticResource SettingsRowTitleStyle}"/>
-                                                <TextBlock Text="Reduce buffering for best responsiveness" Style="{StaticResource SettingsRowDescriptionStyle}"/>
+                                                <TextBlock Text="Audio buffering" Style="{StaticResource SettingsRowTitleStyle}"/>
+                                                <TextBlock Text="45 ms output buffer with three playback buffers" Style="{StaticResource SettingsRowDescriptionStyle}"/>
                                             </StackPanel>
-                                            <CheckBox Grid.Column="2" Style="{StaticResource SettingsSwitchStyle}" IsChecked="False" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="Automatic" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
                                         </Grid>
                                         <Rectangle Grid.Row="4" Fill="#2A343D"/>
                                         <Grid Grid.Row="5" Margin="0,14,0,0">
@@ -3898,7 +3898,7 @@
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="128"/></Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <TextBlock Text="Preview the selected bell" Style="{StaticResource SettingsRowTitleStyle}"/>
-                                                <TextBlock Text="Future ding packs will appear in this list automatically." Style="{StaticResource SettingsRowDescriptionStyle}"/>
+                                                <TextBlock Text="Choose a bell above, then preview it here." Style="{StaticResource SettingsRowDescriptionStyle}"/>
                                             </StackPanel>
                                             <Button Grid.Column="1" Height="34" Padding="10,0" Click="PreviewEnterDing_Click">
                                                 <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -3966,7 +3966,7 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="Waveform cache" Style="{StaticResource SettingsStorageLabelStyle}"/>
-                                            <TextBlock Text="84 MB" Style="{StaticResource SettingsStorageValueStyle}" Margin="0,2,0,8"/>
+                                            <TextBlock Text="In memory" Style="{StaticResource SettingsStorageValueStyle}" Margin="0,2,0,8"/>
                                             <Button x:Name="ClearWaveformCacheButton" Style="{StaticResource SettingsStorageActionButtonStyle}" Click="ClearWaveformCache_Click">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                     <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" Margin="0,0,9,0" Foreground="#D8DEE4"/>

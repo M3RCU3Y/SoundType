@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "CC0 short mechanical typewriter tap from BMacZero\u2019s mechanical sounds set.",
   "license": "CC0. Source: OpenGameArt Mechanical Sounds by BMacZero.",
-  "tags": [
+  "previewImage": "preview.png","tags": [
     "typewriter",
     "mechanical",
     "tap",

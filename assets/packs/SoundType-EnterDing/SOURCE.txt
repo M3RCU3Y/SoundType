@@ -9,3 +9,20 @@ Sources:
 - https://opengameart.org/content/correct-bell (bell.wav)
 License: Creative Commons 0 / public domain source recordings.
 Processing: Converted to mono 44.1 kHz 16-bit WAV, trimmed for Enter overlays, high/low-pass filtered where useful, lightly mixed with a typewriter carriage transient where useful, normalized with limiter headroom, and shaped with post-attack monotonic RMS decay plus fade-in/fade-out edges to avoid clicks, crackle, clipping, repeated-tail buildup, harsh ringing, or fade-then-swell tails. The classic typewriter bell keeps an extended residual ring tail with a steady decay, and the deep typewriter bell is pitched and filtered lower so it is distinct from the classic bell.
+
+September 2026 additions (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+Reception Bell (ding-13) and Felt Desk Bell (ding-15):
+Ringing bell - happy.wav by domrodrig
+https://freesound.org/people/domrodrig/sounds/116779/
+HQ preview excerpt: 0.24-2.85 seconds; felt variant 0.24-1.90 seconds.
+Silver Cycle Bell (ding-14) and Soft Cycle Chime (ding-16):
+Bicycle_Bell_from_BikeKitchen_Augsburg_10.wav by geraldfiebig
+https://freesound.org/people/geraldfiebig/sounds/323130/
+HQ preview excerpt: 0.055-2.80 seconds; soft variant 0.055-1.65 seconds.
+Downloaded publicly available HQ MP3 previews on 2026-09-07, not lossless originals.
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass, low-pass at 9/10/2.2/3.2 kHz,
+exponential ring attenuation, peak 0.6, 1.5 ms attack and 150 ms end fade.
+Reproduction: tools/curate-recorded-packs.py.
+deskbell.mp3 SHA256: 96BBA1A215F617781BD7DE83B924F8A6D67752146B984915C3A4D3FEA9E1A203
+bikebell.mp3 SHA256: 5CBB166D7EDA3C14E993FF35630C0CD4378A85378854541D6D309CE4152401AE

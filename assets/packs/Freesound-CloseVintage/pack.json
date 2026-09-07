@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "CC0 close-mic vintage typewriter foley with focused key, space, and carriage sounds.",
   "license": "CC0 1.0. Source: Freesound sound 801118 by nvmbky.",
-  "tags": [
+  "previewImage": "preview.png","tags": [
     "typewriter",
     "foley",
     "close",

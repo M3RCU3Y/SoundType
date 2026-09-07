@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "CC0 old typewriter key clusters cut into tight one-shots from slow and fast typing passes.",
   "license": "CC0 1.0. Source: Freesound sound 164807 by exterminat.",
-  "tags": [
+  "previewImage": "preview.png","tags": [
     "typewriter",
     "mechanical",
     "old",

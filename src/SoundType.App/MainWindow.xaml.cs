@@ -49,7 +49,11 @@ public partial class MainWindow : Window
         new("ding-09", "Pleasing Star Bell"),
         new("ding-10", "Warm Desk Bell"),
         new("ding-11", "Round Desk Bell"),
-        new("ding-12", "Deep Typewriter Bell")
+        new("ding-12", "Deep Typewriter Bell"),
+        new("ding-13", "Reception Bell"),
+        new("ding-14", "Silver Cycle Bell"),
+        new("ding-15", "Felt Desk Bell"),
+        new("ding-16", "Soft Cycle Chime")
     ];
     private static readonly IReadOnlyList<SampleVariationModeListItem> SampleVariationModes =
     [
@@ -713,26 +717,6 @@ public partial class MainWindow : Window
 
     private void BindSettingsToUi()
     {
-        if (_settings.MasterVolume > 0.98)
-        {
-            _settings.MasterVolume = 0.72;
-        }
-
-        if (_settings.GroupVolumes.Normal > 0.98 &&
-            _settings.GroupVolumes.Enter > 0.98 &&
-            _settings.GroupVolumes.Space > 0.98 &&
-            _settings.GroupVolumes.Backspace > 0.98 &&
-            _settings.GroupVolumes.Tab > 0.98)
-        {
-            _settings.GroupVolumes.Normal = 0.72;
-            _settings.GroupVolumes.Enter = 0.80;
-            _settings.GroupVolumes.Space = 0.65;
-            _settings.GroupVolumes.Backspace = 0.70;
-            _settings.GroupVolumes.Tab = 0.60;
-        }
-
-        _settings.PitchVariation = 0.0;
-        _settings.StartHiddenInTray = true;
         _settings.Pan.Normalize();
 
         EnabledToggle.IsChecked = _settings.Enabled;
@@ -1019,8 +1003,8 @@ public partial class MainWindow : Window
 
     private void RefreshStartupStatus()
     {
-        StartupStatusText.Foreground = (MediaBrush)FindResource("AccentHoverBrush");
-        StartupStatusText.Text = "Enabled";
+        StartupStatusText.Foreground = (MediaBrush)FindResource(_settings.StartWithWindows ? "AccentHoverBrush" : "MutedTextBrush");
+        StartupStatusText.Text = _settings.StartWithWindows ? "Enabled" : "Disabled";
         RefreshTrayStartupIcons();
     }
 
@@ -1059,18 +1043,14 @@ public partial class MainWindow : Window
             return;
         }
 
-        SoundPackMetadata? settingsDisplayPack = _packs.FirstOrDefault(pack =>
-            pack.Id.Equals(AppSettings.DefaultSoundPackId, StringComparison.OrdinalIgnoreCase) ||
-            pack.Name.Equals("Alpaca Switches", StringComparison.OrdinalIgnoreCase))
-            ?? _activePack;
-
-        SettingsActivePackNameText.Text = settingsDisplayPack?.Name ?? "Alpaca Switches";
+        SoundPackMetadata? settingsDisplayPack = _activePack;
+        PackListItem? settingsItem = settingsDisplayPack is null ? null : new(settingsDisplayPack);
+        SettingsActivePackNameText.Text = settingsItem?.Name ?? "No pack selected";
         if (SettingsActivePackTypeText is not null)
         {
-            SettingsActivePackTypeText.Text = "Mechanical";
+            SettingsActivePackTypeText.Text = settingsItem?.TypeLabel ?? "";
         }
-
-        SettingsActivePackSizeText.Text = "5.2 MB";
+        SettingsActivePackSizeText.Text = settingsItem?.DetailLine ?? "";
         SettingsActivePackPreviewImage.Source = settingsDisplayPack is null ? null : CreatePackPreviewImageSource(settingsDisplayPack);
         PacksFolderPathText.Text = _selectedPacksFolder ?? _packsRoot;
         SettingsPacksInstalledText.Text = _packs.Count.ToString();
@@ -3567,106 +3547,24 @@ public partial class MainWindow : Window
     {
         public SoundPackMetadata Metadata { get; } = metadata;
         public bool IsFavorite { get; } = isFavorite;
-        public string Name => ResolveMockName(Metadata);
-        public string Description => ResolveMockDescription(Metadata);
-        public string TypeLabel => ResolveMockTypeLabel(Metadata);
-        public string TagsText => ResolveMockTraitLabel(Metadata) is string trait
-            ? trait
-            : Metadata.Tags.Count == 0
+        public string Name => Metadata.Name;
+        public string Description => Metadata.Description;
+        public string TypeLabel => ResolveTypeLabel(Metadata);
+        public string TagsText => Metadata.Tags.Count == 0
             ? TypeLabel
             : string.Join(" / ", Metadata.Tags.Take(3).Select(tag => tag.ToUpperInvariant()));
-        public string TraitLabel => ResolveMockTraitLabel(Metadata) ?? ResolveTraitLabel(Metadata);
-        public string DetailLine => ResolveMockSize(Metadata) ?? FormatBytes(GetDirectorySize(Metadata.FolderPath));
-        public string AuthorLine => ResolveMockAuthor(Metadata);
-        public int SampleCount => ResolveMockSampleCount(Metadata) ?? Metadata.Groups.Values.Sum(files => files.Count);
-        public string KeyCountText => ResolveMockKeyCount(Metadata) ??
-            (Metadata.KeyOverrides.Count == 0
-            ? "104 keys"
+        public string TraitLabel => ResolveTraitLabel(Metadata);
+        public string DetailLine => FormatBytes(GetDirectorySize(Metadata.FolderPath));
+        public string AuthorLine => string.IsNullOrWhiteSpace(Metadata.Author) ? "Unknown author" : Metadata.Author;
+        public int SampleCount => Metadata.Groups.Values.SelectMany(files => files).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        public string KeyCountText => (Metadata.KeyOverrides.Count == 0
+            ? "All keys"
             : $"{Metadata.KeyOverrides.Count:N0} custom");
         public string? PreviewImagePath => ResolvePackPreviewImagePath(Metadata);
         public string FavoriteGlyph => IsFavorite ? "★" : "☆";
         public string FavoriteToolTip => IsFavorite ? "Remove from favorites" : "Add to favorites";
 
         public override string ToString() => Name;
-
-        public static int MockOrder(SoundPackMetadata metadata) =>
-            metadata.Id.ToLowerInvariant() switch
-            {
-                AppSettings.DefaultSoundPackId => 0,
-                "fs-close-vintage-typewriter" => 1,
-                "ksp-holy-panda" => 2,
-                "mv-cream-full-travel" => 3,
-                "mv-mxblue-full-travel" => 4,
-                "ksp-opera-gx" => 5,
-                _ => 100
-            };
-
-        private static string ResolveMockName(SoundPackMetadata metadata) =>
-            metadata.Id.ToLowerInvariant() switch
-            {
-                "fs-close-vintage-typewriter" => "Royal Quiet De Luxe",
-                "mv-cream-full-travel" => "NovelKeys Cream",
-                "mv-mxblue-full-travel" => "MX Blue Full Travel",
-                "ksp-opera-gx" => "Opera GX",
-                _ => metadata.Name
-            };
-
-        private static string ResolveMockDescription(SoundPackMetadata metadata) =>
-            metadata.Id.Equals(AppSettings.DefaultSoundPackId, StringComparison.OrdinalIgnoreCase)
-                ? "Smooth and creamy linear switch with a clean, consistent bottom-out."
-                : metadata.Description;
-
-        private static string? ResolveMockTraitLabel(SoundPackMetadata metadata) =>
-            metadata.Id.ToLowerInvariant() switch
-            {
-                AppSettings.DefaultSoundPackId => "Linear",
-                "fs-close-vintage-typewriter" => "Quiet",
-                "ksp-holy-panda" => "Tactile",
-                "mv-cream-full-travel" => "Linear",
-                "mv-mxblue-full-travel" => "Clicky",
-                "ksp-opera-gx" => "Synthetic",
-                _ => null
-            };
-
-        private static string ResolveMockTypeLabel(SoundPackMetadata metadata) =>
-            metadata.Id.ToLowerInvariant() switch
-            {
-                AppSettings.DefaultSoundPackId or "ksp-holy-panda" or "mv-cream-full-travel" or "mv-mxblue-full-travel" => "Mechanical",
-                "fs-close-vintage-typewriter" => "Typewriter",
-                "ksp-opera-gx" => "Digital",
-                _ => ResolveTypeLabel(metadata)
-            };
-
-        private static string? ResolveMockSize(SoundPackMetadata metadata) =>
-            metadata.Id.ToLowerInvariant() switch
-            {
-                AppSettings.DefaultSoundPackId => "5.2 MB",
-                "fs-close-vintage-typewriter" => "8.7 MB",
-                "ksp-holy-panda" => "6.1 MB",
-                "mv-cream-full-travel" => "4.8 MB",
-                "mv-mxblue-full-travel" => "6.9 MB",
-                "ksp-opera-gx" => "3.3 MB",
-                _ => null
-            };
-
-        private static string ResolveMockAuthor(SoundPackMetadata metadata) =>
-            metadata.Id.ToLowerInvariant() switch
-            {
-                AppSettings.DefaultSoundPackId or "fs-close-vintage-typewriter" or "ksp-holy-panda" or "mv-mxblue-full-travel" => "SoundType Team",
-                "mv-cream-full-travel" => "Community Pack",
-                "ksp-opera-gx" => "Opera GX Team",
-                _ => string.IsNullOrWhiteSpace(metadata.Author) ? "Unknown author" : metadata.Author
-            };
-
-        private static int? ResolveMockSampleCount(SoundPackMetadata metadata) =>
-            metadata.Id.Equals(AppSettings.DefaultSoundPackId, StringComparison.OrdinalIgnoreCase)
-                ? 1248
-                : null;
-
-        private static string? ResolveMockKeyCount(SoundPackMetadata metadata) =>
-            metadata.Id.Equals(AppSettings.DefaultSoundPackId, StringComparison.OrdinalIgnoreCase)
-                ? "104 keys"
-                : null;
 
         private static string ResolveTypeLabel(SoundPackMetadata metadata)
         {
@@ -3697,7 +3595,7 @@ public partial class MainWindow : Window
                 !tag.Equals("mechanical", StringComparison.OrdinalIgnoreCase));
 
             return string.IsNullOrWhiteSpace(tag)
-                ? "Linear"
+                ? "General"
                 : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(tag.Replace('-', ' '));
         }
     }
@@ -3708,15 +3606,12 @@ public partial class MainWindow : Window
             ?? (PacksList.SelectedItem as PackListItem)?.Metadata.Id
             ?? AppSettings.DefaultSoundPackId;
 
-        string? priorityPackId = preferredPackId
-            ?? AppSettings.DefaultSoundPackId
-            ?? _settings.ActiveSoundPackId;
+        string? priorityPackId = preferredPackId ?? _settings.ActiveSoundPackId;
 
         List<PackListItem> visiblePacks = _packs
             .Where(PackMatchesCurrentFilters)
             .Select(pack => new PackListItem(pack, _settings.FavoriteSoundPackIds.Contains(pack.Id)))
-            .OrderBy(item => PackListItem.MockOrder(item.Metadata))
-            .ThenBy(item => !string.IsNullOrWhiteSpace(priorityPackId) &&
+            .OrderBy(item => !string.IsNullOrWhiteSpace(priorityPackId) &&
                 item.Metadata.Id.Equals(priorityPackId, StringComparison.OrdinalIgnoreCase)
                     ? 0
                     : 1)
@@ -3884,12 +3779,8 @@ public partial class MainWindow : Window
         SelectedPackTraitText.Text = item.TraitLabel;
         SelectedPackDescriptionText.Text = item.Description;
         SelectedPackPreviewImage.Source = CreatePackPreviewImageSource(pack);
-        SelectedPackVersionText.Text = pack.Id.Equals(AppSettings.DefaultSoundPackId, StringComparison.OrdinalIgnoreCase)
-            ? "1.2.0"
-            : string.IsNullOrWhiteSpace(pack.Version) ? "1.0.0" : pack.Version;
-        SelectedPackReleasedText.Text = pack.Id.Equals(AppSettings.DefaultSoundPackId, StringComparison.OrdinalIgnoreCase)
-            ? "Apr 12, 2024"
-            : GetPackReleasedDate(pack);
+        SelectedPackVersionText.Text = string.IsNullOrWhiteSpace(pack.Version) ? "Not specified" : pack.Version;
+        SelectedPackReleasedText.Text = "Not specified";
         SelectedPackSizeText.Text = item.DetailLine;
         SelectedPackSummarySizeText.Text = item.DetailLine;
         SelectedPackSamplesText.Text = item.SampleCount.ToString("N0");
@@ -3898,9 +3789,7 @@ public partial class MainWindow : Window
         SelectedPackSummaryKeysText.Text = item.KeyCountText;
         SelectedPackCompatibilityText.Text = "All keyboards";
         SelectedPackSummaryCompatibilityText.Text = "All keyboards";
-        SelectedPackNotesText.Text = pack.Id.Equals(AppSettings.DefaultSoundPackId, StringComparison.OrdinalIgnoreCase)
-            ? "Recorded with a Shure SM57.\nNo EQ or compression."
-            : BuildPackNotes(pack);
+        SelectedPackNotesText.Text = BuildPackNotes(pack);
         RefreshSelectedPackFavoriteButton(pack);
         RefreshWaveformPreview(pack);
     }
@@ -3914,17 +3803,6 @@ public partial class MainWindow : Window
             ? new SolidColorBrush(MediaColor.FromRgb(248, 201, 90))
             : (MediaBrush)FindResource("MutedTextBrush");
         SelectedPackFavoriteButton.ToolTip = isFavorite ? "Remove from favorites" : "Add to favorites";
-    }
-
-    private static string GetPackReleasedDate(SoundPackMetadata pack)
-    {
-        if (!Directory.Exists(pack.FolderPath))
-        {
-            return "--";
-        }
-
-        DateTime timestamp = Directory.GetLastWriteTime(pack.FolderPath);
-        return timestamp == DateTime.MinValue ? "--" : timestamp.ToString("MMM d, yyyy");
     }
 
     private static string BuildPackNotes(SoundPackMetadata pack)

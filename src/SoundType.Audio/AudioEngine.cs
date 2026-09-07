@@ -23,13 +23,12 @@ public sealed class AudioEngine : IAsyncDisposable
     private readonly WaveFormat _playbackFormat = WaveFormat.CreateIeeeFloatWaveFormat(44100, 2);
     private readonly MixingSampleProvider _mixer;
     private readonly StereoOutputMeterSampleProvider _outputMeter;
-    private readonly ISampleProvider _outputSource;
     private IAudioOutputDevice _output;
     private EqSettings _eq = CreateEqSnapshot(new EqSettings());
     private PanSettings _pan = CreatePanSnapshot(new PanSettings());
     private double _eqOutputTrim = 1.0;
     private LoadedSoundPack? _activePack;
-    private bool _disposed;
+    private volatile bool _disposed;
 
     public AudioEngine()
         : this(new WaveOutAudioOutputDeviceFactory())
@@ -41,7 +40,6 @@ public sealed class AudioEngine : IAsyncDisposable
         _outputFactory = outputFactory;
         _mixer = new MixingSampleProvider(_playbackFormat) { ReadFully = true };
         _outputMeter = new StereoOutputMeterSampleProvider(new SoftLimiterSampleProvider(_mixer));
-        _outputSource = _outputMeter;
         _output = CreateAndStartOutput();
     }
 
@@ -132,8 +130,6 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
-    public bool TryEnqueue(PlaybackRequest request) => TryPlay(request);
-
     public bool TryPlay(PlaybackRequest request)
     {
         if (_disposed)
@@ -196,11 +192,11 @@ public sealed class AudioEngine : IAsyncDisposable
         bool bypassSoundShaping = request.BypassSoundShaping;
         EqSettings eq = _eq;
         PanSettings panSettings = _pan;
-        double eqOutputTrim = _eqOutputTrim;
+        double eqOutputTrim = bypassSoundShaping ? 1.0 : _eqOutputTrim;
         double masterVolume = MasterVolume;
         double pitchVariation = bypassSoundShaping ? 0.0 : PitchVariation;
 
-        double pitchFactor = ResolvePitchFactor(pitchVariation, pack.Metadata.Defaults.PitchVariation);
+        double pitchFactor = bypassSoundShaping ? 1.0 : ResolvePitchFactor(pitchVariation, pack.Metadata.Defaults.PitchVariation);
         ISampleProvider sampleProvider = Math.Abs(pitchFactor - 1.0) > 0.001
             ? new PitchVariationSampleProvider(sample, pitchFactor)
             : new LoadedSoundSampleProvider(sample);
@@ -327,7 +323,7 @@ public sealed class AudioEngine : IAsyncDisposable
 
         lock (_roundRobin)
         {
-            int next = _roundRobin.TryGetValue(groupKey, out int value) ? value : 0;
+            int next = _roundRobin.TryGetValue(groupKey, out int value) ? value % poolSize : 0;
             _roundRobin[groupKey] = (next + 1) % poolSize;
             return samples[next];
         }
@@ -346,7 +342,7 @@ public sealed class AudioEngine : IAsyncDisposable
         string roundRobinKey = $"{metadata.Id}:{group}";
         lock (_roundRobin)
         {
-            int next = _roundRobin.TryGetValue(roundRobinKey, out int value) ? value : 0;
+            int next = _roundRobin.TryGetValue(roundRobinKey, out int value) ? value % samples.Count : 0;
             _roundRobin[roundRobinKey] = (next + 1) % samples.Count;
             return samples[next];
         }
@@ -506,25 +502,50 @@ public sealed class AudioEngine : IAsyncDisposable
                 _roundRobin.Remove(key);
             }
         }
+        lock (_lastSampleByGroup)
+        {
+            foreach (string key in _lastSampleByGroup.Keys.Where(key => key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToList())
+            {
+                _lastSampleByGroup.Remove(key);
+            }
+        }
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        _disposed = true;
-        await Task.Yield();
         lock (_outputLock)
         {
-            _output.Stop();
-            _output.Dispose();
+            if (_disposed)
+            {
+                return ValueTask.CompletedTask;
+            }
+            _disposed = true;
+            try
+            {
+                _output.Stop();
+            }
+            finally
+            {
+                _output.Dispose();
+            }
         }
+        return ValueTask.CompletedTask;
     }
 
     private IAudioOutputDevice CreateAndStartOutput()
     {
         IAudioOutputDevice output = _outputFactory.Create();
-        output.Init(_outputSource);
-        output.Play();
-        return output;
+        try
+        {
+            output.Init(_outputMeter);
+            output.Play();
+            return output;
+        }
+        catch
+        {
+            output.Dispose();
+            throw;
+        }
     }
 
     private bool EnsureOutputRunning()
