@@ -1,0 +1,30 @@
+Apple ALPS Orange
+
+Recording by robni7
+Source page: https://freesound.org/people/robni7/sounds/680714/
+Download: https://cdn.freesound.org/previews/680/680714_3242494-hq.mp3
+Source SHA256: 0cceb08306e373f4dc0a32c793b392f6141358d204620ceb20db1fbdca41342c
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Public HQ MP3 preview, not the lossless original.
+
+Processing: mono 44.1 kHz PCM16, 90 Hz high-pass, isolated attacks, peak headroom, edge fades.
+No pitch-shifted duplicates. Unidentified special keys use normal fallback.
+Artwork: generated with built-in image_gen; see docs/PACK_ARTWORK.md and docs/OCTOBER_ARTWORK_PROMPTS.json.
+
+normal/key-01.wav: alps.mp3, 1.793923 to 1.880726 seconds
+normal/key-02.wav: alps.mp3, 2.143129 to 2.304762 seconds
+normal/key-03.wav: alps.mp3, 2.826576 to 2.988209 seconds
+normal/key-04.wav: alps.mp3, 3.001179 to 3.157823 seconds
+normal/key-05.wav: alps.mp3, 4.557642 to 4.737642 seconds
+normal/key-06.wav: alps.mp3, 5.899592 to 6.079592 seconds
+normal/key-07.wav: alps.mp3, 6.887347 to 7.067347 seconds
+normal/key-08.wav: alps.mp3, 7.276463 to 7.456463 seconds
+normal/key-09.wav: alps.mp3, 7.910023 to 8.090023 seconds
+normal/key-10.wav: alps.mp3, 8.543583 to 8.705215 seconds
+normal/key-11.wav: alps.mp3, 10.115011 to 10.295011 seconds
+normal/key-12.wav: alps.mp3, 10.828390 to 11.008390 seconds
+normal/key-13.wav: alps.mp3, 11.751293 to 11.931293 seconds
+normal/key-14.wav: alps.mp3, 12.265125 to 12.445125 seconds
+normal/key-15.wav: alps.mp3, 12.524535 to 12.704535 seconds
+normal/key-16.wav: alps.mp3, 12.783946 to 12.963946 seconds

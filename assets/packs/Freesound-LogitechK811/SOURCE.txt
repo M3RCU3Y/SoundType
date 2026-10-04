@@ -1,0 +1,26 @@
+Logitech K811
+Recording by SoundsLikeFoley
+Source page: https://freesound.org/people/SoundsLikeFoley/sounds/396304/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Freesound HQ MP3 preview retrieved 2026-10-02, not the lossless original.
+Source SHA256: bbde047370721d44e5946350b53a33feb8e3f1398c5cf993adfc8b28070e43f3
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass; isolated attacks with peak headroom and short edge fades. Keystrokes that matched an already chosen one (correlation >= 0.9) were rejected, so every sample differs.
+Special keys fall back to normal: the source has no verified per-key labels.
+
+normal/key-01.wav: 5.889615 to 6.011338 seconds
+normal/key-02.wav: 6.019320 to 6.190930 seconds
+normal/key-03.wav: 7.381224 to 7.581224 seconds
+normal/key-04.wav: 7.685533 to 7.772336 seconds
+normal/key-05.wav: 13.602086 to 13.728798 seconds
+normal/key-06.wav: 17.518186 to 17.699773 seconds
+normal/key-07.wav: 22.247438 to 22.447438 seconds
+normal/key-08.wav: 46.442449 to 46.544218 seconds
+normal/key-09.wav: 58.155828 to 58.347392 seconds
+normal/key-10.wav: 59.293243 to 59.409977 seconds
+normal/key-11.wav: 62.974875 to 63.146485 seconds
+normal/key-12.wav: 63.957642 to 64.157642 seconds
+normal/key-13.wav: 74.319093 to 74.519093 seconds
+normal/key-14.wav: 81.233379 to 81.433379 seconds
+normal/key-15.wav: 92.143583 to 92.320181 seconds
+normal/key-16.wav: 96.109569 to 96.226304 seconds

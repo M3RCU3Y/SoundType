@@ -61,7 +61,8 @@ public sealed class RuleEngine
         return null;
     }
 
-    private static string ResolveGroup(KeyIdentity key, SoundPackMetadata? pack)
+    /// <summary>Picks the sound group for a key using the overrides of the pack that will play it.</summary>
+    public static string ResolveGroup(KeyIdentity key, SoundPackMetadata? pack)
     {
         if (pack?.KeyOverrides.TryGetValue(key.Code, out string? overrideGroup) == true &&
             HasGroup(pack, overrideGroup))

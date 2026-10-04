@@ -1,0 +1,26 @@
+Technics Gat Yellow
+Recording by zrrion
+Source page: https://freesound.org/people/zrrion/sounds/665075/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Freesound HQ MP3 preview retrieved 2026-10-02, not the lossless original.
+Source SHA256: 0f70bd54f17941eeb8f2d7cb5b1d1b362c55f25322e0421448a9d04d072e5a16
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass; isolated attacks with peak headroom and short edge fades. Keystrokes that matched an already chosen one (correlation >= 0.9) were rejected, so every sample differs.
+Special keys fall back to normal: the source has no verified per-key labels.
+
+normal/key-01.wav: 1.280091 to 1.451701 seconds
+normal/key-02.wav: 1.464671 to 1.551474 seconds
+normal/key-03.wav: 1.564444 to 1.656236 seconds
+normal/key-04.wav: 5.256054 to 5.352834 seconds
+normal/key-05.wav: 5.580317 to 5.692063 seconds
+normal/key-06.wav: 8.523628 to 8.610431 seconds
+normal/key-07.wav: 10.259683 to 10.361451 seconds
+normal/key-08.wav: 18.495964 to 18.695964 seconds
+normal/key-09.wav: 18.934966 to 19.134966 seconds
+normal/key-10.wav: 24.447438 to 24.544218 seconds
+normal/key-11.wav: 24.671927 to 24.773696 seconds
+normal/key-12.wav: 25.624762 to 25.824762 seconds
+normal/key-13.wav: 27.445624 to 27.645624 seconds
+normal/key-14.wav: 35.442449 to 35.524263 seconds
+normal/key-15.wav: 38.276009 to 38.476009 seconds
+normal/key-16.wav: 46.053333 to 46.209977 seconds

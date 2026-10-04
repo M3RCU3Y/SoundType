@@ -5,7 +5,8 @@
   "version": "1.0.0",
   "description": "CC0 close-mic vintage typewriter foley with focused key, space, and carriage sounds.",
   "license": "CC0 1.0. Source: Freesound sound 801118 by nvmbky.",
-  "previewImage": "preview.png","tags": [
+  "previewImage": "preview.png",
+  "tags": [
     "typewriter",
     "foley",
     "close",
@@ -31,7 +32,6 @@
       "normal/key-14.wav",
       "normal/key-15.wav",
       "normal/key-16.wav",
-      "normal/key-17.wav",
       "normal/key-18.wav",
       "normal/key-19.wav",
       "normal/key-20.wav",
@@ -39,14 +39,11 @@
       "normal/key-22.wav",
       "normal/key-23.wav",
       "normal/key-24.wav",
-      "normal/key-25.wav",
-      "normal/key-26.wav",
       "normal/key-27.wav",
       "normal/key-28.wav",
       "normal/key-29.wav",
       "normal/key-30.wav",
-      "normal/key-31.wav",
-      "normal/key-32.wav"
+      "normal/key-31.wav"
     ],
     "space": [
       "space/space.wav"

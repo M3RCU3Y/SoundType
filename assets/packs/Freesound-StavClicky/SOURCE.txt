@@ -1,0 +1,44 @@
+StavSounds Clicky
+Recordings by StavSounds
+Source pack: https://freesound.org/people/StavSounds/packs/42151/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Each sample is one separately uploaded keypress, trimmed to its active region, mono 44.1 kHz PCM16 with a 90 Hz high-pass, headroom and edge fades.
+Source SHA256 values are listed per file below.
+
+normal/key-01.wav: 766605__stavsounds__keyboard_clicky_1.ogg (https://freesound.org/s/766605/)
+  sha256 67bb7b618d973f410f0258ba733f8fcbb8305cd420965b05416c49b51ea2bfdc
+normal/key-02.wav: 766617__stavsounds__keyboard_clicky_2.ogg (https://freesound.org/s/766617/)
+  sha256 f68fe7d0980ca879da631ce45edb7738f0666372b8d1dd82e42958e75f135ad6
+normal/key-03.wav: 766618__stavsounds__keyboard_clicky_3.ogg (https://freesound.org/s/766618/)
+  sha256 744f32d267467879d4732340194df721c88f2e436ffe2ab7c003fae28eccd1a3
+normal/key-04.wav: 766619__stavsounds__keyboard_clicky_4.ogg (https://freesound.org/s/766619/)
+  sha256 ebb0f419d2e0e3bea5c63ece26a002fe2bcfa5e2924bb7aebc9f980f01a87883
+normal/key-05.wav: 766620__stavsounds__keyboard_clicky_5.ogg (https://freesound.org/s/766620/)
+  sha256 ad177b39d5aa4fe16e0584147d7096c8317d47d1b25022890e520ce0e3124136
+normal/key-06.wav: 766621__stavsounds__keyboard_clicky_6.ogg (https://freesound.org/s/766621/)
+  sha256 535b9f603ad23132fb99b51d647b94f317f633ce9dde04c1ce611ba33afc9e28
+normal/key-07.wav: 766622__stavsounds__keyboard_clicky_7.ogg (https://freesound.org/s/766622/)
+  sha256 b69bc4a87529b724747fbfce7d53563eba8b0037d8ccd34d4076a205665b226e
+normal/key-08.wav: 766623__stavsounds__keyboard_clicky_8.ogg (https://freesound.org/s/766623/)
+  sha256 230ca73d0e8b6cf8ffc52a4dd5031b933f9fb5437db76168bf08696f69ab3476
+normal/key-09.wav: 766624__stavsounds__keyboard_clicky_9.ogg (https://freesound.org/s/766624/)
+  sha256 b5a189f2d9227d88225beb4933dd13b2a332e56731c3267b00213b460085163e
+normal/key-10.wav: 766606__stavsounds__keyboard_clicky_10.ogg (https://freesound.org/s/766606/)
+  sha256 39408121220119edb1c065ad039b439ea38db3a4c128c8525e90f9c1921475ed
+normal/key-11.wav: 766607__stavsounds__keyboard_clicky_11.ogg (https://freesound.org/s/766607/)
+  sha256 159456d67ea17ffebf0329fa9b79965c8eba5d7c2eac500599a32f5b92253bb2
+normal/key-12.wav: 766608__stavsounds__keyboard_clicky_12.ogg (https://freesound.org/s/766608/)
+  sha256 dec23ea159a4788e4e45c3fbf76ffe6aadc5125cc9d2312c5c8c03fea1c54721
+normal/key-13.wav: 766609__stavsounds__keyboard_clicky_13.ogg (https://freesound.org/s/766609/)
+  sha256 bfba645f88f56d4d0f554843664ce701e96917eb7930839e86a0ce36afd52b30
+normal/key-14.wav: 766610__stavsounds__keyboard_clicky_14.ogg (https://freesound.org/s/766610/)
+  sha256 077a9c5a4648f0b6152401dfcbe8d04eae9d200d01ea8faad3b2eebdbc7736b2
+normal/key-15.wav: 766611__stavsounds__keyboard_clicky_15.ogg (https://freesound.org/s/766611/)
+  sha256 72b9ff09243317054467db3327eb12a565aaa8752355ccdb8a29be6dcea61473
+normal/key-16.wav: 766612__stavsounds__keyboard_clicky_16.ogg (https://freesound.org/s/766612/)
+  sha256 8997f48b4e2c38b0752b11d8704815c10fb33999cebc6744d926ba357718e925
+normal/key-17.wav: 766613__stavsounds__keyboard_clicky_17.ogg (https://freesound.org/s/766613/)
+  sha256 6721f23fcfac48a3111ab497f34500e5d636208715730817f992a3cd7f5b229e
+normal/key-18.wav: 766614__stavsounds__keyboard_clicky_18.ogg (https://freesound.org/s/766614/)
+  sha256 c4e9931c34f33b23ac3be8a54cfed0a54bae4b2215b6c476ca4bcf633fc7867c

@@ -72,6 +72,22 @@ public sealed class KeyboardHookServiceTests
             afterRestart => Assert.False(afterRestart.IsRepeat));
     }
 
+    [Fact]
+    public void KeyPressed_TreatsStaleHeldKeyAsFreshPressWhenKeyupWasLost()
+    {
+        FakeKeyboardHookPlatform platform = new();
+        using KeyboardHookService service = new(platform) { RepeatWindow = TimeSpan.FromMilliseconds(40) };
+        List<KeyPressedEvent> events = [];
+        service.KeyPressed += (_, e) => events.Add(e);
+        service.Start();
+
+        platform.Send(WmKeydown, AKey);
+        Thread.Sleep(120);
+        platform.Send(WmKeydown, AKey);
+
+        Assert.All(events, e => Assert.False(e.IsRepeat));
+    }
+
     private sealed class FakeKeyboardHookPlatform : IKeyboardHookPlatform
     {
         private KeyboardHookService.LowLevelKeyboardProc? _callback;

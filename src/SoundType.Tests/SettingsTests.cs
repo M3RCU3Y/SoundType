@@ -303,4 +303,22 @@ public sealed class SettingsTests
         Assert.False(settings.Enabled);
         Assert.All(settings.BandGainsDb, gain => Assert.Equal(0.0, gain));
     }
+
+    [Fact]
+    public async Task LoadAsync_MovesRetiredDuplicatePacksToTheirSurvivingCopies()
+    {
+        string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "settings.json");
+        SettingsService service = new(path);
+        AppSettings original = new() { ActiveSoundPackId = "mv-mxblue-full-travel" };
+        original.FavoriteSoundPackIds.Add("mv-mxbrown-full-travel");
+        original.AppRules.Add(new AppRule { ProcessName = "Code.exe", Mode = AppRuleMode.UseSpecificPack, SoundPackId = "oga-bmaczero-typewriter" });
+        await service.SaveAsync(original);
+
+        AppSettings settings = await service.LoadAsync();
+
+        Assert.Equal("ksp-mx-blue", settings.ActiveSoundPackId);
+        Assert.Contains("ksp-mx-brown", settings.FavoriteSoundPackIds);
+        Assert.Equal("opengameart-orbittypewriter", settings.AppRules.Single().SoundPackId);
+        Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+    }
 }

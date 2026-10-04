@@ -1,0 +1,48 @@
+Hermes Precisa 305
+
+Recording by Joseph SARDIN
+Source page: https://bigsoundbank.com/typewriter-5-s2838.html
+Download: https://bigsoundbank.com/UPLOAD/bwf-en/2838.wav
+Source SHA256: 0c2efd2543c721f33d780a2b0b8b77ed7e91aecaa5058abd60762ef0a8c9e376
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Joseph SARDIN
+Source page: https://bigsoundbank.com/typewriter-space-s2843.html
+Download: https://bigsoundbank.com/UPLOAD/bwf-en/2843.wav
+Source SHA256: f681dda9b53feaf75540ab3310398b37855173d694b55cb183c846e076fafe9e
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Joseph SARDIN
+Source page: https://bigsoundbank.com/typewriter-bell-s2844.html
+Download: https://bigsoundbank.com/UPLOAD/bwf-en/2844.wav
+Source SHA256: deb29f0d2729450e0b2b0f7d3f3259811579c30e688822acec06e519372b0661
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Processing: mono 44.1 kHz PCM16, 90 Hz high-pass, isolated attacks, peak headroom, edge fades.
+No pitch-shifted duplicates. Unidentified special keys use normal fallback.
+Artwork: generated with built-in image_gen; see docs/PACK_ARTWORK.md and docs/OCTOBER_ARTWORK_PROMPTS.json.
+
+normal/key-01.wav: hermes.wav, 1.923628 to 2.103628 seconds
+normal/key-02.wav: hermes.wav, 2.217959 to 2.397959 seconds
+normal/key-03.wav: hermes.wav, 5.081451 to 5.261451 seconds
+normal/key-04.wav: hermes.wav, 14.919093 to 15.099093 seconds
+normal/key-05.wav: hermes.wav, 16.904580 to 17.084580 seconds
+normal/key-06.wav: hermes.wav, 17.762630 to 17.942630 seconds
+normal/key-07.wav: hermes.wav, 19.249252 to 19.429252 seconds
+normal/key-08.wav: hermes.wav, 22.417052 to 22.597052 seconds
+normal/key-09.wav: hermes.wav, 23.399819 to 23.579819 seconds
+normal/key-10.wav: hermes.wav, 24.267846 to 24.447846 seconds
+normal/key-11.wav: hermes.wav, 32.025215 to 32.205215 seconds
+normal/key-12.wav: hermes.wav, 34.414785 to 34.594785 seconds
+normal/key-13.wav: hermes.wav, 47.879184 to 48.059184 seconds
+normal/key-14.wav: hermes.wav, 50.044263 to 50.224263 seconds
+normal/key-15.wav: hermes.wav, 74.852880 to 75.032880 seconds
+normal/key-16.wav: hermes.wav, 79.811610 to 79.991610 seconds
+space/space.wav: hermes-space.wav, 0.084921 to 0.372653 seconds
+enter/enter.wav: hermes-bell.wav, 0.065510 to 1.187415 seconds

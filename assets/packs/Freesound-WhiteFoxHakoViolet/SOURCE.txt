@@ -1,0 +1,26 @@
+WhiteFox Hako Violet
+Recording by grcekh
+Source page: https://freesound.org/people/grcekh/sounds/546167/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Freesound HQ MP3 preview retrieved 2026-10-02, not the lossless original.
+Source SHA256: c72aea6e089a572e3a466305523b3ad4ab96be437c42c1e51ac1c4254943e1b3
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass; isolated attacks with peak headroom and short edge fades. Keystrokes that matched an already chosen one (correlation >= 0.9) were rejected, so every sample differs.
+Special keys fall back to normal: the source has no verified per-key labels.
+
+normal/key-01.wav: 21.863311 to 22.063311 seconds
+normal/key-02.wav: 47.325442 to 47.525442 seconds
+normal/key-03.wav: 72.902313 to 73.102313 seconds
+normal/key-04.wav: 76.304580 to 76.491156 seconds
+normal/key-05.wav: 107.608435 to 107.808435 seconds
+normal/key-06.wav: 116.932245 to 117.132245 seconds
+normal/key-07.wav: 120.384399 to 120.575964 seconds
+normal/key-08.wav: 121.192562 to 121.344218 seconds
+normal/key-09.wav: 121.706395 to 121.906395 seconds
+normal/key-10.wav: 128.555828 to 128.755828 seconds
+normal/key-11.wav: 128.890068 to 129.090068 seconds
+normal/key-12.wav: 129.967619 to 130.167619 seconds
+normal/key-13.wav: 136.737234 to 136.848980 seconds
+normal/key-14.wav: 139.111837 to 139.303401 seconds
+normal/key-15.wav: 155.245170 to 155.445170 seconds
+normal/key-16.wav: 156.497324 to 156.697324 seconds

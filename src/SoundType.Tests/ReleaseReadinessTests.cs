@@ -141,7 +141,7 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("<ColumnDefinition Width=\"16\"/>", emptyState);
         Assert.Contains("<ColumnDefinition Width=\"10\"/>", emptyState);
         Assert.Contains("Text=\"&#xE710;\"", emptyState);
-        Assert.Contains("FontFamily=\"Segoe MDL2 Assets\"", emptyState);
+        Assert.Contains("FontFamily=\"{StaticResource IconFont}\"", emptyState);
         Assert.Contains("Width=\"16\"", emptyState);
         Assert.Contains("Height=\"16\"", emptyState);
         Assert.DoesNotContain("Margin=\"0,-2,0,0\"", emptyState);
@@ -175,8 +175,8 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("Grid.RowSpan=\"2\"", xaml);
         Assert.Contains("VirtualizingPanel.IsVirtualizing\" Value=\"True\"", xaml);
         Assert.Contains("VirtualizingPanel.VirtualizationMode\" Value=\"Recycling\"", xaml);
-        Assert.Contains("LibraryScrollImmediateRatio", code);
-        Assert.Contains("ScrollToVerticalOffset(immediateOffset)", code);
+        Assert.DoesNotContain("_libraryScrollTimer", code);
+        Assert.Contains("controls:SmoothScroll.IsEnabled=\"True\"", xaml);
         Assert.DoesNotContain("Text=\"22 packs total\"", xaml);
     }
 
@@ -249,23 +249,36 @@ public sealed class ReleaseReadinessTests
         string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
 
         Assert.Contains("x:Name=\"PackPreviewVolumeIcon\"", xaml);
-        Assert.Contains("FontFamily=\"Segoe MDL2 Assets\"", xaml);
+        Assert.Contains("FontFamily=\"{StaticResource IconFont}\"", xaml);
         Assert.DoesNotContain("Text=\")))\"", xaml);
     }
 
     [Fact]
-    public void PackWaveformToolbarOpensWaveformLocationWithoutDuplicatePlayButton()
+    public void IconsUseTheSharedIconFontInsteadOfTextCharacters()
+    {
+        string root = FindRepositoryRoot();
+        string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
+
+        Assert.Contains("<FontFamily x:Key=\"IconFont\">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>", xaml);
+        Assert.DoesNotContain("FontFamily=\"Segoe MDL2 Assets\"", xaml);
+        foreach (string glyph in new[] { "☆", "★", "▷", "⚙", "↗", "◎", "▲", "✓", "•••" })
+        {
+            Assert.DoesNotContain($"\"{glyph}", xaml);
+        }
+    }
+
+    [Fact]
+    public void PackWaveformHeaderShowsSampleCaptionInsteadOfToolbarButtons()
     {
         string root = FindRepositoryRoot();
         string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
         string code = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("x:Name=\"PackWaveformLocationButton\"", xaml);
-        Assert.Contains("Click=\"OpenPackWaveformLocation_Click\"", xaml);
-        Assert.Contains("private void OpenPackWaveformLocation_Click", code);
-        Assert.Contains("ResolvePackWaveformLocation", code);
+        Assert.Contains("x:Name=\"PackWaveformCaptionText\"", xaml);
+        Assert.Contains("PackWaveformCaptionText.Text =", code);
+        Assert.DoesNotContain("PackWaveformLocationButton", xaml);
+        Assert.DoesNotContain("OpenPackWaveformLocation_Click", code);
         Assert.Contains("<Style TargetType=\"{x:Type ToolTip}\" BasedOn=\"{StaticResource PitchHelpToolTipStyle}\">", xaml);
-        Assert.Contains("ToolTip=\"Open waveform location\"", xaml);
         Assert.DoesNotContain("Margin=\"0,0,12,0\" Click=\"PreviewNormal_Click\"", xaml);
     }
 
@@ -295,7 +308,7 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("x:Name=\"UpdateAvailableButton\"", xaml);
         Assert.Contains("Click=\"UpdateAvailableButton_Click\"", xaml);
         Assert.Contains("Visibility=\"Collapsed\"", xaml);
-        Assert.Contains("ToolTip=\"Update available\"", xaml);
+        Assert.Contains("ToolTip=\"Check for updates\"", xaml);
         Assert.Contains("private async Task CheckForUpdatesAsync", code);
         Assert.Contains("UpdateAvailableButton.Visibility = Visibility.Visible", code);
         Assert.Contains("private async void UpdateAvailableButton_Click", code);
@@ -340,8 +353,6 @@ public sealed class ReleaseReadinessTests
         string code = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml.cs"));
 
         Assert.Contains("<Setter Property=\"Tag\" Value=\"{StaticResource TextBrush}\"/>", xaml);
-        Assert.Contains("Stroke=\"{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}\"", xaml);
-        Assert.Contains("Fill=\"{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}\"", xaml);
         Assert.Contains("Foreground=\"{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}\"", xaml);
         Assert.Contains("button.Foreground = (MediaBrush)FindResource(\"TextBrush\");", code);
         Assert.Contains("button.Tag = (MediaBrush)FindResource(selected ? \"AccentBrush\" : \"TextBrush\");", code);
@@ -525,9 +536,9 @@ public sealed class ReleaseReadinessTests
         string root = FindRepositoryRoot();
         string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
 
-        Assert.Contains("Legacy uses the old full-group picker", xaml);
-        Assert.Contains("Natural adds subtle life", xaml);
-        Assert.Contains("Lower values keep the keyboard tighter", xaml);
+        Assert.Contains("Natural gives every key its own sound", xaml);
+        Assert.Contains("Legacy is the old picker", xaml);
+        Assert.Contains("How much each keystroke varies in loudness and tone", xaml);
         Assert.Contains("x:Name=\"SampleVariationModeComboBox\"", xaml);
         Assert.Contains("x:Name=\"SampleVariationSlider\"", xaml);
         Assert.Contains("PitchHelpBadgeStyle", xaml);
@@ -569,13 +580,13 @@ public sealed class ReleaseReadinessTests
     }
 
     [Fact]
-    public void AnimatedCards_DoNotScalePastTheirLayoutSlot()
+    public void Cards_DoNotAnimateTheirScale()
     {
         string root = FindRepositoryRoot();
         string code = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml.cs"));
 
         Assert.DoesNotContain("new DoubleAnimation(1.004", code);
-        Assert.Contains("CardHoverScale = 1.0", code);
+        Assert.DoesNotContain("AnimatedCard_MouseEnter", code);
     }
 
     private static string FindRepositoryRoot()

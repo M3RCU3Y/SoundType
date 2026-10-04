@@ -27,7 +27,8 @@ internal sealed record AppVisual(
     private const uint FileAttributeNormal = 0x00000080;
 
     private static readonly MediaFontFamily Segoe = new("Segoe UI");
-    private static readonly MediaFontFamily Mdl2 = new("Segoe MDL2 Assets");
+    // Same icon set as the rest of the UI: Fluent on Windows 11, MDL2 on Windows 10.
+    private static readonly MediaFontFamily Mdl2 = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     private static readonly Dictionary<string, MediaImageSource?> IconCache = [];
     private static readonly object IconCacheLock = new();
 
@@ -38,11 +39,11 @@ internal sealed record AppVisual(
 
         return normalized switch
         {
-            "code.exe" or "devenv.exe" => Native("\uE8A7", Mdl2, 24, iconSource),
+            "code.exe" or "devenv.exe" => Native("\uE943", Mdl2, 22, iconSource),
             "explorer.exe" => Native("\uE8B7", Mdl2, 22, iconSource),
             "notepad.exe" => Native("\uE70B", Mdl2, 20, iconSource),
-            "powershell.exe" => Native(">", Segoe, 18, iconSource),
-            "" or "unknown" => Native("?", Segoe, 18, iconSource),
+            "powershell.exe" or "pwsh.exe" or "cmd.exe" or "windowsterminal.exe" => Native("\uE756", Mdl2, 20, iconSource),
+            "" or "unknown" => Native("\uE737", Mdl2, 20, iconSource),
             _ => Native(GetInitial(normalized), Segoe, 16, iconSource)
         };
     }

@@ -35,9 +35,6 @@ SoundType includes selected full-travel keyboard sound profiles from `src/audio`
 
 - Turquoise Full Travel
 - Cream Full Travel
-- MX Black Full Travel
-- MX Brown Full Travel
-- MX Blue Full Travel
 
 The copied profile folders in `assets/packs/Mechvibes-*` preserve the upstream MIT license and source `config.json` as `SOURCE_CONFIG.json`.
 
@@ -74,16 +71,6 @@ License: CC0
 
 SoundType bundles the single-key Cherry KC 1000 recordings as `assets/packs/OGACherryKC1000`.
 
-## OpenGameArt Mechanical Typewriter Tap
-
-Source: https://opengameart.org/content/mechanical-sounds
-
-Author: BMacZero
-
-License: CC0
-
-SoundType bundles the short typewriter tap from this set as `assets/packs/OpenGameArt-BMacTypewriter`. CC0 does not require attribution, but the source is recorded here for provenance.
-
 ## Additional CC0 keyboard and typewriter recordings
 
 - Royal Quiet De Luxe by videog: https://freesound.org/people/videog/sounds/240839/
@@ -114,3 +101,56 @@ Sources:
 - https://freesound.org/people/geraldfiebig/sounds/323130/ (Silver Cycle Bell and Soft Cycle Chime)
 
 License: Creative Commons 0 / public domain on the source pages. The bundled WAV files are trimmed, filtered, mixed, normalized, and shaped with post-attack monotonic fades for low-latency app playback. The classic typewriter bell derivative keeps a longer residual ring tail with a steady decay, and the deep typewriter bell derivative is pitched and filtered lower so it is distinct from the classic bell.
+
+## Additional CC0 studio recordings
+
+Apple Pro by BrodieSound: https://freesound.org/people/BrodieSound/sounds/349377/
+Leopold FC660M by stu556: https://freesound.org/people/stu556/sounds/450281/
+Velvet Handbell by Faranta: https://freesound.org/people/Faranta/sounds/448504/
+Glass Glockenspiel by hollandm: https://freesound.org/people/hollandm/sounds/693344/
+Quiet Singing Bowl by Monkay: https://freesound.org/people/Monkay/sounds/48325/
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Processed from public HQ MP3 previews. Pack-local source files document edits.
+Faranta credits Zott820261006 and radwoc (Freesound pack 20825).
+
+## October 2026 CC0 collection
+
+- Hermes Precisa 305 by Joseph SARDIN / BigSoundBank: https://bigsoundbank.com/typewriter-5-s2838.html
+- Hermes spacebar: https://bigsoundbank.com/typewriter-space-s2843.html
+- Hermes margin bell (also Enter overlay 20): https://bigsoundbank.com/typewriter-bell-s2844.html
+- Raspberry Pi keyboard by Joseph SARDIN / BigSoundBank: https://bigsoundbank.com/slow-raspberry-keyboard-s1732.html
+- Orbit Typewriter by Cassie-OrbitGames: https://opengameart.org/content/typewriter-sounds
+- Apple M0118 / ALPS SKCM Orange by robni7: https://freesound.org/people/robni7/sounds/680714/
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+BigSoundBank and OpenGameArt samples use original WAV downloads; the ALPS
+recording uses its public HQ MP3 preview. Converted, trimmed, filtered,
+normalized and faded for playback. Each pack records exact excerpts and source
+hashes in SOURCE.txt; overlay 20 uses HERMES_BELL_SOURCE.txt. Pack illustrations
+were generated with the built-in image_gen tool and are representative rather
+than official manufacturer images. See docs/PACK_ARTWORK.md for their prompts.
+
+## Distinct-switch CC0 collection
+
+- StavSounds Clicky and StavSounds Tactile by StavSounds: https://freesound.org/people/StavSounds/packs/42151/
+- Unicomp Buckling Spring by SamsterBirdies: https://freesound.org/people/SamsterBirdies/sounds/489423/
+- WhiteFox Hako Violet by grcekh: https://freesound.org/people/grcekh/sounds/546167/
+- MacBook Pro 2018 by khenshom: https://freesound.org/people/khenshom/sounds/565645/
+- Brother Typewriter by mlekoman: https://freesound.org/people/mlekoman/sounds/320571/
+- Leipzig Typewriter by Garuda1982: https://freesound.org/people/Garuda1982/sounds/608136/
+- Old Office Typewriter by duck37fm: https://freesound.org/people/duck37fm/sounds/452675/
+- Kailh Box Jade by el_boss: https://freesound.org/people/el_boss/sounds/643558/
+- Gateron Baby Kangaroo by redpanda69: https://freesound.org/people/redpanda69/sounds/686168/
+- Logitech K811 by SoundsLikeFoley: https://freesound.org/people/SoundsLikeFoley/sounds/396304/
+- Technics Gat Yellow by zrrion: https://freesound.org/people/zrrion/sounds/665075/
+- IBM Electric 85 by zrrion: https://freesound.org/people/zrrion/sounds/586853/
+- Keychron K7 Pro by bangcorrupt: https://freesound.org/people/bangcorrupt/sounds/833612/
+- ikki68 Aurora by Reina0613: https://freesound.org/people/Reina0613/sounds/709460/
+- Glorious Panda by quasifandango: https://freesound.org/people/quasifandango/sounds/581070/
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+StavSounds samples are separately uploaded keypresses; the others are excerpts
+of public HQ MP3 previews. Converted, trimmed, filtered, normalized and faded
+for playback. Each pack's SOURCE.txt records source hashes and exact excerpts.
+Pack illustrations are procedural drawings from tools/draw-pack-icons.py.

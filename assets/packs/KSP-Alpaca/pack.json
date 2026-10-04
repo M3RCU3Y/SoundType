@@ -24,12 +24,6 @@
     "space": [
       "space/space.mp3"
     ],
-    "backspace": [
-      "backspace/backspace.mp3"
-    ],
-    "backspace-release": [
-      "backspace-release/release_back.mp3"
-    ],
     "enter-release": [
       "enter-release/release_enter.mp3"
     ],
@@ -42,8 +36,7 @@
   },
   "keyOverrides": {
     "Enter": "enter",
-    "Space": "space",
-    "Backspace": "backspace"
+    "Space": "space"
   },
   "defaults": {
     "volume": 0.72,

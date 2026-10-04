@@ -1,0 +1,26 @@
+IBM Electric 85
+Recording by zrrion
+Source page: https://freesound.org/people/zrrion/sounds/586853/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Freesound HQ MP3 preview retrieved 2026-10-02, not the lossless original.
+Source SHA256: cf20e269735bd3e8f2678f94f022ade64c6e39deffd5e033ea80d77484a7ff82
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass; isolated attacks with peak headroom and short edge fades. Keystrokes that matched an already chosen one (correlation >= 0.9) were rejected, so every sample differs.
+Special keys fall back to normal: the source has no verified per-key labels.
+
+normal/key-01.wav: 1.195283 to 1.395283 seconds
+normal/key-02.wav: 7.615692 to 7.815692 seconds
+normal/key-03.wav: 18.226576 to 18.426576 seconds
+normal/key-04.wav: 20.107302 to 20.307302 seconds
+normal/key-05.wav: 24.063311 to 24.263311 seconds
+normal/key-06.wav: 28.363537 to 28.563537 seconds
+normal/key-07.wav: 47.220680 to 47.420680 seconds
+normal/key-08.wav: 81.951746 to 82.151746 seconds
+normal/key-09.wav: 98.164898 to 98.364898 seconds
+normal/key-10.wav: 99.531791 to 99.723356 seconds
+normal/key-11.wav: 113.659683 to 113.859683 seconds
+normal/key-12.wav: 128.266485 to 128.466485 seconds
+normal/key-13.wav: 130.077370 to 130.277370 seconds
+normal/key-14.wav: 133.649252 to 133.849252 seconds
+normal/key-15.wav: 134.362630 to 134.562630 seconds
+normal/key-16.wav: 139.650612 to 139.850612 seconds

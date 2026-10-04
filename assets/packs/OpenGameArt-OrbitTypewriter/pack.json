@@ -1,0 +1,31 @@
+{
+  "id": "opengameart-orbittypewriter",
+  "name": "Orbit Typewriter",
+  "author": "Cassie-OrbitGames",
+  "version": "1.0.0",
+  "description": "Eight close, textured typewriter taps recorded for an indie game.",
+  "license": "CC0 1.0; see SOURCE.txt.",
+  "previewImage": "preview.png",
+  "tags": [
+    "typewriter",
+    "vintage",
+    "textured"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-08.wav"
+    ]
+  },
+  "keyOverrides": {},
+  "defaults": {
+    "volume": 0.7,
+    "pitchVariation": 0,
+    "randomize": true
+  }
+}

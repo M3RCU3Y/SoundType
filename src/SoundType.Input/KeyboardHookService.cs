@@ -13,7 +13,13 @@ public sealed class KeyboardHookService : IDisposable
     private const int WmSyskeyup = 0x0105;
     private readonly LowLevelKeyboardProc _proc;
     private readonly IKeyboardHookPlatform _platform;
-    private readonly ConcurrentDictionary<int, byte> _pressedKeys = new();
+    private readonly ConcurrentDictionary<int, long> _pressedKeys = new();
+
+    /// <summary>
+    /// A held key auto-repeats well inside this window. A key-down that arrives later than this
+    /// after the previous one is a fresh press whose key-up was lost (lock screen, UAC prompt).
+    /// </summary>
+    public TimeSpan RepeatWindow { get; init; } = TimeSpan.FromSeconds(1.2);
     private IntPtr _hookId;
     private bool _disposed;
 
@@ -76,7 +82,10 @@ public sealed class KeyboardHookService : IDisposable
             }
             else
             {
-                isRepeat = !_pressedKeys.TryAdd(hookData.VkCode, 0);
+                long nowTicks = Environment.TickCount64;
+                isRepeat = _pressedKeys.TryGetValue(hookData.VkCode, out long lastDown) &&
+                           nowTicks - lastDown <= RepeatWindow.TotalMilliseconds;
+                _pressedKeys[hookData.VkCode] = nowTicks;
             }
 
             KeyPressed?.Invoke(this, new KeyPressedEvent

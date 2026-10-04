@@ -32,12 +32,14 @@ public partial class MainWindow : Window
 {
     private const int ToggleHotkeyId = 0x534B;
     private const string EnterDingPackId = "soundtype-enter-ding";
-    private const double CardRestScale = 0.996;
-    private const double CardHoverScale = 1.0;
     private static readonly TimeSpan EnterDingMinimumInterval = TimeSpan.FromMilliseconds(150);
     private static readonly IReadOnlyList<EnterDingSoundListItem> EnterDingSounds =
     [
         new("random", "Random"),
+        new("ding-20", "Hermes Margin Bell"),
+        new("ding-17", "Velvet Handbell"),
+        new("ding-18", "Glass Glockenspiel"),
+        new("ding-19", "Quiet Singing Bowl"),
         new("ding-01", "Classic Typewriter Bell"),
         new("ding-02", "Bright Margin Bell"),
         new("ding-03", "Antique Return Bell"),
@@ -57,10 +59,10 @@ public partial class MainWindow : Window
     ];
     private static readonly IReadOnlyList<SampleVariationModeListItem> SampleVariationModes =
     [
-        new(SampleVariationMode.Legacy, "Legacy"),
-        new(SampleVariationMode.Consistent, "Consistent"),
         new(SampleVariationMode.Natural, "Natural"),
-        new(SampleVariationMode.Random, "Random")
+        new(SampleVariationMode.Consistent, "Consistent"),
+        new(SampleVariationMode.Random, "Random"),
+        new(SampleVariationMode.Legacy, "Legacy")
     ];
     private const string HotkeyTargetToggleListening = "ToggleListening";
     private const string HotkeyTargetPreviewNormal = "PreviewNormal";
@@ -79,6 +81,7 @@ public partial class MainWindow : Window
     private readonly StartupService _startup = new();
     private readonly GitHubUpdateChecker _updateChecker = new();
     private readonly PortableUpdateService _portableUpdate = new();
+    private CancellationTokenSource? _updateCancellation;
     private readonly DispatcherTimer _activeAppTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly DispatcherTimer _outputMeterTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly string _packsRoot;
@@ -88,6 +91,7 @@ public partial class MainWindow : Window
     private readonly List<ShapeRectangle> _leftOutputMeterBars = [];
     private readonly List<ShapeRectangle> _rightOutputMeterBars = [];
     private readonly List<string> _startupWarnings = [];
+    private string? _globalHotkeyWarning;
     private readonly Dictionary<string, DateTimeOffset> _lastAcceptedKeyDownByCode = new(StringComparer.OrdinalIgnoreCase);
     private readonly DebouncedAsyncAction _settingsSaveQueue;
     private readonly WaveformPeakCache _waveformPeakCache = new();
@@ -97,8 +101,12 @@ public partial class MainWindow : Window
     private IReadOnlyList<SoundPackMetadata> _packs = [];
     private IReadOnlyDictionary<string, SoundPackMetadata> _packsById = new Dictionary<string, SoundPackMetadata>(StringComparer.OrdinalIgnoreCase);
     private HashSet<string> _releasePackIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _waveformLoadsInFlight = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DispatcherTimer _packSearchTimer = new() { Interval = TimeSpan.FromMilliseconds(140) };
     private SoundPackMetadata? _enterDingPack;
     private SoundPackMetadata? _activePack;
+    private string? _activatingPackId;
+    private Task<bool> _packActivationTask = Task.FromResult(false);
     private HwndSource? _hotkeySource;
     private string? _currentProcessName;
     private string? _lastDetectedProcessName;
@@ -114,17 +122,14 @@ public partial class MainWindow : Window
     private string _selectedKeyboardCode = "Space";
     private KeyboardKeyFilter _keyboardFilter = KeyboardKeyFilter.All;
     private int _packActivationVersion;
-    private ScrollViewer? _packsScrollViewer;
     private string? _recordingHotkeyTarget;
     private string _latestReleaseUrl = GitHubUpdateChecker.ReleasesUrl;
     private string? _latestPortableZipUrl;
     private string? _latestPortableChecksumUrl;
+    private Version? _latestReleaseVersion;
+    private bool _updateCheckRunning;
+    private PortableUpdateOutcome? _updateOutcome;
     private bool _updateInstallStarted;
-    private readonly DispatcherTimer _libraryScrollTimer = new() { Interval = TimeSpan.FromMilliseconds(12) };
-    private double _libraryScrollTarget;
-    private const double LibraryScrollWheelScale = 0.64;
-    private const double LibraryScrollImmediateRatio = 0.58;
-    private const double LibraryScrollEaseRatio = 0.42;
 
     public MainWindow()
     {
@@ -134,14 +139,15 @@ public partial class MainWindow : Window
             cancellationToken => _settingsService.SaveAsync(_settings, cancellationToken));
         BuildEqBandControls();
         BuildOutputMeterBars();
-        _packsRoot = Path.Combine(AppContext.BaseDirectory, "assets", "packs");
+        _packsRoot = Path.Combine(PortableInstallation.RootDirectory, "assets", "packs");
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+        Deactivated += (_, _) => CancelHoverPreview();
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         _keyboardHook.KeyPressed += KeyboardHook_KeyPressed;
         _activeAppTimer.Tick += (_, _) => RefreshCurrentApp();
         _outputMeterTimer.Tick += (_, _) => RefreshOutputMeter();
-        _libraryScrollTimer.Tick += LibraryScrollTimer_Tick;
+        _packSearchTimer.Tick += PackSearchTimer_Tick;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -175,10 +181,19 @@ public partial class MainWindow : Window
         RefreshCurrentApp();
         RegisterGlobalHotkey();
         RefreshStartupWarnings();
+        _updateOutcome = PortableUpdateOutcomes.ReadAndClear(PortableInstallation.RootDirectory);
         _ = CheckForUpdatesAsync();
-        if (ShouldStartHiddenInTray())
+        if (_updateOutcome is not null || System.Windows.Application.Current is App { RestoreRequested: true })
+        {
+            ShowFromTray();
+        }
+        else if (ShouldStartHiddenInTray())
         {
             HideToTray(showBalloon: false);
+        }
+        if (_updateOutcome is { Succeeded: false } outcome)
+        {
+            Forms.MessageBox.Show(outcome.Message, "SoundType Update", Forms.MessageBoxButtons.OK, Forms.MessageBoxIcon.Warning);
         }
     }
 
@@ -213,7 +228,11 @@ public partial class MainWindow : Window
             return;
         }
 
-        string? soundGroup = ResolveSoundGroupForEvent(decisionPack, decision.SoundGroup, e.IsRelease);
+        // App rules can route to another pack; its own key overrides decide the group.
+        string baseGroup = ReferenceEquals(decisionPack, _activePack)
+            ? decision.SoundGroup
+            : RuleEngine.ResolveGroup(e.Key, decisionPack);
+        string? soundGroup = ResolveSoundGroupForEvent(decisionPack, baseGroup, e.IsRelease);
         if (soundGroup is null)
         {
             return;
@@ -224,7 +243,7 @@ public partial class MainWindow : Window
             Key = e.Key,
             SoundGroup = soundGroup,
             SoundPackId = decision.SoundPackId,
-            VolumeMultiplier = decision.VolumeMultiplier * profile.GetVolumeForGroup(decision.SoundGroup),
+            VolumeMultiplier = decision.VolumeMultiplier * profile.GetVolumeForGroup(baseGroup),
             ActiveProcessName = processName
         });
 
@@ -262,11 +281,15 @@ public partial class MainWindow : Window
     private async Task LoadPacksAsync()
     {
         _waveformPeakCache.Clear();
+        DirectorySizeCache.Clear();
+        PreviewImageCache.Clear();
         IReadOnlyList<SoundPackMetadata> discoveredPacks = _packLoader.DiscoverPacks(_packsRoot);
         _enterDingPack = discoveredPacks.FirstOrDefault(pack =>
             pack.Id.Equals(EnterDingPackId, StringComparison.OrdinalIgnoreCase));
         TryLoadEnterDingPack();
-        _packs = discoveredPacks.Where(pack => !HasTag(pack, "hidden")).ToList();
+        _packs = discoveredPacks
+            .Where(pack => !HasTag(pack, "hidden") && !RetiredSoundPacks.IsRetired(pack.Id))
+            .ToList();
         _packsById = _packs.ToDictionary(pack => pack.Id, StringComparer.OrdinalIgnoreCase);
         _releasePackIds = _packs
             .Where(HasAnyReleaseGroup)
@@ -282,7 +305,10 @@ public partial class MainWindow : Window
         }
         SelectedKeyPackOverrideComboBox.SelectedIndex = 0;
 
-        RefreshPackLibrary(AppSettings.DefaultSoundPackId);
+        // Reopen on the pack the user last chose; fall back only if it was removed.
+        RefreshPackLibrary(_packsById.ContainsKey(_settings.ActiveSoundPackId)
+            ? _settings.ActiveSoundPackId
+            : AppSettings.DefaultSoundPackId);
 
         PackListItem? selected = PacksList.SelectedItem as PackListItem;
 
@@ -337,61 +363,8 @@ public partial class MainWindow : Window
 
     private void PacksList_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {
-        _packsScrollViewer ??= FindVisualChild<ScrollViewer>(PacksList);
-        if (_packsScrollViewer is null)
-        {
-            return;
-        }
-
-        double maxOffset = Math.Max(0, _packsScrollViewer.ScrollableHeight);
-        double baseOffset = _libraryScrollTimer.IsEnabled
-            ? _libraryScrollTarget
-            : _packsScrollViewer.VerticalOffset;
-        _libraryScrollTarget = Math.Clamp(baseOffset - (e.Delta * LibraryScrollWheelScale), 0, maxOffset);
-        double immediateOffset = _packsScrollViewer.VerticalOffset + ((_libraryScrollTarget - _packsScrollViewer.VerticalOffset) * LibraryScrollImmediateRatio);
-        _packsScrollViewer.ScrollToVerticalOffset(immediateOffset);
-        _libraryScrollTimer.Start();
-        e.Handled = true;
-    }
-
-    private void LibraryScrollTimer_Tick(object? sender, EventArgs e)
-    {
-        if (_packsScrollViewer is null)
-        {
-            _libraryScrollTimer.Stop();
-            return;
-        }
-
-        double current = _packsScrollViewer.VerticalOffset;
-        double next = current + ((_libraryScrollTarget - current) * LibraryScrollEaseRatio);
-        if (Math.Abs(_libraryScrollTarget - next) < 0.35)
-        {
-            next = _libraryScrollTarget;
-            _libraryScrollTimer.Stop();
-        }
-
-        _packsScrollViewer.ScrollToVerticalOffset(next);
-    }
-
-    private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
-    {
-        int childCount = VisualTreeHelper.GetChildrenCount(parent);
-        for (int i = 0; i < childCount; i++)
-        {
-            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
-            if (child is T typedChild)
-            {
-                return typedChild;
-            }
-
-            T? descendant = FindVisualChild<T>(child);
-            if (descendant is not null)
-            {
-                return descendant;
-            }
-        }
-
-        return null;
+        // Scrolling itself is eased by SmoothScroll on the list's ScrollViewer.
+        CancelHoverPreview();
     }
 
     private void RefreshStartupWarnings()
@@ -410,7 +383,23 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task ActivatePackAsync(SoundPackMetadata pack)
+    private Task<bool> ActivatePackAsync(SoundPackMetadata pack)
+    {
+        if (_audio is not null && _packActivationTask.IsCompleted && ReferenceEquals(_activePack, pack))
+            return Task.FromResult(true);
+
+        if (!_packActivationTask.IsCompleted &&
+            pack.Id.Equals(_activatingPackId, StringComparison.OrdinalIgnoreCase))
+        {
+            return _packActivationTask;
+        }
+
+        _activatingPackId = pack.Id;
+        _packActivationTask = ActivatePackCoreAsync(pack);
+        return _packActivationTask;
+    }
+
+    private async Task<bool> ActivatePackCoreAsync(SoundPackMetadata pack)
     {
         int activationVersion = Interlocked.Increment(ref _packActivationVersion);
         SoundPackValidationResult validation = _packLoader.Validate(pack);
@@ -418,19 +407,19 @@ public partial class MainWindow : Window
         {
             PackValidationText.Text = string.Join(Environment.NewLine, validation.Errors);
             PackValidationText.Foreground = (MediaBrush)FindResource("DangerBrush");
-            return;
+            return false;
         }
 
-        _activePack = pack;
-        _settings.ActiveSoundPackId = pack.Id;
         if (_audio is null)
         {
+            _activePack = pack;
+            _settings.ActiveSoundPackId = pack.Id;
             PackValidationText.Foreground = (MediaBrush)FindResource("WarningBrush");
             PackValidationText.Text = $"{pack.Name} is selected, but audio is unavailable.";
             RefreshStatus();
             RefreshSettingsOverview();
             _ = SaveSettingsAsync();
-            return;
+            return false;
         }
 
         if (!_audio.SetActivePack(pack.Id))
@@ -449,17 +438,19 @@ public partial class MainWindow : Window
                     ShowPackError(ex.Message);
                 }
 
-                return;
+                return false;
             }
 
             if (activationVersion != Volatile.Read(ref _packActivationVersion))
             {
-                return;
+                return false;
             }
 
             _audio.LoadPack(loadedPack);
         }
 
+        _activePack = pack;
+        _settings.ActiveSoundPackId = pack.Id;
         PackValidationText.Foreground = (MediaBrush)FindResource("MutedTextBrush");
         PackValidationText.Text = $"{pack.Name} by {pack.Author} is active. {pack.Description}";
         RefreshWaveformPreview(pack);
@@ -467,6 +458,7 @@ public partial class MainWindow : Window
         RefreshSelectedKeyInspector();
         RefreshSettingsOverview();
         _ = SaveSettingsAsync();
+        return true;
     }
 
     private void TryPreloadPack(SoundPackMetadata pack)
@@ -535,6 +527,7 @@ public partial class MainWindow : Window
             VolumeMultiplier = Math.Clamp(volumeMultiplier * _settings.EnterDingVolume, 0.0, 1.0),
             ActiveProcessName = processName,
             BypassSoundShaping = true,
+            UsePackSampleSelection = true,
             MinimumPlaybackInterval = EnterDingMinimumInterval,
             ThrottleKey = $"{EnterDingPackId}:{soundGroup}"
         });
@@ -710,6 +703,12 @@ public partial class MainWindow : Window
         PackTypeComboBox.Items.Add(PackFilter.Quiet);
         PackTypeComboBox.Items.Add(PackFilter.Digital);
         PackTypeComboBox.SelectedItem = PackFilter.All;
+        PackSortComboBox.Items.Clear();
+        foreach (string sort in PackSort.All)
+        {
+            PackSortComboBox.Items.Add(sort);
+        }
+        PackSortComboBox.SelectedItem = PackSort.ActiveFirst;
         PackSearchTextBox.Text = "";
         _packFiltersConfigured = true;
         RefreshPackCategoryButtons();
@@ -972,6 +971,12 @@ public partial class MainWindow : Window
                 ? "Needs attention"
                 : "Active";
         StatusDot.Fill = (MediaBrush)FindResource(!_settings.Enabled || degraded ? "DangerBrush" : "AccentBrush");
+        StatusText.Foreground = StatusDot.Fill;
+        string statusDetails = _startupWarnings.Count > 0
+            ? string.Join(Environment.NewLine, _startupWarnings)
+            : _settings.Enabled ? "Listening for keyboard sounds." : "Keyboard sounds are muted.";
+        StatusText.ToolTip = statusDetails;
+        StatusDot.ToolTip = statusDetails;
         UpdateEnableButton();
         VolumeText.Text = $"{Math.Round(_settings.MasterVolume * 100)}%";
         PitchVariationText.Text = $"{Math.Round(PitchVariationSlider.Value)} st";
@@ -1012,23 +1017,21 @@ public partial class MainWindow : Window
     {
         AnimateIconBrush(MinimizeToTrayIconPath, _settings.MinimizeToTray);
         AnimateIconBrush(HideToTrayIconPath, _settings.MinimizeToTray);
-        AnimateIconBrush(StartWithWindowsIconRing, _settings.StartWithWindows);
         AnimateIconBrush(StartWithWindowsIconPath, _settings.StartWithWindows);
-        AnimateIconBrush(StartHiddenInTrayIconRing, _settings.StartHiddenInTray);
         AnimateIconBrush(StartHiddenInTrayIconPath, _settings.StartHiddenInTray);
     }
 
-    private static void AnimateIconBrush(System.Windows.Shapes.Shape icon, bool enabled)
+    private static void AnimateIconBrush(TextBlock icon, bool enabled)
     {
         MediaColor target = enabled
             ? MediaColor.FromRgb(82, 226, 168)
             : MediaColor.FromRgb(167, 176, 184);
-        MediaColor start = icon.Stroke is SolidColorBrush brush
+        MediaColor start = icon.Foreground is SolidColorBrush brush
             ? brush.Color
             : target;
 
         SolidColorBrush animatedBrush = new(start);
-        icon.Stroke = animatedBrush;
+        icon.Foreground = animatedBrush;
         ColorAnimation animation = new(target, TimeSpan.FromMilliseconds(enabled ? 260 : 170))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
@@ -1056,9 +1059,16 @@ public partial class MainWindow : Window
         SettingsPacksInstalledText.Text = _packs.Count.ToString();
     }
 
-    private static long GetDirectorySize(string folderPath)
+    // Pack list rows are rebuilt on every search keystroke; sizes only change when packs reload.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> DirectorySizeCache =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private static long GetDirectorySize(string folderPath) =>
+        string.IsNullOrWhiteSpace(folderPath) ? 0 : DirectorySizeCache.GetOrAdd(folderPath, MeasureDirectorySize);
+
+    private static long MeasureDirectorySize(string folderPath)
     {
-        if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
+        if (!Directory.Exists(folderPath))
         {
             return 0;
         }
@@ -1251,48 +1261,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void AnimatedCard_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
-    {
-        if (sender is not Border border)
-        {
-            return;
-        }
-
-        ScaleTransform scale = EnsureCardScaleTransform(border);
-        CubicEase ease = new() { EasingMode = EasingMode.EaseOut };
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(CardHoverScale, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(CardHoverScale, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
-    }
-
-    private void AnimatedCard_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
-    {
-        if (sender is not Border border)
-        {
-            return;
-        }
-
-        ScaleTransform scale = EnsureCardScaleTransform(border);
-        CubicEase ease = new() { EasingMode = EasingMode.EaseOut };
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(CardRestScale, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(CardRestScale, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease });
-    }
-
-    private static ScaleTransform EnsureCardScaleTransform(Border border)
-    {
-        if (border.RenderTransform is ScaleTransform scale && !scale.IsFrozen)
-        {
-            return scale;
-        }
-
-        double scaleX = border.RenderTransform is ScaleTransform existing ? existing.ScaleX : CardRestScale;
-        double scaleY = border.RenderTransform is ScaleTransform existingScale ? existingScale.ScaleY : CardRestScale;
-        ScaleTransform localScale = new(scaleX, scaleY);
-        border.RenderTransform = localScale;
-        return localScale;
-    }
-
     private void UpdateHeaderText(FrameworkElement activePage)
     {
+        CancelHoverPreview();
         bool isKeyboardPage = ReferenceEquals(activePage, KeyboardPage);
         bool isRulesPage = ReferenceEquals(activePage, RulesPage);
         bool isAudioPage = ReferenceEquals(activePage, AudioPage);
@@ -1434,6 +1405,9 @@ public partial class MainWindow : Window
 
     private void RegisterGlobalHotkey()
     {
+        string? previousWarning = _globalHotkeyWarning;
+        if (previousWarning is not null) _startupWarnings.Remove(previousWarning);
+        _globalHotkeyWarning = null;
         string hotkeyText = string.IsNullOrWhiteSpace(_settings.GlobalToggleHotkey)
             ? HotkeyGesture.DefaultText
             : _settings.GlobalToggleHotkey;
@@ -1441,7 +1415,7 @@ public partial class MainWindow : Window
         {
             _settings.GlobalToggleHotkey = HotkeyGesture.DefaultText;
             gesture = HotkeyGesture.Default;
-            AddStartupWarning("Invalid global hotkey. Using Ctrl+Alt+L.");
+            ShowTrayBalloon("Invalid global hotkey. Using Ctrl+Alt+L.");
             _ = SaveSettingsAsync();
         }
 
@@ -1454,7 +1428,20 @@ public partial class MainWindow : Window
 
         if (!_globalHotkey.TryRegister(windowHandle, ToggleHotkeyId, gesture, out string? errorMessage))
         {
-            AddStartupWarning(errorMessage ?? "Global hotkey unavailable.");
+            _globalHotkeyWarning = errorMessage ?? "Global hotkey unavailable.";
+            AddStartupWarning(_globalHotkeyWarning);
+        }
+        else
+        {
+            if (previousWarning is not null && _startupWarnings.Count == 0 &&
+                PackValidationText.Text.Contains(previousWarning, StringComparison.Ordinal))
+            {
+                PackValidationText.Foreground = (MediaBrush)FindResource("MutedTextBrush");
+                PackValidationText.Text = _activePack is null ? "No active sound pack." :
+                    $"{_activePack.Name} by {_activePack.Author} is active. {_activePack.Description}";
+            }
+            RefreshStartupWarnings();
+            RefreshStatus();
         }
     }
 
@@ -1768,39 +1755,51 @@ public partial class MainWindow : Window
 
     private async Task CheckForUpdatesAsync()
     {
+        if (_updateInstallStarted || _updateCheckRunning) return;
+        _updateCheckRunning = true;
+        UpdateAvailableButton.IsEnabled = false;
+        UpdateStatusText.Text = "Checking for updates…";
         Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
-        UpdateCheckResult result = await _updateChecker.CheckLatestReleaseAsync(currentVersion);
-        if (!result.UpdateAvailable ||
-            string.IsNullOrWhiteSpace(result.PortableZipUrl) ||
-            string.IsNullOrWhiteSpace(result.PortableChecksumUrl))
+        try
         {
-            UpdateAvailableButton.Visibility = Visibility.Collapsed;
-            return;
+            UpdateCheckResult result = await _updateChecker.CheckLatestReleaseAsync(currentVersion);
+            _latestReleaseUrl = result.ReleaseUrl;
+            _latestPortableZipUrl = result.UpdateAvailable ? result.PortableZipUrl : null;
+            _latestPortableChecksumUrl = result.UpdateAvailable ? result.PortableChecksumUrl : null;
+            _latestReleaseVersion = result.UpdateAvailable ? result.LatestVersion : null;
+            UpdateButtonLabel.Text = result.UpdateAvailable ? "Install update" : "Check for updates";
+            string outcomeText = _updateOutcome is null ? "" : _updateOutcome.Succeeded
+                ? $"Updated to {currentVersion.ToString(3)}. " : "Update failed. ";
+            UpdateStatusText.Text = outcomeText + result.StatusMessage;
+            UpdateAvailableButton.Visibility = Visibility.Visible;
+            UpdateAvailableButton.ToolTip = result.UpdateAvailable
+                ? $"Install {result.LatestTag}. SoundType will restart and keep your settings and custom packs."
+                : "Check for updates";
+            if (_trayIcon.ContextMenuStrip?.Items["update"] is Forms.ToolStripMenuItem updateItem)
+            {
+                updateItem.Visible = result.UpdateAvailable;
+                updateItem.Text = $"Install update ({result.LatestTag})";
+            }
         }
-
-        _latestReleaseUrl = result.ReleaseUrl;
-        _latestPortableZipUrl = result.PortableZipUrl;
-        _latestPortableChecksumUrl = result.PortableChecksumUrl;
-        UpdateAvailableButton.Visibility = Visibility.Visible;
-        UpdateAvailableButton.ToolTip = string.IsNullOrWhiteSpace(result.LatestTag)
-            ? "Update available"
-            : $"Update available: {result.LatestTag}";
-
-        if (_trayIcon.ContextMenuStrip?.Items["update"] is Forms.ToolStripMenuItem updateItem)
+        finally
         {
-            updateItem.Visible = true;
-            updateItem.Text = string.IsNullOrWhiteSpace(result.LatestTag)
-                ? "Install update"
-                : $"Install update ({result.LatestTag})";
+            _updateCheckRunning = false;
+            UpdateAvailableButton.IsEnabled = true;
         }
     }
 
     private static System.Drawing.Icon CreateTrayIcon()
     {
-        string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "SoundType.ico");
+        string iconPath = Path.Combine(PortableInstallation.RootDirectory, "Assets", "SoundType.ico");
         return File.Exists(iconPath)
             ? new System.Drawing.Icon(iconPath)
             : System.Drawing.SystemIcons.Application;
+    }
+
+    internal void RestoreForLaunch()
+    {
+        // Startup may still be loading packs; the app also checks RestoreRequested when ready.
+        if (!_loading) ShowFromTray();
     }
 
     private void ShowFromTray()
@@ -1814,6 +1813,7 @@ public partial class MainWindow : Window
 
     private void HideToTray(bool showBalloon = true)
     {
+        CancelHoverPreview();
         ShowInTaskbar = false;
         Hide();
         RefreshTrayStatus();
@@ -1870,7 +1870,38 @@ public partial class MainWindow : Window
         UpdatePackSearchPlaceholder();
 
         if (_loading) return;
+        // Rebuild once typing pauses rather than on every keystroke.
+        _packSearchTimer.Stop();
+        _packSearchTimer.Start();
+    }
+
+    private void PackSearchTimer_Tick(object? sender, EventArgs e)
+    {
+        _packSearchTimer.Stop();
         RefreshPackLibrary();
+    }
+
+    private async void PackSearchTextBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            if (_packSearchTimer.IsEnabled)
+            {
+                PackSearchTimer_Tick(null, EventArgs.Empty);
+            }
+
+            if (PacksList.Items.Count > 0 && PacksList.Items[0] is PackListItem first)
+            {
+                await SelectAndActivatePackAsync(first);
+            }
+        }
+        else if (e.Key == Key.Down && PacksList.Items.Count > 0)
+        {
+            e.Handled = true;
+            PacksList.SelectedItem ??= PacksList.Items[0];
+            (PacksList.ItemContainerGenerator.ContainerFromItem(PacksList.SelectedItem) as ListBoxItem)?.Focus();
+        }
     }
 
     private void PackSearchTextBox_FocusChanged(object sender, RoutedEventArgs e) =>
@@ -1895,6 +1926,12 @@ public partial class MainWindow : Window
     {
         if (_loading) return;
         RefreshPackCategoryButtons();
+        RefreshPackLibrary();
+    }
+
+    private void PackSortComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || !_packFiltersConfigured) return;
         RefreshPackLibrary();
     }
 
@@ -2026,13 +2063,15 @@ public partial class MainWindow : Window
 
     private async void PreviewPackGroup(string group)
     {
-        if (PacksList.SelectedItem is PackListItem item &&
-            (_activePack is null || !item.Metadata.Id.Equals(_activePack.Id, StringComparison.OrdinalIgnoreCase)))
+        SoundPackMetadata? pack = (PacksList.SelectedItem as PackListItem)?.Metadata ?? _activePack;
+        if (pack is null || !await ActivatePackAsync(pack))
         {
-            await ActivatePackAsync(item.Metadata);
+            return;
         }
 
-        _audio?.Preview(group);
+        if (PacksList.SelectedItem is PackListItem selected &&
+            !selected.Metadata.Id.Equals(pack.Id, StringComparison.OrdinalIgnoreCase)) return;
+        _audio?.Preview(group, pack.Id);
     }
 
     private void HeaderMore_Click(object sender, RoutedEventArgs e)
@@ -2058,18 +2097,18 @@ public partial class MainWindow : Window
         menu.Items.Add(CreateMenuItem("Use This Pack", async (_, _) => await SelectAndActivatePackAsync(item)));
         menu.Items.Add(CreateMenuItem("Preview Normal", async (_, _) =>
         {
-            await SelectAndActivatePackAsync(item);
-            _audio?.Preview("normal");
+            if (await SelectAndActivatePackAsync(item))
+                _audio?.Preview("normal", item.Metadata.Id);
         }));
         menu.Items.Add(new Separator());
         menu.Items.Add(CreateMenuItem("Open Pack Folder", (_, _) => OpenFolder(item.Metadata.FolderPath)));
         OpenContextMenu(menu, button);
     }
 
-    private async Task SelectAndActivatePackAsync(PackListItem item)
+    private async Task<bool> SelectAndActivatePackAsync(PackListItem item)
     {
         PacksList.SelectedItem = item;
-        await ActivatePackAsync(item.Metadata);
+        return await ActivatePackAsync(item.Metadata);
     }
 
     private static MenuItem CreateMenuItem(string header, RoutedEventHandler click)
@@ -2352,12 +2391,15 @@ public partial class MainWindow : Window
 
     private async void UpdateAvailableButton_Click(object sender, RoutedEventArgs e)
     {
-        await StartPortableUpdateAsync();
+        if (_updateInstallStarted) { _updateCancellation?.Cancel(); return; }
+        if (_latestPortableZipUrl is null) await CheckForUpdatesAsync();
+        else await StartPortableUpdateAsync();
     }
 
     private async Task StartPortableUpdateAsync()
     {
         if (_updateInstallStarted ||
+            _latestReleaseVersion is null ||
             string.IsNullOrWhiteSpace(_latestPortableZipUrl) ||
             string.IsNullOrWhiteSpace(_latestPortableChecksumUrl))
         {
@@ -2365,17 +2407,37 @@ public partial class MainWindow : Window
         }
 
         _updateInstallStarted = true;
-        UpdateAvailableButton.IsEnabled = false;
+        _updateCancellation = new CancellationTokenSource();
+        UpdateButtonLabel.Text = "Cancel download";
+        CancelHoverPreview();
         UpdateAvailableButton.ToolTip = "Downloading update...";
 
         try
         {
-            await _portableUpdate.StartUpdateAsync(_latestPortableZipUrl, _latestPortableChecksumUrl, _latestReleaseUrl);
+            await _portableUpdate.StartUpdateAsync(_latestPortableZipUrl, _latestPortableChecksumUrl, _latestReleaseUrl, _latestReleaseVersion, new Progress<string>(status =>
+            {
+                if (!_updateInstallStarted) return;
+                UpdateStatusText.Text = status;
+                if (status.StartsWith("Restarting", StringComparison.Ordinal)) UpdateAvailableButton.IsEnabled = false;
+            }), _updateCancellation.Token, async () =>
+            {
+                await _settingsSaveQueue.FlushAsync();
+                await _settingsService.SaveAsync(_settings);
+            });
             _exitRequested = true;
             Close();
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (OperationCanceledException)
         {
+            _updateInstallStarted = false;
+            UpdateAvailableButton.IsEnabled = true;
+            UpdateButtonLabel.Text = "Install update";
+            UpdateStatusText.Text = "Download cancelled";
+        }
+        catch (Exception ex) when (PortableUpdateFailures.IsRecoverable(ex))
+        {
+            UpdateButtonLabel.Text = "Retry update";
+            UpdateStatusText.Text = "Update failed. Click to retry.";
             _updateInstallStarted = false;
             UpdateAvailableButton.IsEnabled = true;
             UpdateAvailableButton.ToolTip = "Update failed. Click to try again.";
@@ -2384,6 +2446,11 @@ public partial class MainWindow : Window
                 "SoundType Update",
                 Forms.MessageBoxButtons.OK,
                 Forms.MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            _updateCancellation?.Dispose();
+            _updateCancellation = null;
         }
     }
 
@@ -2406,41 +2473,6 @@ public partial class MainWindow : Window
         PacksFolderPathText.Text = _selectedPacksFolder;
     }
 
-    private void OpenPackWaveformLocation_Click(object sender, RoutedEventArgs e)
-    {
-        e.Handled = true;
-        OpenFolder(ResolvePackWaveformLocation() ?? _activePack?.FolderPath ?? _packsRoot);
-    }
-
-    private string? ResolvePackWaveformLocation()
-    {
-        if (_activePack is null ||
-            _audio is null ||
-            !_audio.TryGetLoadedPack(_activePack.Id, out LoadedSoundPack? loadedPack) ||
-            loadedPack is null)
-        {
-            return null;
-        }
-
-        LoadedSoundSample? sample = loadedPack.Samples
-            .OrderBy(group => group.Key.Equals("normal", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-            .SelectMany(group => group.Value)
-            .FirstOrDefault(candidate => candidate.DecodedSamples.Length > 0);
-        if (sample is null || string.IsNullOrWhiteSpace(sample.RelativePath))
-        {
-            return null;
-        }
-
-        string samplePath = Path.GetFullPath(Path.Combine(_activePack.FolderPath, sample.RelativePath));
-        string packFolder = Path.GetFullPath(_activePack.FolderPath);
-        if (!samplePath.StartsWith(EnsureTrailingSeparator(packFolder), StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-
-        return Path.GetDirectoryName(samplePath);
-    }
-
     private static void OpenFolder(string folderPath)
     {
         Directory.CreateDirectory(folderPath);
@@ -2451,11 +2483,6 @@ public partial class MainWindow : Window
     {
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
-
-    private static string EnsureTrailingSeparator(string path) =>
-        path.EndsWith(Path.DirectorySeparatorChar)
-            ? path
-            : path + Path.DirectorySeparatorChar;
 
     private void VisualKeyboard_KeyToggled(object sender, KeyboardKeyToggledEventArgs e)
     {
@@ -3468,6 +3495,7 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        CancelHoverPreview();
         if (_settings.MinimizeToTray && !_exitRequested)
         {
             e.Cancel = true;
@@ -3478,10 +3506,10 @@ public partial class MainWindow : Window
             return;
         }
 
+        _updateCancellation?.Cancel();
         _keyboardHook.Dispose();
         _outputMeterTimer.Stop();
         _activeAppTimer.Stop();
-        _libraryScrollTimer.Stop();
         _hotkeySource?.RemoveHook(WndProc);
         _globalHotkey.Dispose();
         _trayIcon.Visible = false;
@@ -3505,7 +3533,7 @@ public partial class MainWindow : Window
 
         string previewPath = Path.GetFullPath(Path.Combine(metadata.FolderPath, metadata.PreviewImage));
         string packFolder = Path.GetFullPath(metadata.FolderPath);
-        if (!previewPath.StartsWith(packFolder, StringComparison.OrdinalIgnoreCase) ||
+        if (!previewPath.StartsWith(packFolder.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
             !File.Exists(previewPath))
         {
             return null;
@@ -3519,7 +3547,11 @@ public partial class MainWindow : Window
                 : null;
     }
 
-    private static ImageSource? CreatePackPreviewImageSource(SoundPackMetadata metadata)
+    // Pack art ships at up to 1254 px; decoding it at display size once keeps search and
+    // scrolling smooth instead of decoding every full-size PNG on each list refresh.
+    private static readonly Dictionary<(string Path, int Width, DateTime Modified), ImageSource> PreviewImageCache = new();
+
+    private static ImageSource? CreatePackPreviewImageSource(SoundPackMetadata metadata, int decodePixelWidth = 320)
     {
         string? previewPath = ResolvePackPreviewImagePath(metadata);
         if (previewPath is null)
@@ -3529,15 +3561,24 @@ public partial class MainWindow : Window
 
         try
         {
+            var key = (previewPath, decodePixelWidth, File.GetLastWriteTimeUtc(previewPath));
+            if (PreviewImageCache.TryGetValue(key, out ImageSource? cached))
+            {
+                return cached;
+            }
+
             BitmapImage image = new();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            image.DecodePixelWidth = decodePixelWidth;
             image.UriSource = new Uri(previewPath, UriKind.Absolute);
             image.EndInit();
             image.Freeze();
+            PreviewImageCache[key] = image;
             return image;
         }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException)
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException or UnauthorizedAccessException)
         {
             return null;
         }
@@ -3550,18 +3591,15 @@ public partial class MainWindow : Window
         public string Name => Metadata.Name;
         public string Description => Metadata.Description;
         public string TypeLabel => ResolveTypeLabel(Metadata);
-        public string TagsText => Metadata.Tags.Count == 0
-            ? TypeLabel
-            : string.Join(" / ", Metadata.Tags.Take(3).Select(tag => tag.ToUpperInvariant()));
         public string TraitLabel => ResolveTraitLabel(Metadata);
-        public string DetailLine => FormatBytes(GetDirectorySize(Metadata.FolderPath));
+        public string DetailLine { get; } = FormatBytes(GetDirectorySize(metadata.FolderPath));
         public string AuthorLine => string.IsNullOrWhiteSpace(Metadata.Author) ? "Unknown author" : Metadata.Author;
         public int SampleCount => Metadata.Groups.Values.SelectMany(files => files).Distinct(StringComparer.OrdinalIgnoreCase).Count();
         public string KeyCountText => (Metadata.KeyOverrides.Count == 0
             ? "All keys"
             : $"{Metadata.KeyOverrides.Count:N0} custom");
-        public string? PreviewImagePath => ResolvePackPreviewImagePath(Metadata);
-        public string FavoriteGlyph => IsFavorite ? "★" : "☆";
+        public ImageSource? PreviewImage { get; } = CreatePackPreviewImageSource(metadata, 192);
+        public string FavoriteGlyph => IsFavorite ? "\uE735" : "\uE734";
         public string FavoriteToolTip => IsFavorite ? "Remove from favorites" : "Add to favorites";
 
         public override string ToString() => Name;
@@ -3583,7 +3621,7 @@ public partial class MainWindow : Window
                 return "Laptop";
             }
 
-            return "Pack";
+            return metadata.Tags.Contains("keyboard") ? "Keyboard" : "Pack";
         }
 
         private static string ResolveTraitLabel(SoundPackMetadata metadata)
@@ -3604,19 +3642,29 @@ public partial class MainWindow : Window
     {
         string? previousSelection = preferredPackId
             ?? (PacksList.SelectedItem as PackListItem)?.Metadata.Id
-            ?? AppSettings.DefaultSoundPackId;
+            ?? _activePack?.Id;
 
         string? priorityPackId = preferredPackId ?? _settings.ActiveSoundPackId;
 
-        List<PackListItem> visiblePacks = _packs
+        IEnumerable<PackListItem> matches = _packs
             .Where(PackMatchesCurrentFilters)
-            .Select(pack => new PackListItem(pack, _settings.FavoriteSoundPackIds.Contains(pack.Id)))
-            .OrderBy(item => !string.IsNullOrWhiteSpace(priorityPackId) &&
-                item.Metadata.Id.Equals(priorityPackId, StringComparison.OrdinalIgnoreCase)
-                    ? 0
-                    : 1)
-            .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .Select(pack => new PackListItem(pack, _settings.FavoriteSoundPackIds.Contains(pack.Id)));
+        List<PackListItem> visiblePacks = ((PackSortComboBox.SelectedItem as string) switch
+        {
+            PackSort.Name => matches.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase),
+            PackSort.Type => matches
+                .OrderBy(item => HasTag(item.Metadata, "typewriter") ? 1 : HasTag(item.Metadata, "switch") ? 0 : 2)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase),
+            PackSort.FavoritesFirst => matches
+                .OrderBy(item => item.IsFavorite ? 0 : 1)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase),
+            _ => matches
+                .OrderBy(item => !string.IsNullOrWhiteSpace(priorityPackId) &&
+                    item.Metadata.Id.Equals(priorityPackId, StringComparison.OrdinalIgnoreCase)
+                        ? 0
+                        : 1)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+        }).ToList();
 
         _refreshingPackLibrary = true;
         try
@@ -3627,16 +3675,19 @@ public partial class MainWindow : Window
                 PacksList.Items.Add(item);
             }
 
+            // Filtering never selects a different pack: a selected row reads as the active one,
+            // and clicking an already-selected row would not switch sounds. Only an explicit
+            // request (startup, reload) falls back to the first row.
             PackListItem? selected = visiblePacks.FirstOrDefault(item =>
                 !string.IsNullOrWhiteSpace(previousSelection) &&
                 item.Metadata.Id.Equals(previousSelection, StringComparison.OrdinalIgnoreCase))
-                ?? visiblePacks.FirstOrDefault();
+                ?? (preferredPackId is null ? null : visiblePacks.FirstOrDefault());
             PacksList.SelectedItem = selected;
             if (selected is not null)
             {
                 PacksList.ScrollIntoView(selected);
             }
-            RefreshSelectedPackDetails(selected?.Metadata);
+            RefreshSelectedPackDetails(selected?.Metadata ?? _activePack);
         }
         finally
         {
@@ -3680,6 +3731,18 @@ public partial class MainWindow : Window
     private void RefreshPackCategoryButtons()
     {
         string filter = PackTypeComboBox.SelectedItem as string ?? PackFilter.All;
+        // Categories with no installed packs would only lead to an empty list.
+        foreach ((System.Windows.Controls.Button button, string category) in new[]
+        {
+            (MechanicalCategoryButton, PackFilter.Switches), (TypewriterCategoryButton, PackFilter.Typewriters),
+            (QuietCategoryButton, PackFilter.Quiet), (DigitalCategoryButton, PackFilter.Digital)
+        })
+        {
+            button.Visibility = filter == category || _packs.Any(pack => PackMatchesCategory(pack, category))
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
         ApplyCategoryButtonState(AllPacksCategoryButton, filter == PackFilter.All);
         ApplyCategoryButtonState(MechanicalCategoryButton, filter == PackFilter.Switches);
         ApplyCategoryButtonState(TypewriterCategoryButton, filter == PackFilter.Typewriters);
@@ -3712,8 +3775,11 @@ public partial class MainWindow : Window
             return false;
         }
 
-        string filter = PackTypeComboBox.SelectedItem as string ?? PackFilter.All;
-        return filter switch
+        return PackMatchesCategory(pack, PackTypeComboBox.SelectedItem as string ?? PackFilter.All);
+    }
+
+    private static bool PackMatchesCategory(SoundPackMetadata pack, string filter) =>
+        filter switch
         {
             PackFilter.Switches => HasTag(pack, "switch"),
             PackFilter.Typewriters => HasTag(pack, "typewriter"),
@@ -3721,10 +3787,10 @@ public partial class MainWindow : Window
             PackFilter.Digital => HasTag(pack, "digital") || HasTag(pack, "terminal"),
             _ => true
         };
-    }
 
     private static bool PackMatchesSearch(SoundPackMetadata pack, string search) =>
         Contains(pack.Name, search) ||
+        Contains(pack.Author, search) ||
         Contains(pack.Description, search) ||
         pack.Tags.Any(tag => Contains(tag, search));
 
@@ -3798,7 +3864,7 @@ public partial class MainWindow : Window
     {
         bool isFavorite = pack is not null && _settings.FavoriteSoundPackIds.Contains(pack.Id);
         SelectedPackFavoriteButton.IsEnabled = pack is not null;
-        SelectedPackFavoriteButton.Content = isFavorite ? "★" : "☆";
+        SelectedPackFavoriteButton.Content = isFavorite ? "\uE735" : "\uE734";
         SelectedPackFavoriteButton.Foreground = isFavorite
             ? new SolidColorBrush(MediaColor.FromRgb(248, 201, 90))
             : (MediaBrush)FindResource("MutedTextBrush");
@@ -3810,13 +3876,15 @@ public partial class MainWindow : Window
         List<string> notes = [];
         if (!string.IsNullOrWhiteSpace(pack.License))
         {
-            notes.Add($"{pack.License} license.");
+            // Most pack licenses are already sentences ("CC0 1.0; see SOURCE.txt.").
+            string license = pack.License.Trim();
+            notes.Add(license.EndsWith('.') ? license : $"License: {license}.");
         }
 
         int groupCount = pack.Groups.Count(group => group.Value.Count > 0);
         if (groupCount > 0)
         {
-            notes.Add($"{groupCount:N0} sound groups available.");
+            notes.Add(groupCount == 1 ? "1 sound group available." : $"{groupCount:N0} sound groups available.");
         }
 
         if (notes.Count == 0)
@@ -3833,6 +3901,8 @@ public partial class MainWindow : Window
         {
             PackWaveformPreview.Peaks = [];
             AudioWaveformPreview.Peaks = [];
+            PackWaveformCaptionText.Text = _audio is null ? "" : "Loading…";
+            _ = LoadWaveformInBackgroundAsync(pack);
             return;
         }
 
@@ -3846,6 +3916,47 @@ public partial class MainWindow : Window
             : _waveformPeakCache.GetPeaks(sample);
         PackWaveformPreview.Peaks = peaks;
         AudioWaveformPreview.Peaks = peaks;
+        PackWaveformCaptionText.Text = sample is null
+            ? ""
+            : $"{Path.GetFileName(sample.RelativePath)}  ·  {sample.DecodedSamples.Length / sample.WaveFormat.Channels * 1000.0 / sample.WaveFormat.SampleRate:0} ms";
+    }
+
+    // Filtering or searching selects a pack without activating it; decode it off the UI
+    // thread so its waveform still appears in the details panel.
+    private async Task LoadWaveformInBackgroundAsync(SoundPackMetadata pack)
+    {
+        if (_audio is null || !_waveformLoadsInFlight.Add(pack.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            LoadedSoundPack? loaded = await Task.Run(() =>
+                _packLoader.Validate(pack).IsValid ? _packLoader.Load(pack) : null);
+            if (loaded is null || _audio is null)
+            {
+                return;
+            }
+
+            if (!_audio.TryGetLoadedPack(pack.Id, out _))
+            {
+                _audio.LoadPack(loaded, makeActive: false);
+            }
+
+            if ((PacksList.SelectedItem as PackListItem)?.Metadata.Id.Equals(pack.Id, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                RefreshWaveformPreview(pack);
+            }
+        }
+        catch
+        {
+            // The details panel keeps an empty waveform; selecting the pack reports the error.
+        }
+        finally
+        {
+            _waveformLoadsInFlight.Remove(pack.Id);
+        }
     }
 
     private static class PackFilter
@@ -3855,6 +3966,15 @@ public partial class MainWindow : Window
         public const string Typewriters = "Typewriters";
         public const string Quiet = "Quiet";
         public const string Digital = "Digital";
+    }
+
+    private static class PackSort
+    {
+        public const string ActiveFirst = "Sort: Active first";
+        public const string Name = "Sort: Name A–Z";
+        public const string Type = "Sort: Keyboards, typewriters";
+        public const string FavoritesFirst = "Sort: Favorites first";
+        public static readonly string[] All = [ActiveFirst, Name, Type, FavoritesFirst];
     }
 
 }

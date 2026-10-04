@@ -9,7 +9,10 @@ public sealed class PlaybackRequest
     public string? SoundPackId { get; init; }
     public double VolumeMultiplier { get; init; } = 1.0;
     public string? ActiveProcessName { get; init; }
+    public CancellationToken PreviewCancellation { get; init; }
     public bool BypassSoundShaping { get; init; }
+    /// <summary>Use the pack's full sample group and randomization instead of keyboard variation settings.</summary>
+    public bool UsePackSampleSelection { get; init; }
     public TimeSpan MinimumPlaybackInterval { get; init; }
     public string? ThrottleKey { get; init; }
 }

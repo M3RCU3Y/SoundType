@@ -43,7 +43,8 @@ The portable Windows build is published from this repository's
 [GitHub Releases](https://github.com/M3RCU3Y/SoundType/releases).
 
 Download the latest `SoundType-win-x64-Release-portable.zip`, extract it, and run
-`SoundType.exe`.
+`SoundType.exe`, the only file at the top of the extracted folder. Keep the
+`App`, `Assets`, and `Documentation` folders alongside it.
 
 ## Using SoundType
 

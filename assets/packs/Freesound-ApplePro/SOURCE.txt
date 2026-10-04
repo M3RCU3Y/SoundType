@@ -1,0 +1,26 @@
+Apple Pro
+Recording by BrodieSound
+https://freesound.org/people/BrodieSound/sounds/349377/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded Freesound HQ MP3 preview on 2026-09-07, not the lossless original.
+Source SHA256: 91830bef50560027c437decbb918efb712a1c1f1a30793d6125525d14c059140
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass; isolated attacks, peak headroom and short edge fades. No pitch-shifted duplicates.
+Special keys fall back to normal: source has no verified per-key labels.
+
+normal/key-01.wav: 2.232925 to 2.334694 seconds
+normal/key-02.wav: 7.027029 to 7.207029 seconds
+normal/key-03.wav: 7.366259 to 7.512925 seconds
+normal/key-04.wav: 7.620680 to 7.800680 seconds
+normal/key-05.wav: 9.356735 to 9.536735 seconds
+normal/key-06.wav: 11.581678 to 11.758277 seconds
+normal/key-07.wav: 13.497324 to 13.677324 seconds
+normal/key-08.wav: 17.308662 to 17.488662 seconds
+normal/key-09.wav: 18.321361 to 18.501361 seconds
+normal/key-10.wav: 21.100045 to 21.256689 seconds
+normal/key-11.wav: 21.898231 to 22.078231 seconds
+normal/key-12.wav: 23.130431 to 23.310431 seconds
+normal/key-13.wav: 26.502766 to 26.584580 seconds
+normal/key-14.wav: 29.406168 to 29.586168 seconds
+normal/key-15.wav: 29.994830 to 30.174830 seconds
+normal/key-16.wav: 31.890522 to 32.070522 seconds

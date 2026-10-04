@@ -1,0 +1,38 @@
+{
+  "id": "freesound-applepro",
+  "name": "Apple Pro",
+  "author": "BrodieSound",
+  "version": "1.0.0",
+  "description": "Light, hollow taps from a translucent Apple Pro keyboard.",
+  "license": "CC0 1.0; see SOURCE.txt.",
+  "previewImage": "preview.png",
+  "tags": [
+    "keyboard",
+    "soft",
+    "desktop"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-09.wav",
+      "normal/key-10.wav",
+      "normal/key-11.wav",
+      "normal/key-12.wav",
+      "normal/key-13.wav",
+      "normal/key-14.wav",
+      "normal/key-16.wav"
+    ]
+  },
+  "keyOverrides": {},
+  "defaults": {
+    "volume": 0.7,
+    "pitchVariation": 0,
+    "randomize": true
+  }
+}

@@ -1,0 +1,11 @@
+Hermes Margin Bell (ding-20)
+
+Recording by Joseph SARDIN
+Source page: https://bigsoundbank.com/typewriter-bell-s2844.html
+Download: https://bigsoundbank.com/UPLOAD/bwf-en/2844.wav
+Source SHA256: deb29f0d2729450e0b2b0f7d3f3259811579c30e688822acec06e519372b0661
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+Excerpt: 0.067846 to 1.867846 seconds.
+Mono 44.1 kHz PCM16; 90 Hz high-pass, 7.5 kHz low-pass, exponential decay, smooth gain envelope, edge fades.

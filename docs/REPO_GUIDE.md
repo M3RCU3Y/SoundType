@@ -27,6 +27,7 @@ assets/packs    -> built-in sourced sound packs
 | Reference implementation notes | `docs/REFERENCE_NOTES.md` |
 | Privacy claims | `docs/PRIVACY.md` |
 | Manual Windows QA | `docs/QA_CHECKLIST.md` |
+| Automatic updater verification | `docs/UPDATE_QA.md` |
 | Current product direction | `docs/ROADMAP.md` |
 | Historical first-build scope | `docs/archive/BUILD_SPEC.md` |
 
@@ -69,6 +70,10 @@ The direct local launch target is:
 ```text
 artifacts\publish\SoundType\SoundType.exe
 ```
+
+`SoundType.exe` is the only file at the release root. Runtime dependencies live
+in `App`, sound packs and artwork in `Assets`, and release guides in
+`Documentation`. Keep the folders alongside the executable.
 
 The release upload artifacts are still only:
 

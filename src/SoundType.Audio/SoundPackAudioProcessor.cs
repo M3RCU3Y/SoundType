@@ -9,6 +9,7 @@ internal static class SoundPackAudioProcessor
     private const double TargetPackMedianPeak = 0.68;
     private const double MinimumNormalizationGain = 0.35;
     private const double MaximumNormalizationGain = 4.0;
+    private const double MaximumSamplePeak = 0.95;
     private const double LoudSamplePeakWarning = 0.98;
     private const double QuietSamplePeakWarning = 0.08;
 
@@ -78,6 +79,8 @@ internal static class SoundPackAudioProcessor
             }
 
             float[] trimmed = AudioSampleTrimmer.TrimSilence(samples.ToArray(), PlaybackWaveFormat.Channels);
+            trimmed = AudioSampleTrimmer.TrimQuietLeadIn(trimmed, PlaybackWaveFormat.Channels);
+            AudioSampleTrimmer.ApplyEdgeFades(trimmed, PlaybackWaveFormat.Channels);
             CenterStereoSamples(trimmed);
             return trimmed;
         }
@@ -109,14 +112,14 @@ internal static class SoundPackAudioProcessor
 
         double medianPeak = peaks[peaks.Count / 2];
         double gain = Math.Clamp(TargetPackMedianPeak / medianPeak, MinimumNormalizationGain, MaximumNormalizationGain);
-        if (Math.Abs(gain - 1.0) < 0.001)
-        {
-            return;
-        }
-
         foreach (LoadedSoundSample sample in decodedSamples)
         {
-            ApplyGain(sample.DecodedSamples, gain);
+            // Samples louder than the pack median would otherwise be hard-clipped, which sounds scratchy.
+            double sampleGain = Math.Min(gain, MaximumSamplePeak / Math.Max(FindPeak(sample.DecodedSamples), 0.0001));
+            if (Math.Abs(sampleGain - 1.0) >= 0.001)
+            {
+                ApplyGain(sample.DecodedSamples, sampleGain);
+            }
         }
     }
 

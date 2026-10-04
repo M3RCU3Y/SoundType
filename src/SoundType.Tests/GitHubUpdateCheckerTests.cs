@@ -64,6 +64,8 @@ public sealed class GitHubUpdateCheckerTests
         Assert.Null(result.PortableZipUrl);
         Assert.NotNull(result.PortableChecksumUrl);
         Assert.True(result.CheckSucceeded);
+        Assert.True(result.NewerReleaseAvailable);
+        Assert.Contains("being prepared", result.StatusMessage);
     }
 
     [Fact]
@@ -89,6 +91,47 @@ public sealed class GitHubUpdateCheckerTests
         Assert.NotNull(result.PortableZipUrl);
         Assert.Null(result.PortableChecksumUrl);
         Assert.True(result.CheckSucceeded);
+        Assert.True(result.NewerReleaseAvailable);
+        Assert.DoesNotContain("up to date", result.StatusMessage);
+    }
+
+    [Theory]
+    [InlineData("{broken")]
+    [InlineData("{\"tag_name\":\"nonsense\"}")]
+    [InlineData("{\"tag_name\":\"v2.0.0-beta\"}")]
+    [InlineData("{\"tag_name\":\"v2.0.0\",\"draft\":true}")]
+    [InlineData("{\"tag_name\":\"v2.0.0\",\"prerelease\":true}")]
+    public async Task HandlesInvalidOrUnpublishedReleases(string json)
+    {
+        using HttpClient client = new(new StaticJsonHandler(json));
+        UpdateCheckResult result = await new GitHubUpdateChecker(client).CheckLatestReleaseAsync(new Version(1, 0));
+        Assert.False(result.CheckSucceeded);
+        Assert.False(result.UpdateAvailable);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    public async Task HttpErrorsOfferRetryInsteadOfUpToDate(HttpStatusCode status)
+    {
+        using HttpClient client = new(new StaticStatusHandler(status));
+        UpdateCheckResult result = await new GitHubUpdateChecker(client).CheckLatestReleaseAsync(new Version(1, 0));
+        Assert.Contains("retry", result.StatusMessage);
+    }
+
+    [Fact]
+    public async Task RejectsAssetsFromDifferentReleases()
+    {
+        using HttpClient client = new(new StaticJsonHandler("""
+            {"tag_name":"v2.0.0","assets":[
+              {"name":"SoundType-win-x64-Release-portable.zip","browser_download_url":"https://github.com/M3RCU3Y/SoundType/releases/download/v2.0.0/SoundType-win-x64-Release-portable.zip"},
+              {"name":"SoundType-win-x64-Release-portable.sha256","browser_download_url":"https://github.com/M3RCU3Y/SoundType/releases/download/v1.0/SoundType-win-x64-Release-portable.sha256"}
+            ]}
+            """));
+        UpdateCheckResult result = await new GitHubUpdateChecker(client).CheckLatestReleaseAsync(new Version(1, 0));
+        Assert.False(result.UpdateAvailable);
+        Assert.True(result.NewerReleaseAvailable);
     }
 
     [Fact]

@@ -19,7 +19,7 @@ When adding or replacing samples, update the pack-local source file first, then 
 | Mechvibes | `assets/packs/Mechvibes-*` | MIT | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
 | Freesound typewriter recordings | `assets/packs/Freesound-*` | CC0 1.0 | `pack.json`, `SOURCE.txt` |
 | Chosic typewriter recording | `assets/packs/Chosic-TypewriterDesk` | Creative Commons CC0 Public Domain | `pack.json`, `SOURCE.txt` |
-| OpenGameArt keyboard/typewriter sounds | `assets/packs/OGACherryKC1000`, `assets/packs/OpenGameArt-BMacTypewriter` | CC0 | `pack.json`, `SOURCE_README.txt` or `SOURCE.txt` |
+| OpenGameArt keyboard/typewriter sounds | `assets/packs/OGACherryKC1000`, `assets/packs/OpenGameArt-OrbitTypewriter` | CC0 | `pack.json`, `SOURCE_README.txt` or `SOURCE.txt` |
 | SoundType Enter ding overlays | `assets/packs/SoundType-EnterDing` | Processed CC0 source recordings | `pack.json`, `SOURCE.txt`, `THIRD_PARTY_NOTICES.md` |
 
 ## Pack-by-Pack Provenance
@@ -42,12 +42,8 @@ When adding or replacing samples, update the pack-local source file first, then 
 | `KSP-NKCream` | NovelKeys Cream | KeyboardSounds Pro bundled profile `desktop/bundled-profiles/nk-cream` | MIT. Preserve the bundled `LICENSE`. | `pack.json`, `LICENSE` |
 | `KSP-OperaGX` | Opera GX Keyboard | KeyboardSounds Pro bundled profile `desktop/bundled-profiles/opera-gx` | MIT. Preserve the bundled `LICENSE`. | `pack.json`, `LICENSE` |
 | `Mechvibes-CreamFullTravel` | Cream Full Travel | Mechvibes `src/audio/cream-travel` at commit `b7cb633`; original Mechvibes config preserved | MIT. Preserve `LICENSE` and `SOURCE_CONFIG.json`. | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
-| `Mechvibes-MXBlackFullTravel` | MX Black Full Travel | Mechvibes `src/audio/mxblack-travel` at commit `b7cb633`; original Mechvibes config preserved | MIT. Preserve `LICENSE` and `SOURCE_CONFIG.json`. | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
-| `Mechvibes-MXBlueFullTravel` | MX Blue Full Travel | Mechvibes `src/audio/mxblue-travel` at commit `b7cb633`; original Mechvibes config preserved | MIT. Preserve `LICENSE` and `SOURCE_CONFIG.json`. | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
-| `Mechvibes-MXBrownFullTravel` | MX Brown Full Travel | Mechvibes `src/audio/mxbrown-travel` at commit `b7cb633`; original Mechvibes config preserved | MIT. Preserve `LICENSE` and `SOURCE_CONFIG.json`. | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
 | `Mechvibes-TurquoiseFullTravel` | Turquoise Full Travel | Mechvibes `src/audio/turquoise` at commit `b7cb633`; original Mechvibes config preserved | MIT. Preserve `LICENSE` and `SOURCE_CONFIG.json`. | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
 | `OGACherryKC1000` | Cherry KC 1000 Real Keys | OpenGameArt keyboard soundpack `https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes` by `unicaegames` | CC0. Source README says the asset includes human typing sounds, generated sounds, and 32 single keypress sounds; SoundType bundles the single keypress recordings. | `pack.json`, `SOURCE_README.txt` |
-| `OpenGameArt-BMacTypewriter` | BMacZero Typewriter Tap | OpenGameArt Mechanical Sounds `https://opengameart.org/content/mechanical-sounds` by `BMacZero` | CC0. The source was converted to mono 44.1 kHz WAV, filtered, segmented into one-shots, normalized, and faded. | `pack.json`, `SOURCE.txt` |
 | `SoundType-EnterDing` | SoundType Enter Ding | CC0/public-domain Freesound and OpenGameArt bell/chime recordings listed in `SOURCE.txt` | Processed CC0 source recordings. Converted to mono 44.1 kHz WAV, trimmed, filtered, mixed, normalized with limiter headroom, and faded for Enter overlays. The classic bell and typewriter-style variants keep longer residual ring tails; newer variants include `sd_0.wav`, `pleasing-bell.wav`, and `bell.wav`. | `pack.json`, `SOURCE.txt`, `THIRD_PARTY_NOTICES.md` |
 
 ## SoundType Enter Ding Source List
@@ -88,9 +84,143 @@ geraldfiebig, with a softer filtered version of each. See the overlay pack's
 
 Artwork provenance and the complete prompt set are in [PACK_ARTWORK.md](PACK_ARTWORK.md).
 
+## October 2026 catalog additions
+
+| Folder | Recording | Author | Included audio |
+| --- | --- | --- | --- |
+| `BigSoundBank-HermesPrecisa305` | https://bigsoundbank.com/typewriter-5-s2838.html | Joseph SARDIN | 16 keys, separately recorded spacebar and margin bell |
+| `OpenGameArt-OrbitTypewriter` | https://opengameart.org/content/typewriter-sounds | Cassie-OrbitGames | Eight original typewriter press/release recordings |
+| `Freesound-AppleALPSOrange` | https://freesound.org/people/robni7/sounds/680714/ | robni7 | 16 extracted Apple M0118 / ALPS SKCM Orange keys |
+| `BigSoundBank-RaspberryPi` | https://bigsoundbank.com/slow-raspberry-keyboard-s1732.html | Joseph SARDIN | 16 extracted Raspberry Pi keyboard keys |
+
+All four sources are CC0 1.0, verified on their source pages on 2026-10-02.
+BigSoundBank is a new source family in the bundled catalog. BigSoundBank and
+OpenGameArt use original WAV downloads; Freesound uses its public HQ MP3 preview.
+Pack-local SOURCE.txt records download URLs, SHA256 hashes and exact excerpts.
+Only the Hermes source identifies special keys; all other packs use normal fallback.
+Samples are mono 44.1 kHz PCM16 with a 90 Hz high-pass, headroom and edge fades.
+Raspberry Pi version 1.0.1 also uses a second-order 4.5 kHz low-pass to emphasize
+its short plastic-key body; Orbit retains the bright, longer press/release recording.
+Both preserve their source pitch. `tools/audit-pack-audio.py` checks the six newest
+keyboard/typewriter packs for exact and gain/offset-equivalent cross-pack audio copies
+and reports duration, energy span and frequency balance for comparison.
+
+Enter overlay 20 is Hermes Margin Bell, from
+https://bigsoundbank.com/typewriter-bell-s2844.html. Its additional low-pass,
+decay and smooth gain envelope are recorded in HERMES_BELL_SOURCE.txt.
+Rebuild these assets with `tools/curate-october-packs.py`; its SOURCES mapping
+lists the inputs expected in `.external/october-catalog`.
+
+## Distinct-switch collection (2026-10-02)
+
+| Folder | Recording | Author | Included audio |
+| --- | --- | --- | --- |
+| `Freesound-StavClicky` | https://freesound.org/people/StavSounds/packs/42151/ | StavSounds | 18 separately uploaded clicky keypresses |
+| `Freesound-StavTactile` | https://freesound.org/people/StavSounds/packs/42151/ | StavSounds | 13 separately uploaded tactile keypresses |
+| `Freesound-UnicompBucklingSpring` | https://freesound.org/people/SamsterBirdies/sounds/489423/ | SamsterBirdies | 16 extracted keys |
+| `Freesound-WhiteFoxHakoViolet` | https://freesound.org/people/grcekh/sounds/546167/ | grcekh | 16 extracted keys |
+| `Freesound-MacBookPro2018` | https://freesound.org/people/khenshom/sounds/565645/ | khenshom | 16 extracted keys |
+| `Freesound-BrotherTypewriter` | https://freesound.org/people/mlekoman/sounds/320571/ | mlekoman | 16 extracted keys |
+| `Freesound-LeipzigTypewriter` | https://freesound.org/people/Garuda1982/sounds/608136/ | Garuda1982 | 16 extracted keys |
+| `Freesound-OfficeTypewriter` | https://freesound.org/people/duck37fm/sounds/452675/ | duck37fm | 16 extracted keys |
+
+All sources are CC0 1.0, verified on their source pages on 2026-10-02. Rebuild
+with `tools/curate-distinct-packs.py` (inputs listed in its docstring). Within a
+pack, any keystroke whose aligned waveform correlates >= 0.90 with one already
+chosen is rejected, and clips that stay loud for more than 30 ms (carriage
+returns, ratchets, bells) are skipped. Special keys use normal fallback.
+
+### Switch-family additions (2026-10-03)
+
+| Folder | Recording | Author | Included audio |
+| --- | --- | --- | --- |
+| `Freesound-KailhBoxJade` | https://freesound.org/people/el_boss/sounds/643558/ | el_boss | 16 extracted keys |
+| `Freesound-GateronBabyKangaroo` | https://freesound.org/people/redpanda69/sounds/686168/ | redpanda69 | 16 extracted keys |
+| `Freesound-LogitechK811` | https://freesound.org/people/SoundsLikeFoley/sounds/396304/ | SoundsLikeFoley | 16 extracted keys |
+| `Freesound-TechnicsGatYellow` | https://freesound.org/people/zrrion/sounds/665075/ | zrrion | 16 extracted keys |
+| `Freesound-IBMElectric85` | https://freesound.org/people/zrrion/sounds/586853/ | zrrion | 16 extracted keys |
+| `Freesound-KeychronK7Pro` | https://freesound.org/people/bangcorrupt/sounds/833612/ | bangcorrupt | 16 extracted keys |
+| `Freesound-Ikki68WSBrown` | https://freesound.org/people/Reina0613/sounds/709460/ | Reina0613 | 16 extracted keys |
+| `Freesound-GloriousPanda` | https://freesound.org/people/quasifandango/sounds/581070/ | quasifandango | 16 extracted keys |
+
+All CC0 1.0, verified on their source pages on 2026-10-03, cut by
+`curate-distinct-packs.py`. Clips cut from typing are also rejected when the
+next keystroke bleeds into the tail, and every key stays within 8 dB (either
+way) of its pack's median level, measured as shipped (peak-normalized).
+Each new pack's closest neighbour is no closer than existing pack pairs.
+
+### Duplicate cleanup
+
+`tools/audit-pack-duplicates.py` compares every bundled sample against every
+other one (file hash plus aligned waveform correlation) and flags packs whose
+average timbre is nearly identical. It found, and this change removed:
+
+- `Mechvibes-MXBlackFullTravel`, `Mechvibes-MXBlueFullTravel`,
+  `Mechvibes-MXBrownFullTravel`: byte-identical copies of `KSP-MXBlack`,
+  `KSP-MXBlue` and `KSP-MXBrown`.
+- `OpenGameArt-BMacTypewriter`: one sample copied into all four slots.
+- Special-key or normal-group entries that repeated another sample in the same
+  pack (Alpaca and G915 backspace, NK Cream shift, Gateron Black Ink key 4,
+  four Opera GX keys, typewriter normal clips reused as space/enter/backspace,
+  and the Enter Ding `normal/` copies of `enter/`).
+
+`RetiredSoundPacks` hides the removed pack ids on installs that still have the
+folders (portable updates only add files) and moves saved selections to the
+surviving pack. `BuiltInPacks_NeverShipTheSameAudioFileTwice` blocks
+byte-identical audio from coming back.
+
+### Sound quality pass
+
+`tools/audit-pack-quality.py` measures every sample as the app plays it and
+flags clipping, start/end clicks, late attacks, noisy tails, crackle, DC offset
+and keys far quieter than the rest of their pack. Fixes from the first pass:
+
+- App loader: trims lead-in quieter than -30 dB of the peak (keeps 1 ms before
+  the attack), adds 1 ms / 4 ms edge fades, and caps per-sample normalization
+  gain at 0.95 peak. Before, pack normalization hard-clipped 16 louder samples
+  (for example Cream backspace and eight Cherry KC 1000 keys), and Cherry
+  KC 1000 keys started ~38 ms late because of room noise before the hit.
+- Removed clips that caught the next keystroke, landed late, crackled or played
+  8+ dB quieter than their pack: Chosic 23-25, 28, 29; Gate13 1, 7, 8, 10, 11,
+  14, 15, 22, 24-26, 28-30; Apple ALPS 3; Apple Pro 8, 15; Close Vintage 26;
+  HHKB 11; Leopold 4; Olivetti 23; WW2 31; Cherry KC 1000 8, 9, 11, 20, 25, 26;
+  Orbit 2.
+- Orbit keys 3-5 now start 3 ms before the type-bar strike (2 ms fade-in);
+  they previously opened with up to 200 ms of key travel. Re-running
+  `curate-october-packs.py` would restore the long versions.
+- Royal Quiet De Luxe is re-cut by `curate-distinct-packs.py` with a 9 kHz
+  low-pass and the overlap rules below; the old cut had overlapping strokes.
+- New-pack curation also rejects clips whose loudest hit is not the first one,
+  clips with crackle, keys over 25 ms late, and keys 8 dB under the pack median.
+- NK Cream `tab.wav` +11 dB and `backspace.wav` -5 dB to match its other keys;
+  G915 `space-release-3.wav` had its DC offset removed.
+- Apple Pro and Leopold removals are not encoded in `curate-studio-packs.py`;
+  re-running it would bring those clips back.
+
+Accepted by design: Opera GX ticks are ~20 ms long, KSP samples end while still
+ringing (the loader fade handles it), release sounds are quieter than presses,
+and the Warm Carriage Bell is intentionally soft.
+
 ## Maintenance Notes
 
 - Keep `THIRD_PARTY_NOTICES.md` user-facing and concise.
 - Keep this file maintainer-facing and specific enough to answer "where did this bundled sample come from?"
 - Do not rely only on this summary for licensing. The pack-local `LICENSE`, `SOURCE.txt`, `SOURCE_README.txt`, and `SOURCE_CONFIG.json` files are the stronger source of truth.
 - If a pack is renamed, update both the folder name in this document and the corresponding `pack.json` entry.
+
+## Second studio collection (2026-09-07)
+
+- Apple Pro: BrodieSound, https://freesound.org/people/BrodieSound/sounds/349377/
+- Leopold FC660M: stu556, https://freesound.org/people/stu556/sounds/450281/
+- Velvet Handbell: Faranta, https://freesound.org/people/Faranta/sounds/448504/
+- Glass Glockenspiel: hollandm, https://freesound.org/people/hollandm/sounds/693344/
+- Quiet Singing Bowl: Monkay, https://freesound.org/people/Monkay/sounds/48325/
+
+All five source pages identify CC0 1.0. We used the public HQ MP3 previews,
+not the lossless originals. The keyboard packs contain 16 separately extracted
+attacks each, with no pitch-shifted duplicates. Special keys use normal fallback.
+The musical bells use low-pass filtering, headroom, smooth gain automation and
+short fades to control the decay. Rebuild with `tools/curate-studio-packs.py`.
+Exact excerpt times and input SHA256 values are in pack-local SOURCE.txt and
+SoundType-EnterDing/MUSICAL_BELLS_SOURCE.txt. Faranta also credits
+Zott820261006 and radwoc (Freesound pack 20825) for source recordings.

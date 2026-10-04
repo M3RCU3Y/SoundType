@@ -1,0 +1,40 @@
+{
+  "id": "freesound-leopoldfc660m",
+  "name": "Leopold FC660M",
+  "author": "stu556",
+  "version": "1.0.0",
+  "description": "Rounded Cherry MX Brown taps on a compact Leopold FC660M, recorded with a Zoom H1.",
+  "license": "CC0 1.0; see SOURCE.txt.",
+  "previewImage": "preview.png",
+  "tags": [
+    "switch",
+    "keyboard",
+    "tactile",
+    "rounded"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-08.wav",
+      "normal/key-09.wav",
+      "normal/key-10.wav",
+      "normal/key-11.wav",
+      "normal/key-12.wav",
+      "normal/key-13.wav",
+      "normal/key-14.wav",
+      "normal/key-15.wav",
+      "normal/key-16.wav"
+    ]
+  },
+  "keyOverrides": {},
+  "defaults": {
+    "volume": 0.7,
+    "pitchVariation": 0,
+    "randomize": true
+  }
+}

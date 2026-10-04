@@ -291,6 +291,38 @@ public sealed class SoundPackTests
     }
 
     [Fact]
+    public void Load_NeverClipsSamplesLouderThanThePackMedian()
+    {
+        string root = CreatePackRoot("""
+            {
+              "id": "uneven-pack",
+              "name": "Uneven Pack",
+              "groups": {
+                "normal": [ "normal/a.wav", "normal/b.wav", "normal/loud.wav" ]
+              }
+            }
+            """);
+        string normalDir = Path.Combine(root, "normal");
+        Directory.CreateDirectory(normalDir);
+        float[] Burst(float peak) => Enumerable.Range(0, 2000)
+            .SelectMany(i => Enumerable.Repeat(peak * MathF.Sin(i * 0.3f) * MathF.Exp(-i / 400f), 2)).ToArray();
+        foreach ((string name, float peak) in new[] { ("a.wav", 0.1f), ("b.wav", 0.1f), ("loud.wav", 0.5f) })
+        {
+            using WaveFileWriter writer = new(Path.Combine(normalDir, name), WaveFormat.CreateIeeeFloatWaveFormat(44100, 2));
+            float[] samples = Burst(peak);
+            writer.WriteSamples(samples, 0, samples.Length);
+        }
+
+        SoundPackLoader loader = new();
+        LoadedSoundPack pack = loader.Load(loader.TryLoadMetadata(root)!);
+
+        float[] loud = pack.Samples["normal"].Single(s => s.RelativePath.EndsWith("loud.wav")).DecodedSamples;
+        float loudPeak = loud.Select(Math.Abs).Max();
+        Assert.InRange(loudPeak, 0.5f, 0.96f);
+        Assert.True(loud.Count(s => Math.Abs(s) >= loudPeak - 0.0001f) <= 2, "Loud sample was flattened by clipping.");
+    }
+
+    [Fact]
     public void Validate_WithAudioAnalysis_WarnsForVeryLoudSamples()
     {
         string root = CreatePackRoot("""
@@ -314,6 +346,32 @@ public sealed class SoundPackTests
 
         Assert.True(validation.IsValid);
         Assert.Contains(validation.Warnings, warning => warning.Contains("loud", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void BuiltInPacks_NeverShipTheSameAudioFileTwice()
+    {
+        string packsRoot = Path.Combine(FindRepositoryRoot(), "assets", "packs");
+        Dictionary<string, string> firstPathByHash = new(StringComparer.Ordinal);
+        List<string> duplicates = [];
+
+        foreach (SoundPackMetadata pack in new SoundPackLoader().DiscoverPacks(packsRoot))
+        {
+            IEnumerable<string> files = pack.Groups.Values.SelectMany(group => group)
+                .Select(relative => Path.GetFullPath(Path.Combine(pack.FolderPath, relative)))
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+            foreach (string file in files)
+            {
+                string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+                string label = Path.GetRelativePath(packsRoot, file);
+                if (!firstPathByHash.TryAdd(hash, label))
+                {
+                    duplicates.Add($"{label} == {firstPathByHash[hash]}");
+                }
+            }
+        }
+
+        Assert.True(duplicates.Count == 0, "Duplicate bundled audio:" + Environment.NewLine + string.Join(Environment.NewLine, duplicates));
     }
 
     [Fact]

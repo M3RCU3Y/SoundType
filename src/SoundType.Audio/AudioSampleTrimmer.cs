@@ -60,6 +60,73 @@ public static class AudioSampleTrimmer
         return trimmed;
     }
 
+    /// <summary>
+    /// Drops low-level room noise before the attack so keys sound when pressed, keeping
+    /// <paramref name="preRollFrames"/> before the first frame above <paramref name="relativeThreshold"/>
+    /// of the peak. Quiet pre-travel and tactile bumps sit well above this level and are kept.
+    /// </summary>
+    public static float[] TrimQuietLeadIn(float[] samples, int channels, float relativeThreshold = 0.03f, int preRollFrames = 44)
+    {
+        if (samples.Length == 0 || channels <= 0)
+        {
+            return samples;
+        }
+
+        float peak = 0;
+        foreach (float sample in samples)
+        {
+            peak = Math.Max(peak, Math.Abs(sample));
+        }
+
+        int frameCount = samples.Length / channels;
+        float threshold = peak * Math.Clamp(relativeThreshold, 0f, 1f);
+        int first = 0;
+        while (first < frameCount && !FrameExceedsThreshold(samples, channels, first, threshold))
+        {
+            first++;
+        }
+
+        int start = Math.Max(0, first - Math.Max(0, preRollFrames));
+        if (start == 0 || first >= frameCount)
+        {
+            return samples;
+        }
+
+        float[] trimmed = new float[samples.Length - start * channels];
+        Array.Copy(samples, start * channels, trimmed, 0, trimmed.Length);
+        return trimmed;
+    }
+
+    /// <summary>Short linear fades so a sample never starts or stops on a step (heard as a click).</summary>
+    public static void ApplyEdgeFades(float[] samples, int channels, int fadeInFrames = 44, int fadeOutFrames = 176)
+    {
+        if (samples.Length == 0 || channels <= 0)
+        {
+            return;
+        }
+
+        int frameCount = samples.Length / channels;
+        fadeInFrames = Math.Min(fadeInFrames, frameCount / 4);
+        fadeOutFrames = Math.Min(fadeOutFrames, frameCount / 4);
+        for (int frame = 0; frame < fadeInFrames; frame++)
+        {
+            ScaleFrame(samples, channels, frame, (frame + 1f) / (fadeInFrames + 1f));
+        }
+
+        for (int i = 0; i < fadeOutFrames; i++)
+        {
+            ScaleFrame(samples, channels, frameCount - 1 - i, (float)i / fadeOutFrames);
+        }
+    }
+
+    private static void ScaleFrame(float[] samples, int channels, int frame, float gain)
+    {
+        for (int channel = 0; channel < channels; channel++)
+        {
+            samples[frame * channels + channel] *= gain;
+        }
+    }
+
     private static bool FrameExceedsThreshold(float[] samples, int channels, int frame, float threshold)
     {
         int frameOffset = frame * channels;

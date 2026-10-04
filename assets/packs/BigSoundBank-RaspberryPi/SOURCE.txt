@@ -1,0 +1,31 @@
+Raspberry Pi Keyboard
+
+Recording by Joseph SARDIN
+Source page: https://bigsoundbank.com/slow-raspberry-keyboard-s1732.html
+Download: https://bigsoundbank.com/UPLOAD/bwf-en/1732.wav
+Source SHA256: 006c3d8c9448380238b6d09e046fa444864a1c15d4331e32e279b6805f972bae
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Processing: mono 44.1 kHz PCM16, 90 Hz high-pass, isolated attacks, peak headroom, edge fades.
+Raspberry Pi voicing: second-order 4.5 kHz low-pass to emphasize the rounded plastic key body; original pitch and timing retained.
+No pitch-shifted duplicates. Unidentified special keys use normal fallback.
+Artwork: generated with built-in image_gen; see docs/PACK_ARTWORK.md and docs/OCTOBER_ARTWORK_PROMPTS.json.
+
+normal/key-01.wav: raspberry.wav, 2.272834 to 2.452834 seconds
+normal/key-02.wav: raspberry.wav, 4.467846 to 4.647846 seconds
+normal/key-03.wav: raspberry.wav, 7.091882 to 7.243537 seconds
+normal/key-04.wav: raspberry.wav, 9.112290 to 9.292290 seconds
+normal/key-05.wav: raspberry.wav, 10.683719 to 10.863719 seconds
+normal/key-06.wav: raspberry.wav, 17.423401 to 17.603401 seconds
+normal/key-07.wav: raspberry.wav, 19.433832 to 19.613832 seconds
+normal/key-08.wav: raspberry.wav, 23.609342 to 23.789342 seconds
+normal/key-09.wav: raspberry.wav, 26.402993 to 26.582993 seconds
+normal/key-10.wav: raspberry.wav, 28.173968 to 28.305669 seconds
+normal/key-11.wav: raspberry.wav, 29.605714 to 29.717460 seconds
+normal/key-12.wav: raspberry.wav, 30.513651 to 30.615420 seconds
+normal/key-13.wav: raspberry.wav, 32.219773 to 32.311565 seconds
+normal/key-14.wav: raspberry.wav, 33.002993 to 33.182993 seconds
+normal/key-15.wav: raspberry.wav, 36.016145 to 36.196145 seconds
+normal/key-16.wav: raspberry.wav, 38.575329 to 38.755329 seconds

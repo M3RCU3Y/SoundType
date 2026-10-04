@@ -185,6 +185,19 @@ public sealed class RuleEngineTests
         Assert.Equal("normal", decision.SoundGroup);
     }
 
+    [Fact]
+    public void ResolveGroup_UsesOverridesOfThePackThatPlays()
+    {
+        SoundPackMetadata active = CreatePack();
+        active.KeyOverrides["LeftShift"] = "enter";
+        SoundPackMetadata rulePack = CreatePack();
+        rulePack.KeyOverrides.Remove("Enter");
+        KeyIdentity shift = new("LeftShift", "Left Shift", KeyCategory.Modifier);
+
+        Assert.Equal("enter", RuleEngine.ResolveGroup(shift, active));
+        Assert.Equal("normal", RuleEngine.ResolveGroup(shift, rulePack));
+    }
+
     private static SoundPackMetadata CreatePack() =>
         new()
         {

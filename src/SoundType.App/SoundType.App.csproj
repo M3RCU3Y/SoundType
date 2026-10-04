@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\SoundType.Core\SoundType.Core.csproj" />
@@ -7,6 +7,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\..\tools\Install-SoundTypeUpdate.ps1" LogicalName="SoundType.InstallUpdate.ps1" />
     <Resource Include="Assets\SoundTypeLogo.png" />
     <Resource Include="Assets\SoundType.ico" />
     <None Update="Assets\SoundType.ico" CopyToOutputDirectory="PreserveNewest" />
@@ -31,4 +32,18 @@
     <None Include="..\..\assets\sounds\**\*.*" Link="assets\sounds\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Reuse the SDK's native apphost; no wrapper process or installed .NET is required. -->
+  <Target Name="CreateOrganizedPortableAppHost" AfterTargets="Publish" Condition="'$(PortableLauncherPath)' != ''">
+    <GetFileHash Files="$(TargetPath)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_PortableAppHash" />
+    </GetFileHash>
+    <PropertyGroup>
+      <_PortableRuntimeFolder>Runtime-$([System.String]::Copy('$(_PortableAppHash)').Substring(0,12).ToLowerInvariant())</_PortableRuntimeFolder>
+    </PropertyGroup>
+    <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)"
+                   AppHostDestinationPath="$(PortableLauncherPath)"
+                   AppBinaryName="App/$(_PortableRuntimeFolder)/SoundType.dll"
+                   IntermediateAssembly="$(TargetPath)"
+                   WindowsGraphicalUserInterface="true" />
+  </Target>
 </Project>

@@ -1,0 +1,14 @@
+Velvet Handbell (ding-17): https://freesound.org/people/Faranta/sounds/448504/
+CC0 1.0; HQ MP3 preview, retrieved 2026-09-07. SHA256 c28c359a7691681e1d2cf344a82d99373054a3d2f290f46c6b75c4551b53612a
+Source excerpt 0.000000–1.650000s. Mono PCM16 44100 Hz, 90 Hz high-pass, 4200 Hz low-pass, exponential decay, edge fades and peak headroom.
+
+Glass Glockenspiel (ding-18): https://freesound.org/people/hollandm/sounds/693344/
+CC0 1.0; HQ MP3 preview, retrieved 2026-09-07. SHA256 bf2d593c1d2bca1061228ccc15df4f3fcccf688691f43d3a1a81da3bd54b217e
+Source excerpt 0.000000–1.450000s. Mono PCM16 44100 Hz, 90 Hz high-pass, 6000 Hz low-pass, exponential decay, edge fades and peak headroom.
+
+Quiet Singing Bowl (ding-19): https://freesound.org/people/Monkay/sounds/48325/
+CC0 1.0; HQ MP3 preview, retrieved 2026-09-07. SHA256 5904d72718efbd683e9722187336d7bc8695fabbac3e08d580c6f835f5106deb
+Source excerpt 0.623583–2.623583s. Mono PCM16 44100 Hz, 90 Hz high-pass, 2600 Hz low-pass, exponential decay, edge fades and peak headroom.
+
+Faranta credits Zott820261006 and radwoc (Freesound pack 20825) for source recordings.
+https://creativecommons.org/publicdomain/zero/1.0/

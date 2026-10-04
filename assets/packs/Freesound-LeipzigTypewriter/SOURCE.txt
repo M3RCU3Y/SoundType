@@ -1,0 +1,26 @@
+Leipzig Typewriter
+Recording by Garuda1982
+Source page: https://freesound.org/people/Garuda1982/sounds/608136/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Freesound HQ MP3 preview retrieved 2026-10-02, not the lossless original.
+Source SHA256: 416fa7c2b3086ddb3547163795a512b4f2116ad76fe1e97a32ac4e8dec0db595
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass; isolated attacks with peak headroom and short edge fades. Keystrokes that matched an already chosen one (correlation >= 0.9) were rejected, so every sample differs.
+Special keys fall back to normal: the source has no verified per-key labels.
+
+normal/key-01.wav: 8.937687 to 9.137687 seconds
+normal/key-02.wav: 9.850612 to 10.050612 seconds
+normal/key-03.wav: 10.818413 to 11.018413 seconds
+normal/key-04.wav: 20.935420 to 21.135420 seconds
+normal/key-05.wav: 25.789388 to 25.989388 seconds
+normal/key-06.wav: 26.507755 to 26.707755 seconds
+normal/key-07.wav: 31.900499 to 32.100499 seconds
+normal/key-08.wav: 34.075556 to 34.275556 seconds
+normal/key-09.wav: 47.455147 to 47.655147 seconds
+normal/key-10.wav: 47.744490 to 47.944490 seconds
+normal/key-11.wav: 48.118639 to 48.318639 seconds
+normal/key-12.wav: 50.937234 to 51.137234 seconds
+normal/key-13.wav: 53.331791 to 53.531791 seconds
+normal/key-14.wav: 60.131338 to 60.331338 seconds
+normal/key-15.wav: 63.668299 to 63.868299 seconds
+normal/key-16.wav: 65.519093 to 65.719093 seconds

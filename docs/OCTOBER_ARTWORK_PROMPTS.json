@@ -1,0 +1,38 @@
+{
+  "generatedOn": "2026-10-02",
+  "tool": "Built-in image_gen",
+  "assets": [
+    {
+      "path": "assets/packs/BigSoundBank-HermesPrecisa305/preview.png",
+      "prompt": "Use case: style-transfer. Asset type: one square SoundType sound-pack library icon. Image 1 is the EDIT TARGET: replace its flat geometric illustration with a detailed softly lit 3D product illustration. Image 2 is STYLE REFERENCE ONLY: match its realistic tangible materials, isolated three-quarter isometric framing, pastel disk and soft shadows; do not copy its exact product. Subject: a compact sage-green Hermes Precisa 305 inspired manual typewriter, softly rounded metal body, ivory rectangular keys and long ivory spacebar, exposed black platen, chrome carriage return lever, visible typebar basket; muted pale sage circular backdrop. Preserve the mint vintage theme but rebuild the blocky target as a detailed realistic 3D object. Composition: one centered complete object, 12 percent safe margin around its silhouette, fills about 76 percent of the square, one pastel circular disk behind it. Soft premium studio lighting, tactile plastics and metallic details, crisp silhouette legible at 64px. Actual transparent alpha outside disk/object/shadow. No lettering on keys, no text, labels, logos, watermark, extra props or rectangular background. Output one single icon, not a collage.",
+      "references": [
+        "assets/packs/BigSoundBank-HermesPrecisa305/preview.png (previous procedural artwork)",
+        "assets/packs/Freesound-RoyalQuietDeLuxe/preview.png (style reference)"
+      ]
+    },
+    {
+      "path": "assets/packs/OpenGameArt-OrbitTypewriter/preview.png",
+      "prompt": "Use case: style-transfer. Asset type: one square SoundType sound-pack library icon. Image 1 is the EDIT TARGET: replace its flat geometric illustration with a detailed softly lit 3D product illustration. Image 2 is STYLE REFERENCE ONLY: match its realistic tangible materials, isolated three-quarter isometric framing, pastel disk and soft shadows; do not copy its exact product. Subject: a warm terracotta and burgundy vintage portable manual typewriter with round cream keycaps, black platen, chrome carriage and exposed typebar basket, one small blank cream paper sheet, dusty rose circular backdrop. This pack represents a textured indie-game typewriter recording; a distinctive cozy vintage terracotta theme. Rebuild the flat target as a detailed realistic 3D object. Composition: one centered complete object, 12 percent safe margin around its silhouette, fills about 76 percent of the square, one pastel circular disk behind it. Soft premium studio lighting, tactile plastics and metallic details, crisp silhouette legible at 64px. Actual transparent alpha outside disk/object/shadow. No lettering on keys, no text, labels, logos, watermark, extra props or rectangular background. Output one single icon, not a collage.",
+      "references": [
+        "assets/packs/OpenGameArt-OrbitTypewriter/preview.png (previous procedural artwork)",
+        "assets/packs/Freesound-RoyalQuietDeLuxe/preview.png (style reference)"
+      ]
+    },
+    {
+      "path": "assets/packs/Freesound-AppleALPSOrange/preview.png",
+      "prompt": "Use case: style-transfer. Asset type: one square SoundType sound-pack library icon. Image 1 is the EDIT TARGET: replace its flat geometric illustration with a detailed softly lit 3D product illustration. Image 2 is STYLE REFERENCE ONLY: match its realistic tangible materials, isolated three-quarter isometric framing, pastel disk and soft shadows; do not copy its exact product. Subject: a 1987 Apple M0118 inspired vintage compact desktop keyboard with creamy ivory plastic case, tall slightly yellowed beige keycaps, full main typing area and small numeric keypad on right, no top function-key row, warm sand circular backdrop. ALPS Orange is the switch name: keep the keyboard warm ivory, with very subtle orange accent lighting only. No logo. Rebuild the flat target as a detailed realistic 3D object. Composition: one centered complete object, 12 percent safe margin around its silhouette, fills about 76 percent of the square, one pastel circular disk behind it. Soft premium studio lighting, tactile plastics and metallic details, crisp silhouette legible at 64px. Actual transparent alpha outside disk/object/shadow. No lettering on keys, no text, labels, logos, watermark, extra props or rectangular background. Output one single icon, not a collage.",
+      "references": [
+        "assets/packs/Freesound-AppleALPSOrange/preview.png (previous procedural artwork)",
+        "assets/packs/Freesound-HHKBTopre/preview.png (style reference)"
+      ]
+    },
+    {
+      "path": "assets/packs/BigSoundBank-RaspberryPi/preview.png",
+      "prompt": "Use case: style-transfer. Asset type: one square SoundType sound-pack library icon. Image 1 is the EDIT TARGET: replace its flat geometric illustration with a detailed softly lit 3D product illustration. Image 2 is STYLE REFERENCE ONLY: match its realistic tangible materials, isolated three-quarter isometric framing, pastel disk and soft shadows; do not copy its exact product. Subject: a compact Raspberry Pi inspired keyboard with white low-profile keycaps, thin clean white upper shell and raspberry-red lower case and side accents, small arrow-key cluster, soft pale mauve circular backdrop. No logos. Rebuild the flat target as a detailed realistic 3D object. Composition: one centered complete object, 12 percent safe margin around its silhouette, fills about 76 percent of the square, one pastel circular disk behind it. Soft premium studio lighting, tactile plastics and metallic details, crisp silhouette legible at 64px. Actual transparent alpha outside disk/object/shadow. No lettering on keys, no text, labels, logos, watermark, extra props or rectangular background. Output one single icon, not a collage.",
+      "references": [
+        "assets/packs/BigSoundBank-RaspberryPi/preview.png (previous procedural artwork)",
+        "assets/packs/Freesound-HHKBTopre/preview.png (style reference)"
+      ]
+    }
+  ]
+}

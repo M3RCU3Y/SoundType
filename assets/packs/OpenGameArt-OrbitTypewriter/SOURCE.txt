@@ -1,0 +1,78 @@
+Orbit Typewriter
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter1.wav
+Source SHA256: f860766aa7922afbf1523ea1a41504c64f3f6362fa03a60b6497c75c1d0d0344
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter2.wav
+Source SHA256: b40c17fe45c9e3a6ad8a617f7831da5ccb3c8baab1fa0eb368f8ba3ade52c8a4
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter3.wav
+Source SHA256: c9bb2c6245bdd60b996fe39f2fb74c810309ee03bbe2d8ae1ee6715888df9c69
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter4.wav
+Source SHA256: 28d4c07732fbd6f324f257c27a92d8a3c14ea5c26517972295b288bb75d5a2c3
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter5.wav
+Source SHA256: f52a889a483985d40ca31ed97ddd86227a776650f4666f5899c86dfec6de2edf
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter6.wav
+Source SHA256: 825b668508448212edbf8ddcff2801b0a6251528aaccdf8ab85427023cf0797f
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter7.wav
+Source SHA256: 113210a80c394cb3ad0d8b7d773ff752b81cb42bb193efb4d11eb8379f736144
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Recording by Cassie-OrbitGames
+Source page: https://opengameart.org/content/typewriter-sounds
+Download: https://opengameart.org/sites/default/files/typewriter8.wav
+Source SHA256: c29966383e602df84db68577758e34f830deb01aff6a208579ee943511217118
+Retrieved 2026-10-02. License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Original WAV recording.
+
+Processing: mono 44.1 kHz PCM16, 90 Hz high-pass, isolated attacks, peak headroom, edge fades.
+No pitch-shifted duplicates. Unidentified special keys use normal fallback.
+Artwork: generated with built-in image_gen; see docs/PACK_ARTWORK.md and docs/OCTOBER_ARTWORK_PROMPTS.json.
+
+normal/key-01.wav: orbit-1.wav, 0.011361 to 0.621973 seconds
+normal/key-02.wav: orbit-2.wav, 0.047823 to 0.645215 seconds
+normal/key-03.wav: orbit-3.wav, 0.061066 to 0.490091 seconds
+normal/key-04.wav: orbit-4.wav, 0.035578 to 0.362608 seconds
+normal/key-05.wav: orbit-5.wav, 0.001043 to 0.553401 seconds
+normal/key-06.wav: orbit-6.wav, 0.039932 to 0.315011 seconds
+normal/key-07.wav: orbit-7.wav, 0.006032 to 0.257823 seconds
+normal/key-08.wav: orbit-8.wav, 0.039501 to 0.398776 seconds

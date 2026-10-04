@@ -1,6 +1,6 @@
 # Packaging
 
-SoundType currently ships as a self-contained portable Windows zip. It does not produce an installer, MSIX package, or auto-updater yet.
+SoundType ships as a self-contained portable Windows zip with an in-app portable updater. It does not produce an installer or MSIX package yet.
 
 ## Requirements
 
@@ -63,13 +63,73 @@ artifacts\SoundType-win-x64-Release-portable.zip
 artifacts\SoundType-win-x64-Release-portable.sha256
 ```
 
-The zip contains `SoundType.exe`, the .NET runtime files emitted by self-contained `dotnet publish`, built-in sound packs, and release trust documents:
+The extracted folder has one file at the top level, so the app is easy to find:
 
-- `README.md`
-- `PRIVACY.md`
-- `PACKAGING.md`
-- `THIRD_PARTY_NOTICES.md`
+```text
+SoundType/
+  SoundType.exe
+  App/             Assemblies, .NET runtime and native dependencies
+  Assets/          Built-in packs, sounds and artwork
+  Documentation/   README, privacy, packaging and third-party notices
+```
+
+Extract the entire zip, keep these folders together, and double-click `SoundType.exe`.
+No .NET installation is needed. The executable is the SDK's native apphost, bound
+to `App/Runtime-<build hash>/SoundType.dll`; it runs the app directly without a second launcher process.
+The runtime loads from its build folder inside `App`, and resource paths resolve from the release root
+independently of the current working directory. Source builds retain their usual
+flat output layout.
+
+The SDK's `CreateAppHost` task builds the root executable after publishing. This
+uses the runtime's supported relative managed-assembly path (see the
+[.NET apphost implementation](https://github.com/dotnet/runtime/blob/v8.0.27/src/native/corehost/corehost.cpp)).
 
 ## Portable Packaging Notes
 
 This package is a portable folder zip only. Users extract the archive and run `SoundType.exe`. SoundType can detect newer GitHub releases that include the portable zip and replace its portable folder after the app exits. A signed installer, MSIX package, and desktop shortcuts are future release work. Because SoundType uses a local keyboard hook, public releases should be distributed with the SHA-256 checksum and signed when a signing certificate is available.
+
+The current updater accepts both flat and organized packages. When moving a flat
+installation to the organized layout, it backs up and removes old files identified
+by the new runtime paths and old dependency manifest. Unlisted custom files and
+custom packs are preserved, and a failed installation rolls back both replaced
+and removed files. Builds with the older flat-only package validator need a fresh
+extraction to adopt this layout (or an intermediate flat build containing the
+updated validator).
+
+## Publishing An Update
+
+Use a higher numeric version for each release, and use the same version in the
+build and GitHub tag. For example, build a future `v1.0.1` release with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\publish-portable.ps1 -Version 1.0.1
+```
+
+Attach both `SoundType-win-x64-Release-portable.zip` and
+`SoundType-win-x64-Release-portable.sha256` to that GitHub release. Publish it as
+a stable release and mark it Latest; a draft, prerelease, or bare Git tag is not
+offered by the stable update checker. The checker reads GitHub's
+[`releases/latest` endpoint](https://docs.github.com/en/rest/releases/releases#get-the-latest-release).
+An incomplete newer release shows that it is being prepared, rather than
+incorrectly telling users they are up to date.
+
+The app downloads with progress and cancellation, checks the SHA-256 checksum,
+archive paths, and app assembly version, and probes destination directories
+before it exits. It saves current settings, hands the install to a hidden helper,
+backs up files, applies the update, and restarts. Successful updates remove the
+temporary download and backup. Failed installs retain their backup and journal,
+restore the previous files, and report the failure after reopening. Update outcome
+files under `%LOCALAPPDATA%\SoundType\Updates` are isolated by installation path.
+An install progress window stays visible while the main app is closed, and the
+helper holds SoundType's instance mutex while replacing/restoring files so a
+second app instance cannot run during installation.
+Each new app build uses its own runtime folder. The helper keeps the previous
+runtime intact, installs the complete new build, and atomically replaces the
+root executable last. It then retires old runtime files. A failed commit keeps
+the old executable and runtime usable; a later failure restores retired files
+before restoring the old executable. This also avoids half-written assemblies
+when someone launches the app during installation.
+
+The already-published `v1.0` source does not include this automatic installer;
+those users need a one-time manual download of a build containing the updater.
+Subsequent releases can then install through the app.

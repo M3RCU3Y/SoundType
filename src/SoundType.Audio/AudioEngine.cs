@@ -9,6 +9,9 @@ public sealed class AudioEngine : IAsyncDisposable
 {
     private const int DefaultMaxCachedPacks = 4;
     private const int DefaultMaxActiveVoices = 32;
+    private const double MaxBorrowChance = 0.25;
+    private const double MaxHumanizeGainDb = 1.25;
+    private const double MaxHumanizeSpeedChange = 0.005;
     private readonly Random _random = new();
     private readonly object _packLock = new();
     private readonly object _mixerLock = new();
@@ -31,7 +34,7 @@ public sealed class AudioEngine : IAsyncDisposable
     private volatile bool _disposed;
 
     public AudioEngine()
-        : this(new WaveOutAudioOutputDeviceFactory())
+        : this(new WasapiAudioOutputDeviceFactory())
     {
     }
 
@@ -132,7 +135,7 @@ public sealed class AudioEngine : IAsyncDisposable
 
     public bool TryPlay(PlaybackRequest request)
     {
-        if (_disposed)
+        if (_disposed || request.PreviewCancellation.IsCancellationRequested)
         {
             return false;
         }
@@ -148,10 +151,11 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
-    public void Preview(string soundGroup = "normal")
+    public bool Preview(string soundGroup = "normal", string? soundPackId = null)
     {
-        TryPlay(new PlaybackRequest
+        return TryPlay(new PlaybackRequest
         {
+            SoundPackId = soundPackId,
             SoundGroup = soundGroup,
             Key = new KeyIdentity("Preview", "Preview", KeyCategory.Special)
         });
@@ -183,7 +187,9 @@ public sealed class AudioEngine : IAsyncDisposable
             }
         }
 
-        LoadedSoundSample sample = SelectSample(pack.Metadata, request.SoundGroup, samples);
+        LoadedSoundSample sample = request.UsePackSampleSelection
+            ? SelectLegacySample(pack.Metadata, request.SoundGroup, samples)
+            : SelectSample(pack.Metadata, request.SoundGroup, samples, request.Key);
         if (sample.DecodedSamples.Length == 0)
         {
             return false;
@@ -195,8 +201,11 @@ public sealed class AudioEngine : IAsyncDisposable
         double eqOutputTrim = bypassSoundShaping ? 1.0 : _eqOutputTrim;
         double masterVolume = MasterVolume;
         double pitchVariation = bypassSoundShaping ? 0.0 : PitchVariation;
+        (double humanGain, double humanSpeed) = bypassSoundShaping ? (1.0, 1.0) : ResolveHumanizing();
 
-        double pitchFactor = bypassSoundShaping ? 1.0 : ResolvePitchFactor(pitchVariation, pack.Metadata.Defaults.PitchVariation);
+        double pitchFactor = bypassSoundShaping
+            ? 1.0
+            : ResolvePitchFactor(pitchVariation, pack.Metadata.Defaults.PitchVariation) * humanSpeed;
         ISampleProvider sampleProvider = Math.Abs(pitchFactor - 1.0) > 0.001
             ? new PitchVariationSampleProvider(sample, pitchFactor)
             : new LoadedSoundSampleProvider(sample);
@@ -215,11 +224,13 @@ public sealed class AudioEngine : IAsyncDisposable
         sampleProvider = new VolumeSampleProvider(sampleProvider)
         {
             Volume = (float)Math.Clamp(
-                masterVolume * pack.Metadata.Defaults.Volume * request.VolumeMultiplier * eqOutputTrim,
+                masterVolume * pack.Metadata.Defaults.Volume * request.VolumeMultiplier * eqOutputTrim * humanGain,
                 0.0,
                 1.0)
         };
         sampleProvider = new LimiterSampleProvider(sampleProvider);
+        if (request.PreviewCancellation.CanBeCanceled)
+            sampleProvider = new PreviewSampleProvider(sampleProvider, request.PreviewCancellation);
 
         if (!_voiceLimiter.TryAcquire(out IDisposable voiceLease))
         {
@@ -276,6 +287,8 @@ public sealed class AudioEngine : IAsyncDisposable
                 return requestedPack;
             }
 
+            // An explicit pack must never impersonate another pack while loading or after eviction.
+            if (!string.IsNullOrWhiteSpace(soundPackId)) return null;
             if (_activePack is not null)
             {
                 MarkPackUsed(_activePack.Metadata.Id);
@@ -285,7 +298,11 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
-    private LoadedSoundSample SelectSample(SoundPackMetadata metadata, string group, IReadOnlyList<LoadedSoundSample> samples)
+    private LoadedSoundSample SelectSample(
+        SoundPackMetadata metadata,
+        string group,
+        IReadOnlyList<LoadedSoundSample> samples,
+        KeyIdentity? key)
     {
         if (samples.Count == 1)
         {
@@ -297,35 +314,89 @@ public sealed class AudioEngine : IAsyncDisposable
             return SelectLegacySample(metadata, group, samples);
         }
 
-        int poolSize = ResolveSamplePoolSize(samples.Count);
         string groupKey = $"{metadata.Id}:{group}";
-        if (SampleVariationMode == SampleVariationMode.Random)
+        bool isRealKey = key is not null && !key.Code.Equals("Preview", StringComparison.OrdinalIgnoreCase);
+        if (!isRealKey && SampleVariationMode == SampleVariationMode.Consistent)
         {
-            lock (_random)
-            {
-                int selected = _random.Next(poolSize);
-                if (poolSize > 1)
-                {
-                    lock (_lastSampleByGroup)
-                    {
-                        if (_lastSampleByGroup.TryGetValue(groupKey, out int last) && selected == last)
-                        {
-                            selected = (selected + 1 + _random.Next(poolSize - 1)) % poolSize;
-                        }
-
-                        _lastSampleByGroup[groupKey] = selected;
-                    }
-                }
-
-                return samples[selected];
-            }
+            return samples[0];
         }
 
-        lock (_roundRobin)
+        if (isRealKey && SampleVariationMode is SampleVariationMode.Consistent or SampleVariationMode.Natural)
         {
-            int next = _roundRobin.TryGetValue(groupKey, out int value) ? value % poolSize : 0;
-            _roundRobin[groupKey] = (next + 1) % poolSize;
-            return samples[next];
+            // Like a real keyboard, each key has its own voice: the same key always maps to the
+            // same sample and different keys spread across the pack, so typing never falls into
+            // a rotating loop. Natural occasionally borrows another sample so repeats stay alive.
+            int home = (int)(StableHash($"{groupKey}:{key!.Code}") % (uint)samples.Count);
+            if (SampleVariationMode == SampleVariationMode.Natural)
+            {
+                lock (_random)
+                {
+                    if (_random.NextDouble() < Math.Clamp(SampleVariationAmount, 0.0, 1.0) * MaxBorrowChance)
+                    {
+                        home = (home + 1 + _random.Next(samples.Count - 1)) % samples.Count;
+                    }
+                }
+            }
+
+            return samples[home];
+        }
+
+        // Random mode (and previews, which have no real key): any sample, never the same twice in a row.
+        int poolSize = isRealKey ? ResolveRandomPoolSize(samples.Count) : samples.Count;
+        lock (_random)
+        {
+            int selected = _random.Next(poolSize);
+            if (poolSize > 1)
+            {
+                lock (_lastSampleByGroup)
+                {
+                    if (_lastSampleByGroup.TryGetValue(groupKey, out int last) && selected == last)
+                    {
+                        selected = (selected + 1 + _random.Next(poolSize - 1)) % poolSize;
+                    }
+
+                    _lastSampleByGroup[groupKey] = selected;
+                }
+            }
+
+            return samples[selected];
+        }
+    }
+
+    /// <summary>FNV-1a; unlike string.GetHashCode it is stable across runs, so keys keep their voice.</summary>
+    private static uint StableHash(string value)
+    {
+        uint hash = 2166136261;
+        foreach (char c in value.ToUpperInvariant())
+        {
+            hash = (hash ^ c) * 16777619;
+        }
+
+        return hash;
+    }
+
+    /// <summary>
+    /// Per-keystroke dynamics for Natural and Random modes: a small loudness change and a tuning
+    /// shift far below audible pitch-shifting, so repeated keys never sound machine-identical.
+    /// </summary>
+    private (double Gain, double Speed) ResolveHumanizing()
+    {
+        if (SampleVariationMode is not (SampleVariationMode.Natural or SampleVariationMode.Random))
+        {
+            return (1.0, 1.0);
+        }
+
+        double amount = Math.Clamp(SampleVariationAmount, 0.0, 1.0);
+        if (amount <= 0)
+        {
+            return (1.0, 1.0);
+        }
+
+        lock (_random)
+        {
+            double gainDb = (_random.NextDouble() * 2.0 - 1.0) * MaxHumanizeGainDb * amount;
+            double speed = 1.0 + (_random.NextDouble() * 2.0 - 1.0) * MaxHumanizeSpeedChange * amount;
+            return (Math.Pow(10, gainDb / 20.0), speed);
         }
     }
 
@@ -348,24 +419,10 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
-    private int ResolveSamplePoolSize(int sampleCount)
+    private int ResolveRandomPoolSize(int sampleCount)
     {
         double amount = Math.Clamp(SampleVariationAmount, 0.0, 1.0);
-        return SampleVariationMode switch
-        {
-            SampleVariationMode.Consistent => Math.Clamp(
-                1 + (int)Math.Round(amount * Math.Min(3, sampleCount - 1)),
-                1,
-                sampleCount),
-            SampleVariationMode.Random => Math.Clamp(
-                Math.Max(2, (int)Math.Ceiling(sampleCount * Math.Max(0.25, amount))),
-                1,
-                sampleCount),
-            _ => Math.Clamp(
-                Math.Max(2, (int)Math.Ceiling(sampleCount * (0.25 + (amount * 0.5)))),
-                1,
-                sampleCount)
-        };
+        return Math.Clamp(Math.Max(2, (int)Math.Ceiling(sampleCount * Math.Max(0.25, amount))), 1, sampleCount);
     }
 
     private double ResolvePitchFactor(double pitchVariation, double packVariation)

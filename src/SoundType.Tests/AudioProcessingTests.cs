@@ -7,6 +7,79 @@ namespace SoundType.Tests;
 public sealed class AudioProcessingTests
 {
     [Fact]
+    public async Task AudioEngine_ExplicitMissingPackDoesNotPlayPreviousPack()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory);
+        engine.LoadPack(CreateLoadedPack("previous"));
+
+        Assert.False(engine.Preview("normal", "still-loading"));
+        Assert.False(engine.TryPlay(new PlaybackRequest
+        {
+            SoundPackId = "still-loading", SoundGroup = "normal",
+            Key = new KeyIdentity("A", "A", KeyCategory.Character)
+        }));
+        Assert.All(ReadOutput(factory.CreatedDevices.Single().Provider, 64), value => Assert.Equal(0f, value));
+        Assert.True(engine.Preview());
+        Assert.Contains(ReadOutput(factory.CreatedDevices.Single().Provider, 64), value => value != 0f);
+    }
+
+    [Fact]
+    public async Task AudioEngine_EvictedPreviewDoesNotImpersonateActivePack()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory) { MaxCachedPacks = 1 };
+        engine.LoadPack(CreateLoadedPack("old"));
+        engine.LoadPack(CreateLoadedPack("new"));
+
+        Assert.False(engine.TryGetLoadedPack("old", out _));
+        Assert.False(engine.Preview("normal", "old"));
+        Assert.All(ReadOutput(factory.CreatedDevices.Single().Provider, 64), value => Assert.Equal(0f, value));
+        Assert.True(engine.Preview("normal", "new"));
+    }
+
+    [Fact]
+    public async Task AudioEngine_RecentPacksPreviewTheirOwnDecodedAudioAndHaveDifferentOutputs()
+    {
+        string[] folders = ["BigSoundBank-RaspberryPi", "OpenGameArt-OrbitTypewriter",
+            "BigSoundBank-HermesPrecisa305", "Freesound-AppleALPSOrange",
+            "Freesound-ApplePro", "Freesound-LeopoldFC660M"];
+        SoundPackLoader loader = new();
+        LoadedSoundPack[] packs = folders.Select(folder => loader.Load(loader.TryLoadMetadata(
+            Path.Combine(FindRepositoryRoot(), "assets", "packs", folder))!)).ToArray();
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory)
+        {
+            MaxCachedPacks = 8, MasterVolume = 0.5,
+            SampleVariationMode = SampleVariationMode.Consistent, SampleVariationAmount = 0
+        };
+        foreach (LoadedSoundPack pack in packs) engine.LoadPack(pack);
+        int count = packs.Max(pack => pack.Samples["normal"][0].DecodedSamples.Length) + 100;
+        HashSet<string> outputHashes = [];
+
+        foreach (LoadedSoundPack pack in packs)
+        {
+            Assert.True(engine.Preview("normal", pack.Metadata.Id));
+            float[] output = ReadOutput(factory.CreatedDevices.Single().Provider, count);
+            float gain = (float)(engine.MasterVolume * pack.Metadata.Defaults.Volume);
+            float[] expected = pack.Samples["normal"][0].DecodedSamples;
+            for (int i = 0; i < expected.Length; i++)
+                Assert.Equal(expected[i] * gain, output[i], precision: 6);
+            Assert.All(output.Skip(expected.Length), value => Assert.Equal(0f, value));
+            byte[] bytes = new byte[output.Length * sizeof(float)];
+            Buffer.BlockCopy(output, 0, bytes, 0, bytes.Length);
+            Assert.True(outputHashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))),
+                $"{pack.Metadata.Name} produced another pack's preview audio.");
+        }
+
+        // Explicit previews must leave the active keyboard pack alone.
+        Assert.True(engine.Preview());
+        Assert.Equal(packs[^1].Samples["normal"][0].DecodedSamples[0] *
+            (float)(engine.MasterVolume * packs[^1].Metadata.Defaults.Volume),
+            ReadOutput(factory.CreatedDevices.Single().Provider, count)[0], precision: 6);
+    }
+
+    [Fact]
     public async Task AudioEngine_SetActivePack_ReturnsWhetherPackWasPreloaded()
     {
         AudioEngine engine = new(new FakeAudioOutputDeviceFactory());
@@ -328,7 +401,7 @@ public sealed class AudioProcessingTests
     }
 
     [Fact]
-    public async Task AudioEngine_NaturalSampleVariation_RotatesAcrossSamples()
+    public async Task AudioEngine_NaturalSampleVariation_RepeatedKeyIsNeverMachineIdentical()
     {
         FakeAudioOutputDeviceFactory factory = new();
         AudioEngine engine = new(factory)
@@ -355,37 +428,112 @@ public sealed class AudioProcessingTests
     }
 
     [Fact]
-    public async Task AudioEngine_NaturalSampleVariation_RotatesTightPoolEvenWhenPackRandomizes()
+    public async Task AudioEngine_PackSampleSelectionUsesFullGroupDespiteTightKeyboardVariation()
     {
-        AudioEngine engine = new(new FakeAudioOutputDeviceFactory())
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory)
         {
-            SampleVariationMode = SampleVariationMode.Natural,
-            SampleVariationAmount = 1.0
+            MasterVolume = 1.0,
+            SampleVariationMode = SampleVariationMode.Consistent,
+            SampleVariationAmount = 0.0
+        };
+        // A nonrandom fixture makes full-group selection deterministic. The bell
+        // pack enables randomization, which uses the same unrestricted group.
+        engine.LoadPack(CreateLoadedPackWithSamples("bell-full-group",
+            [[0.1f, 0.1f], [0.4f, 0.4f], [0.8f, 0.8f]], randomize: false));
+        PlaybackRequest request = new()
+        {
+            Key = new KeyIdentity("Enter", "Enter", KeyCategory.Special),
+            SoundGroup = "normal",
+            BypassSoundShaping = true,
+            UsePackSampleSelection = true
+        };
+
+        List<float> output = [];
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.True(engine.TryPlay(request));
+            output.Add(ReadOutput(factory.CreatedDevices.Single().Provider, 2)[0]);
+        }
+
+        Assert.Equal(3, output.Take(3).Distinct().Count());
+        Assert.Equal(output[0], output[3]);
+    }
+
+    [Theory]
+    [InlineData(SampleVariationMode.Consistent, 1.0)]
+    [InlineData(SampleVariationMode.Natural, 0.0)]
+    public async Task AudioEngine_EachKeyKeepsItsOwnSampleAndKeysSpreadAcrossThePack(SampleVariationMode mode, double amount)
+    {
+        await using AudioEngine engine = new(new FakeAudioOutputDeviceFactory())
+        {
+            SampleVariationMode = mode,
+            SampleVariationAmount = amount
         };
         LoadedSoundPack pack = CreateLoadedPackWithSamples(
-            "variation-natural-randomized-pack",
+            "per-key",
             [[0.1f, 0.1f], [0.2f, 0.2f], [0.3f, 0.3f], [0.4f, 0.4f], [0.5f, 0.5f], [0.6f, 0.6f], [0.7f, 0.7f], [0.8f, 0.8f]],
             randomize: true);
         IReadOnlyList<LoadedSoundSample> samples = pack.Samples["normal"];
+        string[] keys = Enumerable.Range('A', 26).Select(c => ((char)c).ToString()).ToArray();
 
-        IReadOnlyList<string> selectedPaths = Enumerable
-            .Range(0, 8)
-            .Select(_ => InvokeSelectSample(engine, pack.Metadata, "normal", samples).RelativePath)
-            .ToList();
+        Dictionary<string, string> first = keys.ToDictionary(k => k, k => InvokeSelectSample(engine, pack.Metadata, "normal", samples, k).RelativePath);
+        Dictionary<string, string> again = keys.Reverse().ToDictionary(k => k, k => InvokeSelectSample(engine, pack.Metadata, "normal", samples, k).RelativePath);
 
-        Assert.Equal(
-            [
-                "normal/key-0.wav",
-                "normal/key-1.wav",
-                "normal/key-2.wav",
-                "normal/key-3.wav",
-                "normal/key-4.wav",
-                "normal/key-5.wav",
-                "normal/key-0.wav",
-                "normal/key-1.wav"
-            ],
-            selectedPaths);
-        await engine.DisposeAsync();
+        Assert.All(keys, k => Assert.Equal(first[k], again[k]));
+        Assert.True(first.Values.Distinct().Count() >= 6, "Keys should spread across most of the pack.");
+    }
+
+    [Fact]
+    public async Task AudioEngine_NaturalVariation_KeepsStrokeLoudnessWithinOneAndAQuarterDb()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory)
+        {
+            MasterVolume = 0.5,
+            SampleVariationMode = SampleVariationMode.Natural,
+            SampleVariationAmount = 1.0
+        };
+        LoadedSoundPack pack = CreateLoadedPackWithSamples("dynamics", [Enumerable.Repeat(0.4f, 400).ToArray()]);
+        engine.LoadPack(pack);
+        PlaybackRequest request = new() { Key = new KeyIdentity("A", "A", KeyCategory.Character), SoundGroup = "normal" };
+        float reference = 0.4f * (float)(engine.MasterVolume * pack.Metadata.Defaults.Volume);
+
+        HashSet<float> levels = [];
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.True(engine.TryPlay(request));
+            // Read past the end of the stroke so the next one does not overlap it in the mixer.
+            float level = ReadOutput(factory.CreatedDevices.Single().Provider, 1000).Take(20).Max(Math.Abs);
+            double db = 20 * Math.Log10(level / reference);
+            Assert.InRange(db, -1.26, 1.26);
+            levels.Add(MathF.Round(level, 4));
+        }
+
+        Assert.True(levels.Count > 10, "Strokes should vary in loudness.");
+    }
+
+    [Fact]
+    public async Task AudioEngine_NaturalVariation_TypingHasNoRepeatingCycle()
+    {
+        await using AudioEngine engine = new(new FakeAudioOutputDeviceFactory())
+        {
+            SampleVariationMode = SampleVariationMode.Natural,
+            SampleVariationAmount = 0.0
+        };
+        LoadedSoundPack pack = CreateLoadedPackWithSamples(
+            "no-cycle",
+            [[0.1f, 0.1f], [0.2f, 0.2f], [0.3f, 0.3f], [0.4f, 0.4f], [0.5f, 0.5f], [0.6f, 0.6f]]);
+        IReadOnlyList<LoadedSoundSample> samples = pack.Samples["normal"];
+
+        // The old picker rotated through a fixed pool, so any text produced the same period.
+        // Per-key selection follows the text instead: a repeated letter repeats its own sound.
+        string[] typed = "THEQUICKBROWNFOX".Select(c => InvokeSelectSample(engine, pack.Metadata, "normal", samples, c.ToString()).RelativePath).ToArray();
+        for (int period = 1; period <= samples.Count; period++)
+        {
+            Assert.False(Enumerable.Range(period, typed.Length - period).All(i => typed[i] == typed[i - period]),
+                $"Selection repeats every {period} keystrokes.");
+        }
     }
 
     [Fact]
@@ -439,10 +587,12 @@ public sealed class AudioProcessingTests
                 }
 
                 multiSampleGroups.Add($"{packMetadata.Id}:{group}");
-                LoadedSoundSample first = InvokeSelectSample(engine, packMetadata, group, samples);
-                LoadedSoundSample second = InvokeSelectSample(engine, packMetadata, group, samples);
+                int distinct = Enumerable.Range('A', 26)
+                    .Select(c => InvokeSelectSample(engine, packMetadata, group, samples, ((char)c).ToString()).RelativePath)
+                    .Distinct()
+                    .Count();
 
-                Assert.NotEqual(first.RelativePath, second.RelativePath);
+                Assert.True(distinct > 1, $"{packMetadata.Id}:{group} gives every key the same sample.");
             }
         }
 
@@ -585,6 +735,39 @@ public sealed class AudioProcessingTests
     }
 
     [Fact]
+    public void AudioSampleTrimmer_DropsQuietRoomNoiseBeforeAttackButKeepsPreRoll()
+    {
+        float[] samples = [.. Enumerable.Repeat(0.01f, 2000), .. Enumerable.Repeat(0.8f, 100)];
+
+        float[] trimmed = AudioSampleTrimmer.TrimQuietLeadIn(samples, channels: 1, relativeThreshold: 0.03f, preRollFrames: 44);
+
+        Assert.Equal(144, trimmed.Length);
+        Assert.Equal(0.8f, trimmed[44]);
+    }
+
+    [Fact]
+    public void AudioSampleTrimmer_KeepsAudibleTactileBumpBeforeAttack()
+    {
+        float[] samples = [.. Enumerable.Repeat(0.1f, 500), .. Enumerable.Repeat(0.8f, 100)];
+
+        float[] trimmed = AudioSampleTrimmer.TrimQuietLeadIn(samples, channels: 1);
+
+        Assert.Equal(samples.Length, trimmed.Length);
+    }
+
+    [Fact]
+    public void AudioSampleTrimmer_EdgeFadesRemoveStepsAtStartAndEnd()
+    {
+        float[] samples = Enumerable.Repeat(0.5f, 4000).ToArray();
+
+        AudioSampleTrimmer.ApplyEdgeFades(samples, channels: 2);
+
+        Assert.True(samples[0] < 0.02f && samples[1] < 0.02f);
+        Assert.Equal(0f, samples[^1]);
+        Assert.Equal(0.5f, samples[2000]);
+    }
+
+    [Fact]
     public void LoadedSoundSampleProvider_StartsEachPlaybackFromBeginning()
     {
         WaveFormat format = WaveFormat.CreateIeeeFloatWaveFormat(44100, 2);
@@ -606,6 +789,26 @@ public sealed class AudioProcessingTests
         Assert.Equal(2, firstRead);
         Assert.Equal(2, secondRead);
         Assert.Equal(firstBuffer, secondBuffer);
+    }
+
+    [Fact]
+    public async Task HoverPreviewRejectsMissingPackAndCancellationReleasesVoice()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory);
+        engine.LoadPack(CreateLoadedPack("active", CreateSineWave(20000)));
+        using CancellationTokenSource token = new();
+        PlaybackRequest Request(string id) => new()
+        {
+            SoundPackId = id, SoundGroup = "normal", PreviewCancellation = token.Token,
+            Key = new KeyIdentity("Preview", "Preview", KeyCategory.Special)
+        };
+        Assert.False(engine.TryPlay(Request("missing")));
+        Assert.True(engine.TryPlay(Request("active")));
+        token.Cancel();
+        Assert.False(engine.TryPlay(Request("active")));
+        ReadOutput(factory.CreatedDevices.Single().Provider, 4000);
+        Assert.Equal(0, engine.ActiveVoiceCount);
     }
 
     private static float[] CreateSineWave(int count)
@@ -631,11 +834,11 @@ public sealed class AudioProcessingTests
     }
 
     [Fact]
-    public async Task AudioEngine_ShrinkingVariationPoolImmediatelyUsesNewPool()
+    public async Task AudioEngine_SwitchingToConsistentImmediatelyPinsEachKey()
     {
         await using AudioEngine engine = new(new FakeAudioOutputDeviceFactory())
         {
-            SampleVariationMode = SampleVariationMode.Natural,
+            SampleVariationMode = SampleVariationMode.Random,
             SampleVariationAmount = 1
         };
         LoadedSoundPack pack = CreateLoadedPackWithSamples("pool", [[.1f, .1f], [.2f, .2f], [.3f, .3f], [.4f, .4f]]);
@@ -643,8 +846,8 @@ public sealed class AudioProcessingTests
         InvokeSelectSample(engine, pack.Metadata, "normal", samples);
         InvokeSelectSample(engine, pack.Metadata, "normal", samples);
         engine.SampleVariationMode = SampleVariationMode.Consistent;
-        engine.SampleVariationAmount = 0;
-        Assert.Same(samples[0], InvokeSelectSample(engine, pack.Metadata, "normal", samples));
+        LoadedSoundSample pinned = InvokeSelectSample(engine, pack.Metadata, "normal", samples);
+        Assert.All(Enumerable.Range(0, 10), _ => Assert.Same(pinned, InvokeSelectSample(engine, pack.Metadata, "normal", samples)));
     }
 
     [Fact]
@@ -762,14 +965,16 @@ public sealed class AudioProcessingTests
         AudioEngine engine,
         SoundPackMetadata metadata,
         string group,
-        IReadOnlyList<LoadedSoundSample> samples)
+        IReadOnlyList<LoadedSoundSample> samples,
+        string keyCode = "A")
     {
         System.Reflection.MethodInfo? method = typeof(AudioEngine).GetMethod(
             "SelectSample",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
 
         Assert.NotNull(method);
-        return Assert.IsType<LoadedSoundSample>(method.Invoke(engine, [metadata, group, samples]));
+        KeyIdentity key = new(keyCode, keyCode, KeyCategory.Character);
+        return Assert.IsType<LoadedSoundSample>(method.Invoke(engine, [metadata, group, samples, key]));
     }
 
     private static string FindRepositoryRoot()

@@ -1,0 +1,26 @@
+MacBook Pro 2018
+Recording by khenshom
+Source page: https://freesound.org/people/khenshom/sounds/565645/
+License: CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Freesound HQ MP3 preview retrieved 2026-10-02, not the lossless original.
+Source SHA256: 83423e46d3ba602474a758aa768272174e0e3e100f1febdad753b8c99841e916
+Converted to mono 44.1 kHz PCM16; 90 Hz high-pass; isolated attacks with peak headroom and short edge fades. Keystrokes that matched an already chosen one (correlation >= 0.9) were rejected, so every sample differs.
+Special keys fall back to normal: the source has no verified per-key labels.
+
+normal/key-01.wav: 3.739501 to 3.939501 seconds
+normal/key-02.wav: 13.457415 to 13.657415 seconds
+normal/key-03.wav: 18.555828 to 18.657596 seconds
+normal/key-04.wav: 19.359002 to 19.559002 seconds
+normal/key-05.wav: 20.167166 to 20.367166 seconds
+normal/key-06.wav: 24.811610 to 25.011610 seconds
+normal/key-07.wav: 25.350385 to 25.550385 seconds
+normal/key-08.wav: 26.373061 to 26.554649 seconds
+normal/key-09.wav: 28.273741 to 28.405442 seconds
+normal/key-10.wav: 29.451066 to 29.651066 seconds
+normal/key-11.wav: 30.503673 to 30.703673 seconds
+normal/key-12.wav: 33.841088 to 34.041088 seconds
+normal/key-13.wav: 34.479637 to 34.679637 seconds
+normal/key-14.wav: 35.392562 to 35.592562 seconds
+normal/key-15.wav: 38.844717 to 39.044717 seconds
+normal/key-16.wav: 45.329977 to 45.529977 seconds

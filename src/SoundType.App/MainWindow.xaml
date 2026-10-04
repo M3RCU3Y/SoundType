@@ -26,6 +26,15 @@
                             UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
     <Window.Resources>
+        <!-- One icon set app-wide: Windows 11 Fluent icons, Windows 10 MDL2 fallback (same codepoints). -->
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <Style x:Key="IconGlyphStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale"/>
+        </Style>
         <SolidColorBrush x:Key="AppBackgroundBrush" Color="#080D11"/>
         <SolidColorBrush x:Key="ShellBrush" Color="#0B1116"/>
         <SolidColorBrush x:Key="SidebarBrush" Color="#0B1218"/>
@@ -268,34 +277,6 @@
                                               RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <EventTrigger RoutedEvent="MouseEnter">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         To="1.015"
-                                                         Duration="0:0:0.12"/>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="1.015"
-                                                         Duration="0:0:0.12"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                            <EventTrigger RoutedEvent="MouseLeave">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         To="1"
-                                                         Duration="0:0:0.10"/>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="1"
-                                                         Duration="0:0:0.10"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Chrome" Property="Background" Value="#1A232A"/>
                                 <Setter TargetName="Chrome" Property="BorderBrush" Value="#52606C"/>
@@ -303,11 +284,13 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Chrome" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
                                 <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="Chrome" Property="RenderTransform">
-                                    <Setter.Value>
-                                        <ScaleTransform ScaleX="0.985" ScaleY="0.985"/>
-                                    </Setter.Value>
-                                </Setter>
+                            </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.45"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -344,44 +327,11 @@
                                               Margin="{TemplateBinding Padding}"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <EventTrigger RoutedEvent="MouseEnter">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         To="1.01"
-                                                         Duration="0:0:0.12"/>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="1.01"
-                                                         Duration="0:0:0.12"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                            <EventTrigger RoutedEvent="MouseLeave">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         To="1"
-                                                         Duration="0:0:0.10"/>
-                                        <DoubleAnimation Storyboard.TargetName="Chrome"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="1"
-                                                         Duration="0:0:0.10"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Chrome" Property="Background" Value="#101920"/>
                                 <Setter TargetName="Chrome" Property="BorderBrush" Value="#25323B"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="RenderTransform">
-                                    <Setter.Value>
-                                        <ScaleTransform ScaleX="0.99" ScaleY="0.99"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -460,11 +410,9 @@
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
             <Setter Property="RenderTransform">
                 <Setter.Value>
-                    <ScaleTransform ScaleX="0.996" ScaleY="0.996"/>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
                 </Setter.Value>
             </Setter>
-            <EventSetter Event="MouseEnter" Handler="AnimatedCard_MouseEnter"/>
-            <EventSetter Event="MouseLeave" Handler="AnimatedCard_MouseLeave"/>
         </Style>
         <Style x:Key="StaticSectionCardStyle" TargetType="Border" BasedOn="{StaticResource PanelStyle}">
             <Setter Property="Padding" Value="18"/>
@@ -474,11 +422,9 @@
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
             <Setter Property="RenderTransform">
                 <Setter.Value>
-                    <ScaleTransform ScaleX="0.996" ScaleY="0.996"/>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
                 </Setter.Value>
             </Setter>
-            <EventSetter Event="MouseEnter" Handler="AnimatedCard_MouseEnter"/>
-            <EventSetter Event="MouseLeave" Handler="AnimatedCard_MouseLeave"/>
         </Style>
         <Style x:Key="MixerChannelCardStyle" TargetType="Border" BasedOn="{StaticResource PanelStyle}">
             <Setter Property="Width" Value="158"/>
@@ -551,6 +497,7 @@
         </Style>
 
         <Style TargetType="ComboBox">
+            <Setter Property="MaxDropDownHeight" Value="300"/>
             <Setter Property="Height" Value="42"/>
             <Setter Property="Padding" Value="14,0"/>
             <Setter Property="Background" Value="{StaticResource InputBrush}"/>
@@ -601,7 +548,7 @@
                                         CornerRadius="8"
                                         Padding="4"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer>
+                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" controls:SmoothScroll.IsEnabled="True">
                                         <ItemsPresenter/>
                                     </ScrollViewer>
                                 </Border>
@@ -614,6 +561,19 @@
         <Style TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemChrome" Padding="{TemplateBinding Padding}" Background="Transparent" CornerRadius="4">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#26333E"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="{StaticResource AccentSoftBrush}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="SmoothScrollRepeatButtonStyle" TargetType="RepeatButton">
@@ -719,6 +679,7 @@
                                 CornerRadius="8">
                             <ScrollViewer Focusable="False"
                                           CanContentScroll="False"
+                                          controls:SmoothScroll.IsEnabled="True"
                                           PanningMode="VerticalOnly"
                                           PanningDeceleration="0.004">
                                 <ScrollViewer.Resources>
@@ -1211,7 +1172,9 @@
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
-            <Setter Property="FontSize" Value="25"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale"/>
             <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -1241,6 +1204,11 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFavorite, FallbackValue=False}" Value="True">
+                    <Setter Property="Foreground" Value="#F8C95A"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="LibraryViewButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="34"/>
@@ -1471,7 +1439,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0"
                                        Text="&#xE767;"
-                                       FontFamily="Segoe MDL2 Assets"
+                                       FontFamily="{StaticResource IconFont}"
                                        FontSize="17"
                                        Foreground="{StaticResource TextBrush}"
                                        VerticalAlignment="Center"/>
@@ -1496,55 +1464,42 @@
 
                     <StackPanel Grid.Row="3">
                         <Rectangle Height="1" Fill="#2C353D" Margin="4,0,0,18"/>
-                        <Button x:Name="LibraryNavButton" Style="{StaticResource PrimaryNavButtonStyle}" Click="ShowLibrary_Click">
+                        <Button x:Name="LibraryNavButton" AutomationProperties.Name="Library" Style="{StaticResource PrimaryNavButtonStyle}" Click="ShowLibrary_Click">
                             <StackPanel Orientation="Horizontal">
-                                <Viewbox Width="28" Height="28" Margin="0,0,12,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Stroke="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Data="M4,7 L12,3 L20,7 L12,11 Z M4,12 L12,16 L20,12 M4,17 L12,21 L20,17"/>
-                                    </Canvas>
-                                </Viewbox>
+                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE8F1;" FontSize="23" Width="40" TextAlignment="Left" Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                 <TextBlock Text="Library" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="AudioNavButton" Style="{StaticResource NavButtonStyle}" Click="ShowAudio_Click">
+                        <Button x:Name="AudioNavButton" AutomationProperties.Name="Audio Effects" Style="{StaticResource NavButtonStyle}" Click="ShowAudio_Click">
                             <StackPanel Orientation="Horizontal">
-                                <Viewbox Width="28" Height="28" Margin="0,0,12,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Stroke="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" Data="M6,4 L6,20 M12,4 L12,20 M18,4 L18,20"/>
-                                        <Ellipse Width="5" Height="5" Canvas.Left="3.5" Canvas.Top="7" Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                        <Ellipse Width="5" Height="5" Canvas.Left="9.5" Canvas.Top="13" Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                        <Ellipse Width="5" Height="5" Canvas.Left="15.5" Canvas.Top="6" Fill="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                    </Canvas>
-                                </Viewbox>
+                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE9E9;" FontSize="23" Width="40" TextAlignment="Left" Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                 <TextBlock Text="Audio Effects" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="KeyboardNavButton" Style="{StaticResource NavButtonStyle}" Click="ShowKeyboard_Click">
+                        <Button x:Name="KeyboardNavButton" AutomationProperties.Name="Keyboard Rules" Style="{StaticResource NavButtonStyle}" Click="ShowKeyboard_Click">
                             <StackPanel Orientation="Horizontal">
-                                <Viewbox Width="28" Height="28" Margin="0,0,12,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Stroke="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent" Data="M3,7 L21,7 L21,18 L3,18 Z M6,10 L8,10 M10,10 L12,10 M14,10 L16,10 M18,10 L19,10 M6,13 L8,13 M10,13 L12,13 M14,13 L16,13 M18,13 L19,13 M7,16 L17,16"/>
-                                    </Canvas>
-                                </Viewbox>
+                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE765;" FontSize="23" Width="40" TextAlignment="Left" Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                 <TextBlock Text="Keyboard Rules" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="RulesNavButton" Style="{StaticResource NavButtonStyle}" Click="ShowRules_Click">
+                        <Button x:Name="RulesNavButton" AutomationProperties.Name="App Rules" Style="{StaticResource NavButtonStyle}" Click="ShowRules_Click">
                             <StackPanel Orientation="Horizontal">
-                                <Viewbox Width="28" Height="28" Margin="0,0,12,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Stroke="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="Transparent" Data="M4,4 L10,4 L10,10 L4,10 Z M14,4 L20,4 L20,10 L14,10 Z M4,14 L10,14 L10,20 L4,20 Z M14,14 L20,14 L20,20 L14,20 Z"/>
-                                    </Canvas>
-                                </Viewbox>
+                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xF0E2;" FontSize="23" Width="40" TextAlignment="Left" Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                 <TextBlock Text="App Rules" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="SettingsNavButton" Style="{StaticResource NavButtonStyle}" Click="ShowSettings_Click">
+                        <Button x:Name="SettingsNavButton" AutomationProperties.Name="Settings" Style="{StaticResource NavButtonStyle}" Click="ShowSettings_Click">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="23" Width="40" VerticalAlignment="Center" Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE713;" FontSize="23" Width="40" TextAlignment="Left" Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                 <TextBlock Text="Settings" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
+                        <Button x:Name="UpdateAvailableButton" Margin="0,14,0,0" Height="38"
+                                ToolTip="Check for updates" Click="UpdateAvailableButton_Click">
+                            <TextBlock x:Name="UpdateButtonLabel" Text="Check for updates"/>
+                        </Button>
+                        <TextBlock x:Name="UpdateStatusText" Text="Checks automatically at startup" FontSize="11"
+                                   Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Margin="8,6,8,0"/>
                     </StackPanel>
 
                     <Border Grid.Row="5"
@@ -1552,13 +1507,17 @@
                             Padding="12"
                             Margin="0,16,0,0">
                         <StackPanel>
-                            <DockPanel Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
                                 <TextBlock Text="STATUS &amp; HOTKEYS" FontSize="12" Foreground="{StaticResource MutedTextBrush}"/>
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
                                     <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{StaticResource AccentBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="StatusText" Text="Active" Foreground="{StaticResource AccentBrush}" FontSize="12" FontWeight="SemiBold"/>
                                 </StackPanel>
-                            </DockPanel>
+                            </Grid>
                             <Rectangle Height="1" Fill="#263039" Margin="0,0,0,12"/>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
@@ -1600,18 +1559,6 @@
                                     <TextBlock Text="Ctrl + Alt + ←" FontSize="12" HorizontalAlignment="Center"/>
                                 </Border>
                             </Grid>
-                            <Rectangle Height="1" Fill="#263039" Margin="0,14,0,12"/>
-                            <StackPanel Orientation="Horizontal">
-                                <Viewbox Width="14" Height="14" Margin="0,0,7,0">
-                                    <Path Data="M12,2.5 L19,5.2 L19,10.4 C19,15.1 16.2,18.6 12,21 C7.8,18.6 5,15.1 5,10.4 L5,5.2 Z"
-                                          Stroke="{StaticResource AccentBrush}"
-                                          StrokeThickness="1.8"
-                                          Fill="Transparent"
-                                          StrokeLineJoin="Round"/>
-                                </Viewbox>
-                                <TextBlock Text="Local mode" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
-                                <TextBlock Text="  •  Your sounds never leave this PC" FontSize="10" Foreground="{StaticResource MutedTextBrush}"/>
-                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -1643,125 +1590,93 @@
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,172,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                            <Button x:Name="UpdateAvailableButton"
-                                    Width="44"
-                                    Height="38"
-                                    Padding="0"
-                                    Margin="0,0,12,0"
-                                    Visibility="Collapsed"
-                                    ToolTip="Update available"
-                                    Click="UpdateAvailableButton_Click">
-                                <TextBlock Text="&#xE895;"
-                                           FontFamily="Segoe MDL2 Assets"
-                                           FontSize="16"
-                                           Foreground="{StaticResource WarningBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Button>
+
                             <StackPanel x:Name="LibraryHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
                                 <Button Width="136" Margin="0,0,12,0" Click="ImportSoundPack_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="15" Margin="0,0,9,0"/>
+                                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE896;" FontSize="15" Margin="0,0,9,0"/>
                                         <TextBlock Text="Import Pack"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Width="136" Margin="0,0,12,0" Click="ExportActivePack_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE898;" FontSize="15" Margin="0,0,9,0"/>
+                                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE898;" FontSize="15" Margin="0,0,9,0"/>
                                         <TextBlock Text="Export Pack"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="..." Width="52" FontSize="18" Click="HeaderMore_Click"/>
+                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Width="52" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="AudioHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
-                                <Button Width="96" Style="{StaticResource AudioHeaderActionButtonStyle}" Click="ResetSettingsToDefaults_Click">
+                                <Button Width="96" Style="{StaticResource AudioHeaderActionButtonStyle}" Click="PresetFlat_Click" ToolTip="Reset equalizer to flat">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,8,0"/>
                                         <TextBlock Text="Reset"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Width="130" Style="{StaticResource AudioHeaderActionButtonStyle}">
+                                <Button Width="130" Style="{StaticResource AudioHeaderActionButtonStyle}" Click="AudioPresets_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,8,0"/>
-                                        <TextBlock Text="Save Preset"/>
+                                        <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="EQ Presets"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="..." Style="{StaticResource AudioHeaderActionButtonStyle}" MinWidth="44" Width="44" FontSize="16" Padding="0" Click="HeaderMore_Click"/>
+                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource AudioHeaderActionButtonStyle}" MinWidth="44" Width="44" FontSize="16" Padding="0" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="KeyboardHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
                                 <Button Width="166" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="EnableAllKeys_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,11,0"/>
+                                        <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="15" Margin="0,0,11,0"/>
                                         <TextBlock Text="Enable All Keys"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Width="174" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="RestoreDefaultKeyRules_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,11,0"/>
+                                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="15" Margin="0,0,11,0"/>
                                         <TextBlock Text="Restore Defaults"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="..." Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="18" Click="HeaderMore_Click"/>
+                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="RulesHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
                                 <Button Width="116" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="FocusNewRule_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="16" Height="16" Margin="0,0,10,0">
-                                            <Canvas Width="16" Height="16">
-                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,3 L8,13 M3,8 L13,8"/>
-                                            </Canvas>
-                                        </Viewbox>
+                                        <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE710;" FontSize="13" Margin="0,0,10,0"/>
                                         <TextBlock Text="Add Rule"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Width="190" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="DetectCurrentApp_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="16" Height="16" Margin="0,0,10,0">
-                                            <Canvas Width="16" Height="16">
-                                                <Ellipse Canvas.Left="4" Canvas.Top="4" Width="8" Height="8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
-                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,1.5 L8,4 M8,12 L8,14.5 M1.5,8 L4,8 M12,8 L14.5,8"/>
-                                                <Ellipse Canvas.Left="7" Canvas.Top="7" Width="2" Height="2" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
+                                        <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xF272;" FontSize="13" Margin="0,0,10,0"/>
                                         <TextBlock Text="Detect Current App"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Width="108" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="ImportAppRules_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="16" Height="16" Margin="0,0,10,0">
-                                            <Canvas Width="16" Height="16">
-                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M8,2 L8,9 M5,6 L8,9 L11,6 M3,11.5 L3,14 L13,14 L13,11.5"/>
-                                            </Canvas>
-                                        </Viewbox>
+                                        <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE896;" FontSize="13" Margin="0,0,10,0"/>
                                         <TextBlock Text="Import"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Width="108" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="ExportAppRules_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="16" Height="16" Margin="0,0,10,0">
-                                            <Canvas Width="16" Height="16">
-                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M8,9 L8,2 M5,5 L8,2 L11,5 M3,11.5 L3,14 L13,14 L13,11.5"/>
-                                            </Canvas>
-                                        </Viewbox>
+                                        <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE898;" FontSize="13" Margin="0,0,10,0"/>
                                         <TextBlock Text="Export"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="..." Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="18" Click="HeaderMore_Click"/>
+                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="SettingsHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
-                                <Button Width="174" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="ResetSettingsToDefaults_Click">
+                                <Button Width="174" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="RestoreDefaultKeyRules_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,10,0"/>
+                                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="15" Margin="0,0,10,0"/>
                                         <TextBlock Text="Reset to Defaults"/>
                                     </StackPanel>
                                 </Button>
                                 <Button Width="104" Style="{StaticResource KeyboardSelectedToolbarButtonStyle}" Click="ApplySettings_Click">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,10,0"/>
+                                        <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="15" Margin="0,0,10,0"/>
                                         <TextBlock Text="Apply"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="..." Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="18" Click="HeaderMore_Click"/>
+                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal"
@@ -1796,9 +1711,10 @@
                                  GotKeyboardFocus="PackSearchTextBox_FocusChanged"
                                  LostKeyboardFocus="PackSearchTextBox_FocusChanged"
                                  TextChanged="PackSearchTextBox_TextChanged"
-                                 ToolTip="Search packs"/>
+                                 PreviewKeyDown="PackSearchTextBox_PreviewKeyDown"
+                                 ToolTip="Search packs by name, author or tag. Enter switches to the top result."/>
                         <TextBlock Text="&#xE721;"
-                                   FontFamily="Segoe MDL2 Assets"
+                                   FontFamily="{StaticResource IconFont}"
                                    FontSize="16"
                                    Foreground="{StaticResource MutedTextBrush}"
                                    HorizontalAlignment="Left"
@@ -1824,30 +1740,18 @@
                                 FontSize="14"
                                 Click="ClearPackSearch_Click"/>
                     </Grid>
-                    <Border Grid.Column="2"
-                            Width="194"
-                            HorizontalAlignment="Left"
-                            Background="{StaticResource InputBrush}"
-                            BorderBrush="{StaticResource ControlBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="7">
-                        <Grid>
-                            <TextBlock Text="Sort: Active first"
-                                       FontSize="14"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center"
-                                       Margin="16,0,34,1"/>
-                            <TextBlock Text="⌄"
-                                       FontSize="16"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       HorizontalAlignment="Right"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,15,1"/>
-                            <ComboBox x:Name="PackTypeComboBox"
-                                      Opacity="0"
-                                      SelectionChanged="PackTypeComboBox_SelectionChanged"/>
-                        </Grid>
-                    </Border>
+                    <Grid Grid.Column="2"
+                          Width="194"
+                          HorizontalAlignment="Left">
+                        <ComboBox x:Name="PackSortComboBox"
+                                  FontWeight="SemiBold"
+                                  ToolTip="Change the order of the pack list"
+                                  SelectionChanged="PackSortComboBox_SelectionChanged"/>
+                        <!-- Category state for the filter chips; the chips are the visible control. -->
+                        <ComboBox x:Name="PackTypeComboBox"
+                                  Visibility="Collapsed"
+                                  SelectionChanged="PackTypeComboBox_SelectionChanged"/>
+                    </Grid>
 
                     <Grid Grid.Row="1" Grid.Column="0" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
@@ -1898,13 +1802,8 @@
                                                 Background="{StaticResource ThumbSwitchBrush}"
                                                 ClipToBounds="True">
                                             <Grid>
-                                                <Border Width="45" Height="45" Background="#EFE7D8" BorderBrush="#BDAF99" BorderThickness="2" CornerRadius="5" RenderTransformOrigin="0.5,0.5">
-                                                    <Border.RenderTransform>
-                                                        <RotateTransform Angle="45"/>
-                                                    </Border.RenderTransform>
-                                                </Border>
-                                                <TextBlock Text="▲" FontSize="18" Foreground="#DB8F62" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0"/>
-                                                <Image Source="{Binding PreviewImagePath}"
+                                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE765;" FontSize="34" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Center"/>
+                                                <Image Source="{Binding PreviewImage}"
                                                        Stretch="UniformToFill"
                                                        RenderOptions.BitmapScalingMode="HighQuality"/>
                                             </Grid>
@@ -1916,7 +1815,7 @@
                                                     <TextBlock Text="{Binding TypeLabel}" FontSize="12" Foreground="{StaticResource MutedTextBrush}"/>
                                                 </Border>
                                                 <Border Style="{StaticResource ChipBorderStyle}" Margin="7,0,0,0">
-                                                    <TextBlock Text="{Binding TagsText}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding TraitLabel}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis"/>
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Foreground="{StaticResource MutedTextBrush}" FontSize="13">
@@ -1937,13 +1836,11 @@
                                                     CornerRadius="12"
                                                     HorizontalAlignment="Center"
                                                     Margin="0,0,0,8">
-                                                <TextBlock Text="✓"
+                                                <TextBlock Style="{StaticResource IconGlyphStyle}"
+                                                           Text="&#xE73E;"
                                                            Foreground="{StaticResource AccentBrush}"
-                                                           FontSize="15"
-                                                           FontWeight="Bold"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"
-                                                           Margin="0,-1,0,0"/>
+                                                           FontSize="12"
+                                                           HorizontalAlignment="Center"/>
                                             </Border>
                                             <Button x:Name="PackRowFavoriteButton"
                                                     Style="{StaticResource PackFavoriteButtonStyle}"
@@ -1952,14 +1849,16 @@
                                                     ToolTip="{Binding FavoriteToolTip}"
                                                     Click="PackRowFavoriteButton_Click"/>
                                             <Button x:Name="PackRowMenuButton"
-                                                    Content="•••"
+                                                    Content="&#xE712;"
+                                                    FontFamily="{StaticResource IconFont}"
+                                                    TextOptions.TextRenderingMode="Grayscale"
                                                     Width="32"
                                                     Height="28"
                                                     Padding="0"
                                                     Background="Transparent"
                                                     BorderBrush="Transparent"
                                                     Foreground="{StaticResource MutedTextBrush}"
-                                                    FontSize="16"
+                                                    FontSize="20"
                                                     Tag="{Binding}"
                                                     ToolTip="Pack actions"
                                                     Click="PackRowMenuButton_Click"/>
@@ -1976,9 +1875,6 @@
                                         <Setter TargetName="RowBorder" Property="BorderThickness" Value="1"/>
                                         <Setter TargetName="RowBorder" Property="CornerRadius" Value="7"/>
                                         <Setter TargetName="PackRowSelectedText" Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                                        <Setter TargetName="PackRowFavoriteButton" Property="Foreground" Value="#F8C95A"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -2012,12 +1908,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Width="152" Height="152" CornerRadius="6" Background="{StaticResource ThumbSwitchBrush}">
                                     <Grid>
-                                        <Border Width="76" Height="76" Background="#EFE7D8" BorderBrush="#BDAF99" BorderThickness="2" CornerRadius="8" RenderTransformOrigin="0.5,0.5">
-                                            <Border.RenderTransform>
-                                                <RotateTransform Angle="45"/>
-                                            </Border.RenderTransform>
-                                        </Border>
-                                        <TextBlock Text="▲" FontSize="28" Foreground="#DB8F62" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-8,0,0"/>
+                                        <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE765;" FontSize="56" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Center"/>
                                         <Image x:Name="SelectedPackPreviewImage"
                                                Stretch="UniformToFill"
                                                RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -2039,7 +1930,7 @@
                                 <Button x:Name="SelectedPackFavoriteButton"
                                         Grid.Column="2"
                                         Style="{StaticResource PackFavoriteButtonStyle}"
-                                        Content="☆"
+                                        Content="&#xE734;"
                                         ToolTip="Add to favorites"
                                         VerticalAlignment="Top"
                                         Click="SelectedPackFavoriteButton_Click"/>
@@ -2083,26 +1974,12 @@
                             <StackPanel Grid.Row="4" Margin="0,14,0,14">
                                 <DockPanel Margin="0,0,0,10" LastChildFill="False">
                                     <TextBlock Text="Waveform" FontSize="15" FontWeight="Bold"/>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                        <Button x:Name="PackWaveformLocationButton"
-                                                Width="34"
-                                                Height="34"
-                                                Padding="0"
-                                                Margin="0,0,12,0"
-                                                ToolTip="Open waveform location"
-                                                Click="OpenPackWaveformLocation_Click">
-                                            <Viewbox Width="17" Height="17">
-                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                      StrokeThickness="1.8"
-                                                      StrokeStartLineCap="Round"
-                                                      StrokeEndLineCap="Round"
-                                                      StrokeLineJoin="Round"
-                                                      Fill="Transparent"
-                                                      Data="M5,19 L19,5 M11,5 L19,5 L19,13"/>
-                                            </Viewbox>
-                                        </Button>
-                                        <TextBlock Text="⚙" FontSize="18" Foreground="{StaticResource TextBrush}"/>
-                                    </StackPanel>
+                                    <TextBlock x:Name="PackWaveformCaptionText"
+                                               DockPanel.Dock="Right"
+                                               FontSize="12"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               VerticalAlignment="Center"
+                                               ToolTip="The sample this waveform is drawn from"/>
                                 </DockPanel>
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -2169,11 +2046,11 @@
                                         <ColumnDefinition Width="12"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Content="▷ Normal" Height="34" Padding="8,0" FontSize="13" BorderBrush="{StaticResource AccentBrush}" Click="PreviewNormal_Click"/>
-                                    <Button Grid.Column="2" Content="▷ Enter" Height="34" Padding="8,0" FontSize="13" Click="PreviewEnter_Click"/>
-                                    <Button Grid.Column="4" Content="▷ Space" Height="34" Padding="8,0" FontSize="13" Click="PreviewSpace_Click"/>
-                                    <Button Grid.Column="6" Content="▷ Backspace" Height="34" Padding="8,0" FontSize="13" Click="PreviewBackspace_Click"/>
-                                    <Button Grid.Column="8" Content="▷ Tab" Height="34" Padding="8,0" FontSize="13" Click="PreviewTab_Click"/>
+                                    <Button Grid.Column="0" Height="34" Padding="4,0" FontSize="13" BorderBrush="{StaticResource AccentBrush}" Click="PreviewNormal_Click"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE768;" FontSize="10" Margin="0,1,5,0"/><TextBlock Text="Normal" VerticalAlignment="Center"/></StackPanel></Button>
+                                    <Button Grid.Column="2" Height="34" Padding="4,0" FontSize="13" Click="PreviewEnter_Click"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE768;" FontSize="10" Margin="0,1,5,0"/><TextBlock Text="Enter" VerticalAlignment="Center"/></StackPanel></Button>
+                                    <Button Grid.Column="4" Height="34" Padding="4,0" FontSize="13" Click="PreviewSpace_Click"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE768;" FontSize="10" Margin="0,1,5,0"/><TextBlock Text="Space" VerticalAlignment="Center"/></StackPanel></Button>
+                                    <Button Grid.Column="6" Height="34" Padding="4,0" FontSize="13" Click="PreviewBackspace_Click"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE768;" FontSize="10" Margin="0,1,5,0"/><TextBlock Text="Backspace" VerticalAlignment="Center"/></StackPanel></Button>
+                                    <Button Grid.Column="8" Height="34" Padding="4,0" FontSize="13" Click="PreviewTab_Click"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE768;" FontSize="10" Margin="0,1,5,0"/><TextBlock Text="Tab" VerticalAlignment="Center"/></StackPanel></Button>
                                 </Grid>
                                 <Grid Margin="0,7,0,0">
                                     <Grid.ColumnDefinitions>
@@ -2183,7 +2060,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock x:Name="PackPreviewVolumeIcon"
                                                Text="&#xE767;"
-                                               FontFamily="Segoe MDL2 Assets"
+                                               FontFamily="{StaticResource IconFont}"
                                                FontSize="17"
                                                VerticalAlignment="Center"
                                                Foreground="{StaticResource TextBrush}"/>
@@ -2238,15 +2115,15 @@
                                                TextTrimming="CharacterEllipsis"
                                                Visibility="Collapsed"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="0,48,0,0">
+                                <StackPanel Grid.Column="1" Margin="0,48,0,0" Grid.IsSharedSizeScope="True">
                                     <Button HorizontalAlignment="Stretch" Height="40" Margin="0,0,0,10" Click="OpenPackFolder_Click">
                                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="16"/>
                                                 <ColumnDefinition Width="8"/>
-                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="PackActionLabel"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="16" Height="16" LineHeight="16" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" FontSize="14" Width="16" Height="16" LineHeight="16" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="2" Text="Open Pack Folder" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
@@ -2255,9 +2132,9 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="16"/>
                                                 <ColumnDefinition Width="8"/>
-                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="PackActionLabel"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="16" Height="16" LineHeight="16" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="14" Width="16" Height="16" LineHeight="16" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="2" Text="Report an issue" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
@@ -2295,7 +2172,7 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <TextBlock Text="~" FontSize="30" Margin="4,-7,13,0"/>
+                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE9D9;" FontSize="20" Margin="2,1,12,0" Foreground="{StaticResource AccentBrush}"/>
                                 <TextBlock Text="Pitch &amp; Character" FontSize="20" FontWeight="Bold" VerticalAlignment="Top" Margin="0,2,0,0"/>
                             </StackPanel>
 
@@ -2326,7 +2203,7 @@
                                             <ToolTip Style="{StaticResource PitchHelpToolTipStyle}">
                                                 <StackPanel>
                                                     <TextBlock Text="Sample Variation" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource AccentHoverBrush}" Margin="0,0,0,3"/>
-                                                    <TextBlock Text="Legacy uses the old full-group picker. Consistent stays tight, Natural adds subtle life, and Random uses wider variation." TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" FontSize="12" LineHeight="17"/>
+                                                    <TextBlock Text="Natural gives every key its own sound, like a real keyboard, with subtle stroke-to-stroke life. Consistent is the same without the variation. Random picks any sample. Legacy is the old picker." TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" FontSize="12" LineHeight="17"/>
                                                 </StackPanel>
                                             </ToolTip>
                                         </Border.ToolTip>
@@ -2353,7 +2230,7 @@
                                             <ToolTip Style="{StaticResource PitchHelpToolTipStyle}">
                                                 <StackPanel>
                                                     <TextBlock Text="Variation Amount" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource AccentHoverBrush}" Margin="0,0,0,3"/>
-                                                    <TextBlock Text="Lower values keep the keyboard tighter; higher values use more samples for a livelier sound." TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" FontSize="12" LineHeight="17"/>
+                                                    <TextBlock Text="How much each keystroke varies in loudness and tone, and how often a key borrows a neighbouring sample." TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" FontSize="12" LineHeight="17"/>
                                                 </StackPanel>
                                             </ToolTip>
                                         </Border.ToolTip>
@@ -2400,13 +2277,7 @@
                                         Style="{StaticResource AudioPreviewButtonStyle}"
                                         Click="PreviewNormal_Click">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Viewbox Width="14" Height="14" Margin="0,0,9,0">
-                                            <Path Data="M5,3 L13,8 L5,13 Z"
-                                                  Fill="Transparent"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="1.6"
-                                                  StrokeLineJoin="Round"/>
-                                        </Viewbox>
+                                        <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE768;" FontSize="11" Margin="0,0,9,0"/>
                                         <TextBlock Text="Preview" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -2426,7 +2297,7 @@
                                 <RowDefinition Height="54"/>
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE9E9;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource TextBrush}" Margin="6,3,13,0"/>
+                                <TextBlock Text="&#xE9E9;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="{StaticResource TextBrush}" Margin="6,3,13,0"/>
                                 <TextBlock Text="Equalizer" FontSize="20" FontWeight="Bold" Margin="0,1,0,0"/>
                                 <TextBlock x:Name="EqPresetText" Visibility="Collapsed"/>
                                 <CheckBox x:Name="EqEnabledCheck"
@@ -2443,7 +2314,8 @@
                                 <Button Content="Crisp" Height="32" Width="72" Padding="0" Click="PresetCrisp_Click" Margin="0,0,6,0"/>
                                 <Button Content="Soft Night" Height="32" Width="104" Padding="0" Click="PresetSoftNight_Click" Margin="0,0,6,0"/>
                                 <Button x:Name="EqMoreButton"
-                                        Content="..."
+                                        Content="&#xE712;"
+                                        FontFamily="{StaticResource IconFont}"
                                         Height="32"
                                         Width="38"
                                         Padding="0"
@@ -2516,7 +2388,7 @@
 
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="◎" FontSize="21" Foreground="{StaticResource MutedTextBrush}" Margin="3,-2,10,0"/>
+                                    <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE7F6;" FontSize="18" Foreground="{StaticResource MutedTextBrush}" Margin="3,0,10,0"/>
                                     <TextBlock Text="Spatial Mix" FontSize="18" FontWeight="Bold" Margin="0,1,0,0"/>
                                 </StackPanel>
                                 <Rectangle Height="1" Fill="#263039" Margin="174,34,3,0"/>
@@ -2621,12 +2493,12 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal" Margin="6,2,0,0">
-                                <TextBlock Text="&#xE9E9;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource MutedTextBrush}" FontSize="18" Margin="0,1,12,0"/>
+                                <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource MutedTextBrush}" FontSize="18" Margin="0,1,12,0"/>
                                 <TextBlock Text="Mixer" FontSize="18" Foreground="#D7DEE4" FontWeight="SemiBold"/>
                             </StackPanel>
                             <Button Width="122" HorizontalAlignment="Right" Height="34" Style="{StaticResource MixerControlButtonStyle}" Margin="0,2,8,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE71B;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,8,0"/>
+                                    <TextBlock Text="&#xE71B;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,0,8,0"/>
                                     <TextBlock Text="Link volumes"/>
                                 </StackPanel>
                             </Button>
@@ -2656,9 +2528,9 @@
                                             <RowDefinition Height="34"/>
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Normal keys" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="NormalVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
-                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="17"/></Button>
+                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
                                         <Slider Grid.Row="2" x:Name="NormalVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Button Grid.Row="3" Click="PreviewNormal_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
+                                        <Button Grid.Row="3" Click="PreviewNormal_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
                                 <Border Grid.Column="2" Style="{StaticResource MixerChannelCardStyle}">
@@ -2670,9 +2542,9 @@
                                             <RowDefinition Height="34"/>
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Enter ding" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="EnterVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
-                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="17"/></Button>
+                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
                                         <Slider Grid.Row="2" x:Name="EnterVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Button Grid.Row="3" Click="PreviewEnter_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
+                                        <Button Grid.Row="3" Click="PreviewEnter_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
                                 <Border Grid.Column="4" Style="{StaticResource MixerChannelCardStyle}">
@@ -2684,9 +2556,9 @@
                                             <RowDefinition Height="34"/>
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Space" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="SpaceVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
-                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="17"/></Button>
+                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
                                         <Slider Grid.Row="2" x:Name="SpaceVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Button Grid.Row="3" Click="PreviewSpace_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
+                                        <Button Grid.Row="3" Click="PreviewSpace_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
                                 <Border Grid.Column="6" Style="{StaticResource MixerChannelCardStyle}">
@@ -2698,9 +2570,9 @@
                                             <RowDefinition Height="34"/>
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Backspace" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="BackspaceVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
-                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="17"/></Button>
+                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
                                         <Slider Grid.Row="2" x:Name="BackspaceVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Button Grid.Row="3" Click="PreviewBackspace_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
+                                        <Button Grid.Row="3" Click="PreviewBackspace_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
                                 <Border Grid.Column="8" Style="{StaticResource MixerChannelCardStyle}">
@@ -2712,9 +2584,9 @@
                                             <RowDefinition Height="34"/>
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Tab" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="TabVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
-                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="17"/></Button>
+                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
                                         <Slider Grid.Row="2" x:Name="TabVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Button Grid.Row="3" Click="PreviewTab_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
+                                        <Button Grid.Row="3" Click="PreviewTab_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
                                 <Rectangle Grid.Column="10" Fill="#2A333B" Margin="0,0,0,18"/>
@@ -2727,7 +2599,7 @@
                                             <RowDefinition Height="34"/>
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Master" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock Text="72%" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
-                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="17"/></Button>
+                                        <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
                                         <Slider Grid.Row="2" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1" Value="0.72" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Button Grid.Row="3" Content="Solo" Style="{StaticResource MixerControlButtonStyle}"/>
                                     </Grid>
@@ -2748,7 +2620,7 @@
                             <ColumnDefinition Width="286"/>
                         </Grid.ColumnDefinitions>
 
-                        <ScrollViewer Grid.Column="0" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer Grid.Column="0" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" controls:SmoothScroll.IsEnabled="True">
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,18">
                                     <Grid Width="296" DockPanel.Dock="Left">
@@ -2756,7 +2628,7 @@
                                                  Style="{StaticResource KeyboardSearchTextBoxStyle}"
                                                  TextChanged="KeyboardSearchTextBox_TextChanged"/>
                                         <TextBlock Text="&#xE721;"
-                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontFamily="{StaticResource IconFont}"
                                                    FontSize="17"
                                                    Foreground="{StaticResource MutedTextBrush}"
                                                    HorizontalAlignment="Left"
@@ -2933,7 +2805,6 @@
 
                                 <DockPanel Margin="0,0,0,8">
                                     <TextBlock x:Name="SelectedKeyWaveformTitleText" Text="Waveform (Space)" FontSize="14"/>
-                                    <TextBlock DockPanel.Dock="Right" Text="↗" FontSize="16"/>
                                 </DockPanel>
                                 <Grid Height="162" Margin="0,0,0,14">
                                     <Grid.RowDefinitions>
@@ -2986,7 +2857,7 @@
                 </Grid>
 
                 <Grid x:Name="RulesPage" Grid.Row="1" Visibility="Collapsed" Margin="20,20,20,34">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" controls:SmoothScroll.IsEnabled="True">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="96"/>
@@ -3013,7 +2884,7 @@
                                         </Grid.ColumnDefinitions>
                                         <Border Width="58" Height="58" Background="#13202A" BorderBrush="#2F3A43" BorderThickness="1" CornerRadius="8">
                                             <Grid>
-                                                <TextBlock x:Name="CurrentAppIconText" Text="&#xE8A7;" FontFamily="Segoe MDL2 Assets" Foreground="#35A7FF" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="CurrentAppIconText" Text="&#xE737;" FontFamily="{StaticResource IconFont}" Foreground="#35A7FF" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 <Image x:Name="CurrentAppIconImage" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
@@ -3038,7 +2909,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <Border Width="58" Height="58" Background="#151C22" BorderBrush="#2F3A43" BorderThickness="1" CornerRadius="8">
-                                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="34" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="Rules" Foreground="{StaticResource MutedTextBrush}" FontSize="13"/>
@@ -3056,11 +2927,7 @@
                                         </Grid.ColumnDefinitions>
                                         <Border Width="58" Height="58" Background="#11181E" BorderBrush="#2F3A43" BorderThickness="1" CornerRadius="8">
                                             <Grid>
-                                                <Viewbox Width="32" Height="32">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Stroke="{StaticResource TextBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" Fill="Transparent" Data="M12,3 L20,7.5 L20,16.5 L12,21 L4,16.5 L4,7.5 Z M12,3 L12,12 M20,7.5 L12,12 L4,7.5 M12,21 L12,12"/>
-                                                    </Canvas>
-                                                </Viewbox>
+                                                <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE765;" FontSize="26" Foreground="{StaticResource TextBrush}"/>
                                                 <Image x:Name="DefaultProfileImage" Width="42" Height="42" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
@@ -3168,7 +3035,7 @@
 
                                                             <TextBlock Grid.Column="4" Text="{Binding LastSeenText}" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
                                                             <CheckBox Grid.Column="5" IsChecked="{Binding IsEnabled, Mode=OneWay}" Style="{StaticResource KeyboardSwitchStyle}" IsHitTestVisible="False" Focusable="False" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                                            <TextBlock Grid.Column="6" Text="..." FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            <TextBlock Grid.Column="6" Style="{StaticResource IconGlyphStyle}" Text="&#xE712;" FontSize="16" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Grid>
                                                     </DataTemplate>
                                                 </ListBox.ItemTemplate>
@@ -3194,7 +3061,7 @@
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
                                                             <TextBlock Text="&#xE710;"
-                                                                       FontFamily="Segoe MDL2 Assets"
+                                                                       FontFamily="{StaticResource IconFont}"
                                                                        FontSize="13"
                                                                        Width="16"
                                                                        Height="16"
@@ -3213,7 +3080,7 @@
                                                 <Grid DockPanel.Dock="Right" Width="194" Height="32" VerticalAlignment="Center">
                                                     <TextBox x:Name="RuleSearchTextBox" Height="32" Padding="12,0,34,0" TextChanged="RuleSearchTextBox_TextChanged"/>
                                                     <TextBlock x:Name="RuleSearchPlaceholderText" Text="Search rules..." Foreground="{StaticResource SubtleTextBrush}" Margin="13,0,34,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0"/>
+                                                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0"/>
                                                 </Grid>
                                             </DockPanel>
                                         </Grid>
@@ -3242,15 +3109,7 @@
                                                         ToolTip="Create rule"
                                                         Click="FocusNewRule_Click">
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Viewbox Width="14" Height="14" Margin="0,0,10,0">
-                                                            <Canvas Width="16" Height="16">
-                                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                                      StrokeThickness="2"
-                                                                      StrokeStartLineCap="Round"
-                                                                      StrokeEndLineCap="Round"
-                                                                      Data="M8,3 L8,13 M3,8 L13,8"/>
-                                                            </Canvas>
-                                                        </Viewbox>
+                                                        <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE710;" FontSize="11" Margin="0,0,10,0"/>
                                                         <TextBlock Text="Create Rule" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -3386,7 +3245,7 @@
                                                 <Border Grid.Column="1" Background="#10171C" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="7,4" MaxWidth="138">
                                                     <StackPanel Orientation="Horizontal">
                                                         <Grid Width="20" Height="20" Margin="0,0,7,0">
-                                                            <TextBlock x:Name="RuleEditorIconText" Text="&#xE8A7;" FontFamily="Segoe MDL2 Assets" Foreground="#35A7FF" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            <TextBlock x:Name="RuleEditorIconText" Text="&#xE737;" FontFamily="{StaticResource IconFont}" Foreground="#35A7FF" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             <Image x:Name="RuleEditorIconImage" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Grid>
                                                         <TextBlock x:Name="RuleEditorProcessText" Text="New rule" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -3453,7 +3312,7 @@
                                                     <ColumnDefinition Width="28"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/>
+                                                <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="18" VerticalAlignment="Center"/>
                                                 <Slider x:Name="RuleVolumeSlider" Grid.Column="1" Minimum="0" Maximum="1.5" Value="1" TickFrequency="0.05" ValueChanged="RuleVolumeSlider_ValueChanged"/>
                                             </Grid>
 
@@ -3484,19 +3343,19 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Button Height="40" FontSize="13">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,8,0"/>
                                                         <TextBlock Text="Test Rule"/>
                                                     </StackPanel>
                                                 </Button>
                                                 <Button Grid.Column="2" Height="40" FontSize="13" Foreground="{StaticResource AccentHoverBrush}" BorderBrush="{StaticResource AccentBrush}" Click="AddAppRule_Click">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,8,0"/>
                                                         <TextBlock Text="Save Rule"/>
                                                     </StackPanel>
                                                 </Button>
                                                 <Button Grid.Column="4" Height="40" FontSize="13" Foreground="{StaticResource DangerBrush}" BorderBrush="{StaticResource DangerBrush}" Click="RemoveAppRule_Click">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,8,0"/>
                                                         <TextBlock Text="Delete"/>
                                                     </StackPanel>
                                                 </Button>
@@ -3520,20 +3379,14 @@
                                                     <TextBlock Text="Last detected" Foreground="{StaticResource MutedTextBrush}"/>
                                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                                         <Grid Width="24" Height="24" Margin="0,0,10,0">
-                                                            <TextBlock x:Name="LastDetectedIconText" Text="&#xE8A7;" FontFamily="Segoe MDL2 Assets" Foreground="#35A7FF" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            <TextBlock x:Name="LastDetectedIconText" Text="&#xE737;" FontFamily="{StaticResource IconFont}" Foreground="#35A7FF" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             <Image x:Name="LastDetectedIconImage" Width="21" Height="21" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Grid>
                                                         <TextBlock x:Name="LastDetectedAppText" Text="Unknown" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                     <Button HorizontalAlignment="Left" Margin="0,18,0,0" Click="DetectCurrentApp_Click">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <Viewbox Width="16" Height="16" Margin="0,0,10,0">
-                                                                <Canvas Width="16" Height="16">
-                                                                    <Ellipse Canvas.Left="4" Canvas.Top="4" Width="8" Height="8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
-                                                                    <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,1.5 L8,4 M8,12 L8,14.5 M1.5,8 L4,8 M12,8 L14.5,8"/>
-                                                                    <Ellipse Canvas.Left="7" Canvas.Top="7" Width="2" Height="2" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                                                </Canvas>
-                                                            </Viewbox>
+                                                            <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xF272;" FontSize="13" Margin="0,0,10,0"/>
                                                             <TextBlock Text="Detect Current App"/>
                                                         </StackPanel>
                                                     </Button>
@@ -3553,7 +3406,7 @@
                 </Grid>
 
                 <Grid x:Name="SettingsPage" Grid.Row="1" Visibility="Collapsed" Margin="26,15,26,24">
-                    <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" controls:SmoothScroll.IsEnabled="True">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="54"/>
@@ -3627,11 +3480,7 @@
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
                                         <StackPanel Orientation="Horizontal">
-                                            <Viewbox Width="24" Height="24" Margin="0,0,16,0">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Stroke="{StaticResource AccentBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M5,10 L5,16 M10,6 L10,18 M15,9 L15,15 M20,12 L20,13"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE767;" FontSize="19" Margin="0,0,16,0" Foreground="{StaticResource AccentBrush}"/>
                                             <TextBlock Text="Playback Behavior" Style="{StaticResource SettingsSectionTitleStyle}"/>
                                         </StackPanel>
                                         <Grid Grid.Row="1" Margin="2,0,0,0">
@@ -3657,7 +3506,7 @@
                                             <TextBlock Grid.Column="0" Text="&#xEC4A;" Style="{StaticResource SettingsIconTextStyle}" Foreground="{StaticResource MutedTextBrush}" FontSize="18"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="Audio buffering" Style="{StaticResource SettingsRowTitleStyle}"/>
-                                                <TextBlock Text="45 ms output buffer with three playback buffers" Style="{StaticResource SettingsRowDescriptionStyle}"/>
+                                                <TextBlock Text="Low-latency WASAPI output, about 20 ms" Style="{StaticResource SettingsRowDescriptionStyle}"/>
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" Text="Automatic" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
                                         </Grid>
@@ -3686,21 +3535,12 @@
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
                                         <StackPanel Orientation="Horizontal">
-                                            <Viewbox Width="22" Height="22" Margin="0,0,14,0">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Stroke="{StaticResource AccentBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" Fill="Transparent" Data="M7,4 L17,4 L17,20 L7,20 Z M9,7 L15,7 M9,10 L15,10 M9,13 L12,13"/>
-                                                    <Ellipse Width="2" Height="2" Canvas.Left="14" Canvas.Top="12.5" Fill="{StaticResource AccentBrush}"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE7F4;" FontSize="18" Margin="0,0,14,0" Foreground="{StaticResource AccentBrush}"/>
                                             <TextBlock Text="Tray &amp; Startup" Style="{StaticResource SettingsTrayTitleStyle}"/>
                                         </StackPanel>
                                         <Grid Grid.Row="1" Margin="2,0,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <Viewbox Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path x:Name="MinimizeToTrayIconPath" Stroke="{StaticResource AccentBrush}" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="Transparent" Data="M4,9 L14,9 L14,6 L20,12 L14,18 L14,15 L8,15 L8,20 L4,20 Z"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock x:Name="MinimizeToTrayIconPath" Style="{StaticResource IconGlyphStyle}" Text="&#xE70E;" FontSize="19" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="Minimize to tray" Style="{StaticResource SettingsTrayRowTitleStyle}"/>
                                                 <TextBlock Text="Keep SoundType running in the system tray" Style="{StaticResource SettingsTrayRowDescriptionStyle}"/>
@@ -3709,11 +3549,7 @@
                                         </Grid>
                                         <Grid Grid.Row="2" Margin="2,0,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <Viewbox Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path x:Name="HideToTrayIconPath" Stroke="{StaticResource AccentBrush}" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="Transparent" Data="M4,9 L14,9 L14,6 L20,12 L14,18 L14,15 L8,15 L8,20 L4,20 Z"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock x:Name="HideToTrayIconPath" Style="{StaticResource IconGlyphStyle}" Text="&#xE8A0;" FontSize="19" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="Hide to tray on close" Style="{StaticResource SettingsTrayRowTitleStyle}"/>
                                                 <TextBlock x:Name="TrayStatusText" Text="Don't exit when the window is closed" Style="{StaticResource SettingsTrayRowDescriptionStyle}"/>
@@ -3722,12 +3558,7 @@
                                         </Grid>
                                         <Grid Grid.Row="3" Margin="2,0,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <Viewbox Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Ellipse x:Name="StartWithWindowsIconRing" Width="20" Height="20" Canvas.Left="2" Canvas.Top="2" Stroke="#A7B0B8" StrokeThickness="1.6" Fill="Transparent"/>
-                                                    <Path x:Name="StartWithWindowsIconPath" Stroke="#A7B0B8" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M12,6 L12,15 M8.5,11.5 L12,15 L15.5,11.5"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock x:Name="StartWithWindowsIconPath" Style="{StaticResource IconGlyphStyle}" Text="&#xE7E8;" FontSize="19" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="Start with Windows" Style="{StaticResource SettingsTrayRowTitleStyle}"/>
                                                 <TextBlock Text="Launch SoundType when Windows starts" Style="{StaticResource SettingsTrayRowDescriptionStyle}"/>
@@ -3736,12 +3567,7 @@
                                         </Grid>
                                         <Grid Grid.Row="4" Margin="2,0,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <Viewbox Grid.Column="0" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Ellipse x:Name="StartHiddenInTrayIconRing" Width="20" Height="20" Canvas.Left="2" Canvas.Top="2" Stroke="#A7B0B8" StrokeThickness="1.6" Fill="Transparent"/>
-                                                    <Path x:Name="StartHiddenInTrayIconPath" Stroke="#A7B0B8" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M12,6 L12,15 M8.5,11.5 L12,15 L15.5,11.5"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock x:Name="StartHiddenInTrayIconPath" Style="{StaticResource IconGlyphStyle}" Text="&#xED1A;" FontSize="19" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="Start hidden in tray" Style="{StaticResource SettingsTrayRowTitleStyle}"/>
                                                 <TextBlock Text="Don't show the window on startup" Style="{StaticResource SettingsTrayRowDescriptionStyle}"/>
@@ -3751,12 +3577,7 @@
                                         <Rectangle Grid.Row="5" Fill="#263039"/>
                                         <StackPanel Grid.Row="6" Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="Windows startup status:" Foreground="{StaticResource MutedTextBrush}" FontSize="13"/>
-                                            <Viewbox Width="16" Height="16" Margin="16,1,7,0">
-                                                <Canvas Width="16" Height="16">
-                                                    <Ellipse Width="13" Height="13" Canvas.Left="1.5" Canvas.Top="1.5" Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5" Fill="Transparent"/>
-                                                    <Path Stroke="{StaticResource AccentBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M5,8 L7,10 L11,5.5"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE930;" FontSize="13" Margin="16,1,7,0" Foreground="{StaticResource AccentBrush}"/>
                                             <TextBlock x:Name="StartupStatusText" Text="Enabled" Foreground="{StaticResource AccentHoverBrush}" FontSize="13" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Grid>
@@ -3783,11 +3604,7 @@
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <Viewbox Width="22" Height="22" Margin="0,0,14,0" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Stroke="{StaticResource AccentBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" Fill="Transparent" Data="M4,7 L20,7 L20,17 L4,17 Z M7,10 L8,10 M10,10 L11,10 M13,10 L14,10 M16,10 L17,10 M7,13.5 L8,13.5 M10,13.5 L11,13.5 M13,13.5 L14,13.5 M16,13.5 L17,13.5"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE92E;" FontSize="18" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="{StaticResource AccentBrush}"/>
                                             <TextBlock Grid.Column="1" Text="Hotkeys" Style="{StaticResource SettingsHotkeyTitleStyle}"/>
                                         </Grid>
                                         <Grid x:Name="SettingsHotkeysPanel" Grid.Row="1" Margin="0,10,0,0">
@@ -3838,7 +3655,7 @@
                                         <Rectangle Grid.Row="2" Fill="#25313A" Margin="0,14,0,0"/>
                                         <Button Grid.Row="3" Style="{StaticResource SettingsSmallButtonStyle}" HorizontalAlignment="Left" VerticalAlignment="Bottom" MinWidth="224" Click="RestoreHotkeys_Click">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" Margin="0,0,9,0"/>
+                                                <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" Margin="0,0,9,0"/>
                                                 <TextBlock Text="Restore Hotkeys to Defaults"/>
                                             </StackPanel>
                                         </Button>
@@ -3856,11 +3673,7 @@
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
                                         <StackPanel Orientation="Horizontal">
-                                            <Viewbox Width="24" Height="24" Margin="0,0,16,0">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Stroke="{StaticResource AccentBrush}" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Data="M6,7 L18,7 M8,7 L8,17 M16,7 L16,17 M5,17 L19,17 M9,10 L15,10 M9,13 L15,13"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xEA8F;" FontSize="19" Margin="0,0,16,0" Foreground="{StaticResource AccentBrush}"/>
                                             <TextBlock Text="Enter Ding" Style="{StaticResource SettingsSectionTitleStyle}"/>
                                         </StackPanel>
                                         <Grid Grid.Row="1">
@@ -3877,7 +3690,14 @@
                                                 <RowDefinition Height="40"/>
                                             </Grid.RowDefinitions>
                                             <TextBlock Text="Ding sound" Style="{StaticResource SettingsStorageLabelStyle}"/>
-                                            <ComboBox x:Name="EnterDingSoundComboBox" Grid.Row="1" Height="38" VerticalAlignment="Top" SelectionChanged="EnterDingSoundComboBox_SelectionChanged"/>
+                                            <ComboBox x:Name="EnterDingSoundComboBox" Grid.Row="1" Height="38" VerticalAlignment="Top" SelectionChanged="EnterDingSoundComboBox_SelectionChanged" ToolTip="Hover a bell to preview it" DropDownClosed="BellPreview_DropDownClosed" PreviewMouseWheel="BellPreview_PreviewMouseWheel">
+                                                <ComboBox.ItemContainerStyle>
+                                                    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                                        <EventSetter Event="MouseEnter" Handler="BellRow_MouseEnter"/>
+                                                        <EventSetter Event="MouseLeave" Handler="PreviewRow_MouseLeave"/>
+                                                    </Style>
+                                                </ComboBox.ItemContainerStyle>
+                                            </ComboBox>
                                         </Grid>
                                         <Grid Grid.Row="3" Margin="0,2,0,0">
                                             <Grid.RowDefinitions>
@@ -3898,7 +3718,7 @@
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="128"/></Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <TextBlock Text="Preview the selected bell" Style="{StaticResource SettingsRowTitleStyle}"/>
-                                                <TextBlock Text="Choose a bell above, then preview it here." Style="{StaticResource SettingsRowDescriptionStyle}"/>
+                                                <TextBlock Text="Hover a bell to listen. Click to select it." Style="{StaticResource SettingsRowDescriptionStyle}"/>
                                             </StackPanel>
                                             <Button Grid.Column="1" Height="34" Padding="10,0" Click="PreviewEnterDing_Click">
                                                 <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -3907,7 +3727,7 @@
                                                         <ColumnDefinition Width="8"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="16" Height="16" LineHeight="16" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" Width="16" Height="16" LineHeight="16" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     <TextBlock Grid.Column="2" Text="Preview" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </Button>
@@ -3930,11 +3750,7 @@
                                             <RowDefinition Height="40"/>
                                         </Grid.RowDefinitions>
                                         <StackPanel Orientation="Horizontal">
-                                            <Viewbox Width="22" Height="22" Margin="0,0,14,0">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Stroke="{StaticResource AccentBrush}" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="Transparent" Data="M6,7 C6,5.3 18,5.3 18,7 L18,17 C18,18.7 6,18.7 6,17 Z M6,7 C6,8.7 18,8.7 18,7 M6,12 C6,13.7 18,13.7 18,12"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xEDA2;" FontSize="18" Margin="0,0,14,0" Foreground="{StaticResource AccentBrush}"/>
                                             <TextBlock Text="Storage" Style="{StaticResource SettingsStorageTitleStyle}"/>
                                         </StackPanel>
                                         <TextBlock Grid.Row="1" Text="Packs folder location" Style="{StaticResource SettingsStorageLabelStyle}" VerticalAlignment="Center"/>
@@ -3948,10 +3764,10 @@
                                             <Border Grid.Column="0" Height="38" CornerRadius="6,0,0,6" Background="#111922" BorderBrush="#27333D" BorderThickness="1" Padding="12,0">
                                                 <TextBlock x:Name="PacksFolderPathText" Text="C:\Users\brand\Documents\SoundType\Packs" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="#D8DEE4" FontSize="13"/>
                                             </Border>
-                                            <Button Grid.Column="1" Width="40" Height="38" Padding="0" Margin="-1,0,0,0" Content="..." ToolTip="Browse for packs folder" Click="BrowsePacksFolder_Click"/>
+                                            <Button Grid.Column="1" Width="40" Height="38" Padding="0" Margin="-1,0,0,0" Content="&#xE8DA;" FontFamily="{StaticResource IconFont}" FontSize="16" ToolTip="Browse for packs folder" Click="BrowsePacksFolder_Click"/>
                                             <Button x:Name="OpenPacksFolderButton" Grid.Column="3" Height="38" Padding="10,0" Click="OpenPackFolder_Click">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Margin="0,0,10,0" Foreground="#D8DEE4"/>
+                                                    <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" Margin="0,0,10,0" Foreground="#D8DEE4"/>
                                                     <TextBlock Text="Open Folder"/>
                                                 </StackPanel>
                                             </Button>
@@ -3969,7 +3785,7 @@
                                             <TextBlock Text="In memory" Style="{StaticResource SettingsStorageValueStyle}" Margin="0,2,0,8"/>
                                             <Button x:Name="ClearWaveformCacheButton" Style="{StaticResource SettingsStorageActionButtonStyle}" Click="ClearWaveformCache_Click">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" Margin="0,0,9,0" Foreground="#D8DEE4"/>
+                                                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" Margin="0,0,9,0" Foreground="#D8DEE4"/>
                                                     <TextBlock Text="Clear Cache"/>
                                                 </StackPanel>
                                             </Button>
@@ -3979,11 +3795,7 @@
                                             <TextBlock x:Name="SettingsPacksInstalledText" Text="22" Style="{StaticResource SettingsStorageValueStyle}" Margin="0,2,0,8"/>
                                             <Button x:Name="ManagePacksButton" Style="{StaticResource SettingsStorageActionButtonStyle}" Click="ShowLibrary_Click">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <Viewbox Width="17" Height="17" Margin="0,0,9,0">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Path Stroke="#D8DEE4" StrokeThickness="1.7" StrokeLineJoin="Round" Fill="Transparent" Data="M4,7 L12,3 L20,7 L12,11 Z M4,12 L12,16 L20,12 M4,17 L12,21 L20,17"/>
-                                                        </Canvas>
-                                                    </Viewbox>
+                                                    <TextBlock Style="{StaticResource IconGlyphStyle}" Text="&#xE8F1;" FontSize="14" Margin="0,0,9,0"/>
                                                     <TextBlock Text="Manage Packs"/>
                                                 </StackPanel>
                                             </Button>

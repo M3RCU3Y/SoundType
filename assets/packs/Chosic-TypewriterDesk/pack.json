@@ -5,7 +5,8 @@
   "version": "1.0.0",
   "description": "CC0 Chosic typewriter recording sliced into punchy desk-style one-shots.",
   "license": "Creative Commons CC0 Public Domain. Source: Chosic download-audio/54458.",
-  "previewImage": "preview.png","tags": [
+  "previewImage": "preview.png",
+  "tags": [
     "typewriter",
     "desk",
     "typing",
@@ -30,22 +31,15 @@
       "normal/key-14.wav",
       "normal/key-15.wav",
       "normal/key-16.wav",
-      "normal/key-17.wav",
       "normal/key-18.wav",
       "normal/key-19.wav",
       "normal/key-20.wav",
       "normal/key-21.wav",
       "normal/key-22.wav",
-      "normal/key-23.wav",
-      "normal/key-24.wav",
-      "normal/key-25.wav",
       "normal/key-26.wav",
       "normal/key-27.wav",
-      "normal/key-28.wav",
-      "normal/key-29.wav",
       "normal/key-30.wav",
-      "normal/key-31.wav",
-      "normal/key-32.wav"
+      "normal/key-31.wav"
     ],
     "space": [
       "space/space.wav"

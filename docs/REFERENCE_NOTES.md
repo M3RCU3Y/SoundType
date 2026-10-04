@@ -20,6 +20,6 @@ Reference reviewed:
 - Mechvibes, MIT License, copyright 2021 Hai Nguyen. SoundType imports selected sound profiles only; no Mechvibes implementation code is copied.
 - Freesound CC0 typewriter recordings by exterminat, nvmbky, Spacekittycat, and Gate13. SoundType imports preview/download audio as segmented one-shot clips with per-pack `SOURCE.txt` files.
 - Chosic Typewriter, Creative Commons CC0 Public Domain, imported as segmented one-shot clips.
-- OpenGameArt Mechanical Sounds by BMacZero, CC0, imported as a short typewriter tap pack.
+- OpenGameArt Mechanical Sounds by BMacZero, CC0, was imported as a typewriter tap pack and later removed: it was one sample repeated four times.
 
 SoundType keeps its existing WPF architecture and control flow. The styling and audio changes live in WPF resource dictionaries, native controls, and SoundType's C# audio pipeline.

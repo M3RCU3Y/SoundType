@@ -1,102 +1,81 @@
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
-using System.Security.Cryptography;
+using System.Reflection;
+using System.Text;
+using SoundType.Core.Services;
 
 namespace SoundType.App;
 
 internal sealed class PortableUpdateService
 {
-    public async Task StartUpdateAsync(
-        string portableZipUrl,
-        string portableChecksumUrl,
-        string releaseUrl)
+    public async Task StartUpdateAsync(string portableZipUrl, string portableChecksumUrl, string releaseUrl, Version targetVersion,
+        IProgress<string>? progress = null, CancellationToken cancellationToken = default, Func<Task>? beforeHandoff = null)
     {
         string workDir = Path.Combine(Path.GetTempPath(), "SoundTypeUpdate", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(workDir);
-        string zipPath = Path.Combine(workDir, "SoundType-update.zip");
-        string scriptPath = Path.Combine(workDir, "Install-SoundTypeUpdate.ps1");
-
-        using HttpClient client = new();
-        await using (Stream download = await client.GetStreamAsync(portableZipUrl))
-        await using (FileStream zip = File.Create(zipPath))
+        bool handedOff = false;
+        Process? installer = null;
+        try
         {
-            await download.CopyToAsync(zip);
+            using HttpClient client = new();
+            await new PortableUpdateDownload(client).PrepareAsync(portableZipUrl, portableChecksumUrl, workDir,
+                targetVersion, progress, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            using Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("SoundType.InstallUpdate.ps1")
+                ?? throw new InvalidOperationException("The update installer is missing.");
+            using StreamReader reader = new(resource);
+            string scriptPath = Path.Combine(workDir, "Install-SoundTypeUpdate.ps1");
+            await File.WriteAllTextAsync(scriptPath, await reader.ReadToEndAsync(cancellationToken), new UTF8Encoding(true), cancellationToken);
+            string outcomePath = PortableUpdateOutcomes.GetPath(PortableInstallation.RootDirectory);
+            Directory.CreateDirectory(Path.GetDirectoryName(outcomePath)!);
+            ProcessStartInfo start = new("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = workDir };
+            foreach (string argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptPath,
+                "-InstallDir", PortableInstallation.RootDirectory, "-ProcessId", Environment.ProcessId.ToString(), "-WorkDir", workDir,
+                "-ResultPath", outcomePath, "-RequireHandoff", "-CleanupOnSuccess" })
+                start.ArgumentList.Add(argument);
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report("Preparing to install…");
+            installer = Process.Start(start) ?? throw new InvalidOperationException($"Could not start the updater. Download from {releaseUrl}.");
+            DateTime deadline = DateTime.UtcNow.AddSeconds(30);
+            string readyPath = Path.Combine(workDir, "ready");
+            while (!File.Exists(readyPath))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (installer.HasExited)
+                {
+                    string log = File.Exists(Path.Combine(workDir, "install.log"))
+                        ? await File.ReadAllTextAsync(Path.Combine(workDir, "install.log"), cancellationToken) : "";
+                    if (log.Contains("already installed", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("This app build is already installed. Please check for a newer release.");
+                    throw new IOException("The update could not be prepared in this folder. Your current app has not changed. Please retry or choose a writable folder.");
+                }
+                if (DateTime.UtcNow >= deadline) throw new TimeoutException("The updater did not become ready. Please try again.");
+                await Task.Delay(100, cancellationToken);
+            }
+            if (installer.HasExited) throw new IOException("The updater stopped before installation. Please try again.");
+            if (beforeHandoff is not null) await beforeHandoff();
+            cancellationToken.ThrowIfCancellationRequested();
+            // The helper has checked every destination and waits for this explicit handoff.
+            File.WriteAllText(Path.Combine(workDir, "handoff"), "install");
+            handedOff = true;
+            progress?.Report("Restarting to install…");
         }
-
-        string checksumText = await client.GetStringAsync(portableChecksumUrl);
-        VerifyDownloadedUpdate(zipPath, checksumText);
-        await File.WriteAllTextAsync(scriptPath, BuildPortableUpdateScript());
-
-        string exePath = Environment.ProcessPath
-            ?? Process.GetCurrentProcess().MainModule?.FileName
-            ?? Path.Combine(AppContext.BaseDirectory, "SoundType.exe");
-        string installDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        ProcessStartInfo startInfo = new()
+        finally
         {
-            FileName = "powershell.exe",
-            Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{scriptPath}\" -ZipPath \"{zipPath}\" -InstallDir \"{installDir}\" -ExePath \"{exePath}\" -ProcessId {Environment.ProcessId} -WorkDir \"{workDir}\"",
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            WorkingDirectory = workDir
-        };
-
-        if (Process.Start(startInfo) is null)
-        {
-            throw new InvalidOperationException($"Could not start the SoundType updater. Download the update manually from {releaseUrl}.");
+            if (!handedOff)
+            {
+                if (installer is { HasExited: false })
+                {
+                    try { installer.Kill(); }
+                    catch (InvalidOperationException) when (installer.HasExited) { }
+                    await installer.WaitForExitAsync();
+                }
+                try { Directory.Delete(workDir, recursive: true); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+            installer?.Dispose();
         }
     }
-
-    private static void VerifyDownloadedUpdate(string zipPath, string checksumText)
-    {
-        string expectedHash = checksumText
-            .Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .FirstOrDefault() ?? "";
-        if (expectedHash.Length != 64)
-        {
-            throw new InvalidOperationException("The update checksum is invalid.");
-        }
-
-        using FileStream zip = File.OpenRead(zipPath);
-        string actualHash = Convert.ToHexString(SHA256.HashData(zip)).ToLowerInvariant();
-        if (!actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException("The update download did not match its checksum.");
-        }
-    }
-
-    private static string BuildPortableUpdateScript() =>
-        """
-        param(
-            [Parameter(Mandatory=$true)][string]$ZipPath,
-            [Parameter(Mandatory=$true)][string]$InstallDir,
-            [Parameter(Mandatory=$true)][string]$ExePath,
-            [Parameter(Mandatory=$true)][int]$ProcessId,
-            [Parameter(Mandatory=$true)][string]$WorkDir
-        )
-
-        $ErrorActionPreference = "Stop"
-        Wait-Process -Id $ProcessId -Timeout 60 -ErrorAction SilentlyContinue
-
-        $extractDir = Join-Path $WorkDir "extracted"
-        if (Test-Path -LiteralPath $extractDir) {
-            Remove-Item -LiteralPath $extractDir -Recurse -Force
-        }
-
-        New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
-        Expand-Archive -LiteralPath $ZipPath -DestinationPath $extractDir -Force
-
-        $newExe = Get-ChildItem -LiteralPath $extractDir -Filter "SoundType.exe" -Recurse -File | Select-Object -First 1
-        if (-not $newExe) {
-            throw "The update package does not contain SoundType.exe."
-        }
-
-        $sourceDir = $newExe.Directory.FullName
-        Get-ChildItem -LiteralPath $InstallDir -Force |
-            Where-Object { $_.FullName -ne $WorkDir } |
-            Remove-Item -Recurse -Force
-
-        Copy-Item -Path (Join-Path $sourceDir "*") -Destination $InstallDir -Recurse -Force
-        Start-Process -FilePath $ExePath -WorkingDirectory $InstallDir
-        """;
 }

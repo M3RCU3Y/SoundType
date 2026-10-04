@@ -31,18 +31,13 @@
     ],
     "tab": [
       "tab/tab.wav"
-    ],
-    "shift": [
-      "shift/shift.wav"
     ]
   },
   "keyOverrides": {
     "Enter": "enter",
     "Space": "space",
     "Backspace": "backspace",
-    "Tab": "tab",
-    "LeftShift": "shift",
-    "RightShift": "shift"
+    "Tab": "tab"
   },
   "defaults": {
     "volume": 0.66,

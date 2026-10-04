@@ -1,0 +1,40 @@
+{
+  "id": "freesound-officetypewriter",
+  "name": "Old Office Typewriter",
+  "author": "duck37fm",
+  "version": "1.0.0",
+  "description": "Wooden, resonant clacks from a well-used manual typewriter.",
+  "license": "CC0 1.0; see SOURCE.txt.",
+  "previewImage": "preview.png",
+  "tags": [
+    "typewriter",
+    "vintage",
+    "warm"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-08.wav",
+      "normal/key-09.wav",
+      "normal/key-10.wav",
+      "normal/key-11.wav",
+      "normal/key-12.wav",
+      "normal/key-13.wav",
+      "normal/key-14.wav",
+      "normal/key-15.wav",
+      "normal/key-16.wav"
+    ]
+  },
+  "keyOverrides": {},
+  "defaults": {
+    "volume": 0.7,
+    "pitchVariation": 0,
+    "randomize": true
+  }
+}

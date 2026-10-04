@@ -100,12 +100,16 @@ public sealed class SettingsService
             : settings.EnterDingSoundGroup;
         settings.ActiveSoundPackId = string.IsNullOrWhiteSpace(settings.ActiveSoundPackId)
             ? AppSettings.DefaultSoundPackId
-            : settings.ActiveSoundPackId;
+            : RetiredSoundPacks.Resolve(settings.ActiveSoundPackId)!;
         settings.FavoriteSoundPackIds = new HashSet<string>(
-            settings.FavoriteSoundPackIds?.Where(id => !string.IsNullOrWhiteSpace(id)) ?? [],
+            settings.FavoriteSoundPackIds?.Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => RetiredSoundPacks.Resolve(id)!) ?? [],
             StringComparer.OrdinalIgnoreCase);
         settings.ExcludedKeys ??= AppSettings.DefaultExcludedKeys();
         settings.AppRules ??= [];
+        foreach (AppRule rule in settings.AppRules)
+        {
+            rule.SoundPackId = RetiredSoundPacks.Resolve(rule.SoundPackId);
+        }
         settings.GroupVolumes ??= new SoundGroupVolumeSettings();
         settings.GroupVolumes.Clamp();
         settings.Eq ??= new EqSettings();

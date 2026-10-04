@@ -131,9 +131,7 @@ def bells():
 
 
 if __name__ == '__main__':
-    pack('royal', 'Freesound-RoyalQuietDeLuxe', 'Royal Quiet De Luxe', 'videog', 240839,
-         'Dry, rounded clacks from a Royal Quiet De Luxe manual typewriter.',
-         ['typewriter', 'vintage', 'rounded'], 1, 17)
+    # Royal Quiet De Luxe is now cut by curate-distinct-packs.py (stricter overlap rules).
     pack('corona', 'Freesound-SmithCorona', 'Smith Corona', 'escritor1', 455044,
          'Lively metal-and-paper taps from a Smith Corona typewriter.',
          ['typewriter', 'vintage', 'crisp'], 1, 24)

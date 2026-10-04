@@ -29,14 +29,6 @@
       "space/space-press-2.wav",
       "space/space-press-3.wav"
     ],
-    "backspace": [
-      "backspace/backspace-press-1.wav",
-      "backspace/backspace-press-2.wav"
-    ],
-    "backspace-release": [
-      "backspace-release/backspace-enter-release-1.wav",
-      "backspace-release/backspace-enter-release-2.wav"
-    ],
     "enter-release": [
       "enter-release/enter-release-1.wav",
       "enter-release/enter-release-2.wav"
@@ -57,8 +49,6 @@
   "keyOverrides": {
     "Enter": "enter",
     "Space": "space",
-    "Backspace": "backspace",
-    "Delete": "backspace",
     "LeftCtrl": "enter",
     "RightCtrl": "enter",
     "LeftAlt": "enter",
