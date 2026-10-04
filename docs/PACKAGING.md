@@ -5,7 +5,7 @@ SoundType ships as a self-contained portable Windows zip with an in-app portable
 ## Requirements
 
 - Windows 10/11.
-- .NET 8 SDK for building from source. End users do not need to install .NET when using the release zip.
+- .NET 10 SDK for building from source. End users do not need to install .NET when using the release zip.
 - Use `.\.tools\dotnet\dotnet.exe` when a local SDK is available, or `dotnet` from `PATH`.
 
 ## Build
@@ -70,7 +70,7 @@ SoundType/
   SoundType.exe
   App/             Assemblies, .NET runtime and native dependencies
   Assets/          Built-in packs, sounds and artwork
-  Documentation/   README, privacy, packaging and third-party notices
+  Documentation/   README, source license, privacy, packaging and notices
 ```
 
 Extract the entire zip, keep these folders together, and double-click `SoundType.exe`.
@@ -82,7 +82,7 @@ flat output layout.
 
 The SDK's `CreateAppHost` task builds the root executable after publishing. This
 uses the runtime's supported relative managed-assembly path (see the
-[.NET apphost implementation](https://github.com/dotnet/runtime/blob/v8.0.27/src/native/corehost/corehost.cpp)).
+[.NET apphost implementation](https://github.com/dotnet/runtime/blob/v10.0.12/src/native/corehost/corehost.cpp)).
 
 ## Portable Packaging Notes
 
@@ -99,10 +99,10 @@ updated validator).
 ## Publishing An Update
 
 Use a higher numeric version for each release, and use the same version in the
-build and GitHub tag. For example, build a future `v1.0.1` release with:
+build and GitHub tag. For example, build a future `v1.1.1` release with:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\publish-portable.ps1 -Version 1.0.1
+powershell -ExecutionPolicy Bypass -File .\tools\publish-portable.ps1 -Version 1.1.1
 ```
 
 Attach both `SoundType-win-x64-Release-portable.zip` and

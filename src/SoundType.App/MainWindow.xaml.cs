@@ -1415,7 +1415,7 @@ public partial class MainWindow : Window
         {
             _settings.GlobalToggleHotkey = HotkeyGesture.DefaultText;
             gesture = HotkeyGesture.Default;
-            ShowTrayBalloon("Invalid global hotkey. Using Ctrl+Alt+L.");
+            ShowTrayBalloon($"Invalid global hotkey. Using {HotkeyGesture.DefaultText}.");
             _ = SaveSettingsAsync();
         }
 

@@ -98,6 +98,8 @@ if (Test-Path -LiteralPath $checksumPath) {
 
 $releaseDocs = @(
     @{ Source = Join-Path $repoRoot "README.md"; Destination = Join-Path $documentationDir "README.md" },
+    @{ Source = Join-Path $repoRoot "LICENSE"; Destination = Join-Path $documentationDir "LICENSE" },
+    @{ Source = Join-Path $repoRoot "CHANGELOG.md"; Destination = Join-Path $documentationDir "CHANGELOG.md" },
     @{ Source = Join-Path $repoRoot "THIRD_PARTY_NOTICES.md"; Destination = Join-Path $documentationDir "THIRD_PARTY_NOTICES.md" },
     @{ Source = Join-Path $repoRoot "docs\PRIVACY.md"; Destination = Join-Path $documentationDir "PRIVACY.md" },
     @{ Source = Join-Path $repoRoot "docs\PACKAGING.md"; Destination = Join-Path $documentationDir "PACKAGING.md" }

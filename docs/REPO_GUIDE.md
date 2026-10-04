@@ -21,6 +21,7 @@ assets/packs    -> built-in sourced sound packs
 | --- | --- |
 | Build/test | `docs/DEVELOPMENT.md` |
 | Package/release | `docs/PACKAGING.md` and `tools/publish-portable.ps1` |
+| Release changes | `CHANGELOG.md` |
 | Sound pack format | `docs/SOUND_PACK_FORMAT.md` |
 | Bundled sample provenance | `docs/SAMPLE_PROVENANCE.md` and pack-local source files |
 | Third-party notices for users | `THIRD_PARTY_NOTICES.md` |

@@ -1,6 +1,6 @@
 # Automatic Update Verification
 
-Verified on Windows on 2026-10-03. No GitHub release was created or changed.
+Verified on Windows on 2026-10-03 before publishing the v1.1.0 release.
 
 ## Release discovery and download
 
@@ -33,11 +33,17 @@ Verified on Windows on 2026-10-03. No GitHub release was created or changed.
   packaged installer smoke test. A second launch during an organized update
   exits cleanly, while the updated app starts after the helper releases the mutex.
 
-The migration smoke test uses two builds reporting version `1.0.0`; newer-release
-selection is tested separately using higher-version response fixtures. Future
+The earlier migration smoke tests used two builds reporting version `1.0.0`;
+newer-release selection was tested separately using higher-version response fixtures. Future
 releases must use matching numeric build versions and tags, and attach both
 generated assets, as described in [PACKAGING.md](PACKAGING.md).
 
-The complete automated suite passes: 255 tests. Disposable integration scripts
+The final .NET 10 suite passes: 256 tests, including a regression that holds the
+recovery journal open for reading while installation proceeds. Windows PowerShell
+`Add-Content` previously failed when a reader was present; the installer now uses
+UTF-8 `AppendAllText`, which shares reads. The regression failed before the fix
+and passes after it; the failure path also verified successful rollback.
+
+Disposable integration scripts
 and outputs live under ignored `artifacts`, including `check-update-install.ps1`,
 `check-update-rollback.ps1`, and `UpdateQa`.

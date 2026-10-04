@@ -15,15 +15,14 @@ files already in the repo.
 
 - Pack id: `soundtype-enter-ding`
 - Pack name: `SoundType Enter Ding`
-- Version: `1.2.0`
+- Version: `1.5.0`
 - Local folder: `assets/packs/SoundType-EnterDing`
 - Shipped groups:
-  - `normal`: `ding-01.wav` through `ding-12.wav`
-  - `enter`: `ding-01.wav` through `ding-12.wav`
-  - individual groups: `ding-01` through `ding-12`
+  - `normal` and `enter`: reference `enter/ding-01.wav` through `enter/ding-20.wav`
+  - individual groups: `ding-01` through `ding-20`
 
-The `normal` and `enter` folders contain matching copies of the twelve ding
-variants. The app exposes them in Settings as:
+Each WAV is stored once in `enter/`; the groups share those paths. The app
+exposes the twenty variants in Settings as:
 
 - `ding-01`: Classic Typewriter Bell
 - `ding-02`: Bright Margin Bell
@@ -37,6 +36,18 @@ variants. The app exposes them in Settings as:
 - `ding-10`: Warm Desk Bell
 - `ding-11`: Round Desk Bell
 - `ding-12`: Deep Typewriter Bell
+- `ding-13`: Reception Bell
+- `ding-14`: Silver Cycle Bell
+- `ding-15`: Felt Desk Bell
+- `ding-16`: Soft Cycle Chime
+- `ding-17`: Velvet Handbell
+- `ding-18`: Glass Glockenspiel
+- `ding-19`: Quiet Singing Bowl
+- `ding-20`: Hermes Margin Bell
+
+The added desk/cycle recordings are documented in `SOURCE.txt`; musical bells
+retain URLs, hashes and excerpt times in `MUSICAL_BELLS_SOURCE.txt`. The original
+Hermes recording and its edits are documented in `HERMES_BELL_SOURCE.txt`.
 
 ## Source Recordings Listed Locally
 

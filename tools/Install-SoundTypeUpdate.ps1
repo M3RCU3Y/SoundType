@@ -55,7 +55,10 @@ function Write-Result([bool]$succeeded,[bool]$rollbackSucceeded,[string]$message
 }
 function Record-Change([object]$item) {
     $journal.Add($item)
-    $item | ConvertTo-Json -Compress | Add-Content -LiteralPath (Join-Path $workRoot 'journal.jsonl')
+    # Windows PowerShell Add-Content excludes readers while opening its writer.
+    # AppendAllText shares reads, so inspecting the recovery log cannot abort an update.
+    $line = ($item | ConvertTo-Json -Compress) + [Environment]::NewLine
+    [IO.File]::AppendAllText((Join-Path $workRoot 'journal.jsonl'), $line, (New-Object Text.UTF8Encoding($false)))
 }
 function Resolve-Child([string]$root,[string]$relative) {
     $path = [IO.Path]::GetFullPath((Join-Path $root $relative))

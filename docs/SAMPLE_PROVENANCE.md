@@ -194,12 +194,23 @@ and keys far quieter than the rest of their pack. Fixes from the first pass:
   clips with crackle, keys over 25 ms late, and keys 8 dB under the pack median.
 - NK Cream `tab.wav` +11 dB and `backspace.wav` -5 dB to match its other keys;
   G915 `space-release-3.wav` had its DC offset removed.
+- Final release pass: NK Cream Tab also receives a second-order 12 kHz low-pass,
+  removing sharp high-frequency spikes (audit crackle count 38 to 0) without
+  changing its timing. First-30-ms RMS changes by approximately -0.025 dB;
+  input/output hashes and edits are retained in its `SOURCE_EDITS.txt`.
 - Apple Pro and Leopold removals are not encoded in `curate-studio-packs.py`;
   re-running it would bring those clips back.
 
 Accepted by design: Opera GX ticks are ~20 ms long, KSP samples end while still
 ringing (the loader fade handles it), release sounds are quieter than presses,
 and the Warm Carriage Bell is intentionally soft.
+
+The final audit also reports 26–29 ms attacks in three legacy G915/MX Black
+samples and Felt Desk Bell, and five high-frequency transient detections in Silver
+Cycle Bell. The latter retains the metal bell's bright strike/ring. These are
+heuristic advisories, not clipping or discontinuous sample endpoints. All 26
+new keyboard/typewriter packs have no quality-audit flags. Physical listening
+and hardware latency remain manual checks.
 
 ## Maintenance Notes
 

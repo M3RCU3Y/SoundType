@@ -46,6 +46,10 @@ Download the latest `SoundType-win-x64-Release-portable.zip`, extract it, and ru
 `SoundType.exe`, the only file at the top of the extracted folder. Keep the
 `App`, `Assets`, and `Documentation` folders alongside it.
 
+Version 1.1.0 adds more sound packs and an in-app updater. If you are moving
+from v1.0, download and extract the new ZIP once; subsequent releases can be
+installed with **Check for updates**. See [the changelog](CHANGELOG.md).
+
 ## Using SoundType
 
 1. Open SoundType.
@@ -54,7 +58,7 @@ Download the latest `SoundType-win-x64-Release-portable.zip`, extract it, and ru
 4. Fine-tune effects if you want a softer, sharper, warmer, or cleaner feel.
 5. Add app rules when certain apps should be quieter, louder, or muted.
 
-The default toggle hotkey is `Ctrl+Alt+K`.
+The default toggle hotkey is `Ctrl+Alt+L`; an existing custom shortcut is kept.
 
 ## Sound Packs
 

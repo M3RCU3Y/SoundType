@@ -21,5 +21,5 @@ Validation:
   transformations and artwork prompts are retained in the provenance docs.
 
 Updater recovery files remain under `%TEMP%/SoundTypeUpdate/<id>` (install.log,
-journal.json and backup) for diagnosis. This is a portable, per-file rollback installer;
+journal.jsonl and backup) for diagnosis. This is a portable, per-file rollback installer;
 it is not a transactional filesystem update and does not claim recovery from sudden power loss.

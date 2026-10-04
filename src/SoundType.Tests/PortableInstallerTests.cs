@@ -125,6 +125,17 @@ public sealed class PortableInstallerTests : IDisposable
         finally { app.SetAccessControl(original); }
     }
 
+    [Fact]
+    public async Task JournalCanBeReadWhileInstallationContinues()
+    {
+        string path = Path.Combine(Work, "journal.jsonl");
+        File.WriteAllText(path, "");
+        using FileStream observer = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        Assert.True(await Run() == 0, File.ReadAllText(Path.Combine(Work, "install.log")));
+        Assert.Equal("new app", File.ReadAllText(Path.Combine(Install, "SoundType.exe")));
+        Assert.True(observer.Length > 0);
+    }
+
     private void PrepareOrganizedUpdate()
     {
         Directory.CreateDirectory(Path.Combine(Stage, "App"));

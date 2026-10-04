@@ -1,0 +1,12 @@
+SoundType release cleanup, 2026-10-03
+
+Source: KeyboardSounds Pro desktop/bundled-profiles/nk-cream (MIT).
+Upstream license is preserved in LICENSE.
+
+Tab had already been raised 11 dB to match the pack. A second-order 12 kHz
+low-pass removes sharp high-frequency spikes in the recording. Duration and
+key attack/release timing are unchanged; PCM16 WAV output.
+Input SHA256: 8c951009d6318ef80d17efeff8eaecd6fe879e559ce70783d34ff87ef63a11eb
+Output SHA256: 1a61d63049c868af242085145c36ef7aa6d2d26e7bdd15a9ac41974659325243
+Measured first-30-ms RMS changed by approximately -0.025 dB.
+The quality audit crackle count falls from 38 to 0.

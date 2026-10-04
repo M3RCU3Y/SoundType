@@ -4,7 +4,7 @@ This repo is organized so the app can keep improving without mixing UI, input, a
 
 ## Setup
 
-Use a normal .NET 8 SDK if it is installed:
+Use a .NET 10 SDK if it is installed:
 
 ```powershell
 dotnet build .\SoundType.sln
