@@ -88,9 +88,43 @@ public sealed class KeyboardHookServiceTests
         Assert.All(events, e => Assert.False(e.IsRepeat));
     }
 
+    [Fact]
+    public void KeyPressed_HandlerExceptionNeverEscapesNativeCallbackAndKeystrokeIsForwarded()
+    {
+        FakeKeyboardHookPlatform platform = new();
+        using KeyboardHookService service = new(platform);
+        List<Exception> faults = [];
+        service.KeyPressed += (_, _) => throw new InvalidOperationException("boom");
+        service.HandlerFaulted += (_, ex) => faults.Add(ex);
+        service.Start();
+
+        platform.Send(WmKeydown, AKey);
+        platform.Send(WmKeyup, AKey);
+
+        Assert.Equal(2, platform.NextHookCalls);
+        Assert.Equal(2, faults.Count);
+        Assert.All(faults, ex => Assert.IsType<InvalidOperationException>(ex));
+    }
+
+    [Fact]
+    public void KeyPressed_FaultingDiagnosticsHandlerIsAlsoContained()
+    {
+        FakeKeyboardHookPlatform platform = new();
+        using KeyboardHookService service = new(platform);
+        service.KeyPressed += (_, _) => throw new InvalidOperationException("boom");
+        service.HandlerFaulted += (_, _) => throw new IOException("log locked");
+        service.Start();
+
+        platform.Send(WmKeydown, AKey);
+
+        Assert.Equal(1, platform.NextHookCalls);
+    }
+
     private sealed class FakeKeyboardHookPlatform : IKeyboardHookPlatform
     {
         private KeyboardHookService.LowLevelKeyboardProc? _callback;
+
+        public int NextHookCalls { get; private set; }
 
         public IntPtr SetHook(KeyboardHookService.LowLevelKeyboardProc callback)
         {
@@ -106,7 +140,11 @@ public sealed class KeyboardHookServiceTests
 
         public bool Unhook(IntPtr hookId) => true;
 
-        public IntPtr CallNextHook(IntPtr hookId, int nCode, IntPtr wParam, IntPtr lParam) => IntPtr.Zero;
+        public IntPtr CallNextHook(IntPtr hookId, int nCode, IntPtr wParam, IntPtr lParam)
+        {
+            NextHookCalls++;
+            return IntPtr.Zero;
+        }
 
         public void Send(int message, int virtualKey)
         {

@@ -874,11 +874,58 @@ public sealed class AudioProcessingTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void AudioEngine_FailedOutputStartupDisposesDevice(bool failInit)
+    public async Task AudioEngine_FailedOutputStartupDisposesDeviceAndStaysUsable(bool failInit)
     {
         FailingOutput device = new(failInit);
-        Assert.Throws<InvalidOperationException>(() => new AudioEngine(new SingleOutputFactory(device)));
+        AudioEngine engine = new(new SingleOutputFactory(device));
+
         Assert.Equal(1, device.DisposeCount);
+        Assert.False(engine.IsOutputAvailable);
+        Assert.NotNull(engine.LastOutputError);
+        await engine.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task AudioEngine_RecoversWhenOutputDeviceAppearsAfterStartup()
+    {
+        FlakyOutputFactory factory = new(failuresBeforeSuccess: 1);
+        AudioEngine engine = new(factory) { OutputRetryInterval = TimeSpan.Zero };
+        engine.LoadPack(CreateLoadedPack("late-device"));
+        Assert.False(engine.IsOutputAvailable);
+
+        Assert.True(engine.TryPlay(new PlaybackRequest { SoundGroup = "normal", Key = new KeyIdentity("A", "A", KeyCategory.Character) }));
+        Assert.True(engine.IsOutputAvailable);
+        Assert.Null(engine.LastOutputError);
+        Assert.Equal(2, factory.CreateCount);
+        await engine.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task AudioEngine_BacksOffDeviceRetriesInsteadOfRetryingEveryKeystroke()
+    {
+        FlakyOutputFactory factory = new(failuresBeforeSuccess: int.MaxValue);
+        AudioEngine engine = new(factory) { OutputRetryInterval = TimeSpan.FromMinutes(5) };
+        engine.LoadPack(CreateLoadedPack("no-device"));
+        PlaybackRequest request = new() { SoundGroup = "normal", Key = new KeyIdentity("A", "A", KeyCategory.Character) };
+
+        for (int i = 0; i < 25; i++)
+        {
+            Assert.False(engine.TryPlay(request));
+        }
+
+        Assert.Equal(1, factory.CreateCount);
+        await engine.DisposeAsync();
+    }
+
+    private sealed class FlakyOutputFactory(int failuresBeforeSuccess) : IAudioOutputDeviceFactory
+    {
+        public int CreateCount { get; private set; }
+
+        public IAudioOutputDevice Create()
+        {
+            CreateCount++;
+            return CreateCount <= failuresBeforeSuccess ? new FailingOutput(failInit: true) : new FakeAudioOutputDevice();
+        }
     }
 
     [Fact]

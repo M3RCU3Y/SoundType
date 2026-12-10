@@ -38,11 +38,14 @@ public sealed class RuntimePlaybackProfile
         bool enabledOnlyModeActive = false;
         foreach (AppRule rule in settings.AppRules)
         {
-            enabledOnlyModeActive |= rule.Mode == AppRuleMode.EnabledOnly;
+            // A rule without an app name can never match, so it must not switch the whole
+            // profile into enabled-only mode (which would silence every app).
             if (string.IsNullOrWhiteSpace(rule.ProcessName))
             {
                 continue;
             }
+
+            enabledOnlyModeActive |= rule.Mode == AppRuleMode.EnabledOnly;
 
             rulesByProcess[rule.ProcessName] = new RuntimeAppRule(
                 rule.Mode,

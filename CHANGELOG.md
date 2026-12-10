@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### Reliability
+
+- Audio now starts even when no output device is available at launch (for
+  example a Bluetooth headset that connects after sign-in) and recovers once
+  one appears. Failed device reopen attempts are rate limited instead of
+  retried on every keystroke, keeping the keyboard hook responsive.
+- A failing key handler can no longer crash SoundType or swallow the keystroke
+  from the low-level keyboard hook.
+- Exiting now waits for the final settings save instead of letting the process
+  close mid-write; hiding to the tray no longer waits on, or fails because of,
+  a slow or locked settings file.
+- A corrupt `settings.json` is kept as a `.corrupt-*.bak` copy instead of being
+  overwritten with defaults. Null app rules or process names no longer crash
+  startup, and excluded keys stay case-insensitive after loading.
+- An "Enabled only" app rule with a blank app name no longer mutes every app.
+- Unexpected UI errors are logged to `%AppData%\SoundType\error.log` and no
+  longer close the app.
+
+### Accessibility
+
+- Added screen-reader names to icon-only buttons (window controls, "More
+  actions", favorites), sliders, search boxes and selectors.
+
 ## 1.1.0 — 2026-10-03
 
 Changes since the published v1.0 release.

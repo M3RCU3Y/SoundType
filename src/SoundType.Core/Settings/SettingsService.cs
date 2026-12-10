@@ -40,11 +40,27 @@ public sealed class SettingsService
         }
         catch (JsonException)
         {
+            // Startup saves immediately, so keep the unreadable file for recovery instead of
+            // silently overwriting the user's settings with defaults.
+            PreserveCorruptSettingsFile();
             return new AppSettings();
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return new AppSettings();
+        }
+    }
+
+    private void PreserveCorruptSettingsFile()
+    {
+        try
+        {
+            string backupPath = $"{SettingsPath}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmss}.bak";
+            File.Copy(SettingsPath, backupPath, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best effort; defaults still load.
         }
     }
 
@@ -104,10 +120,16 @@ public sealed class SettingsService
         settings.FavoriteSoundPackIds = new HashSet<string>(
             settings.FavoriteSoundPackIds?.Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => RetiredSoundPacks.Resolve(id)!) ?? [],
             StringComparer.OrdinalIgnoreCase);
-        settings.ExcludedKeys ??= AppSettings.DefaultExcludedKeys();
-        settings.AppRules ??= [];
+        // JSON deserialization replaces the collections and drops their case-insensitive comparers.
+        settings.ExcludedKeys = settings.ExcludedKeys is null
+            ? AppSettings.DefaultExcludedKeys()
+            : new HashSet<string>(
+                settings.ExcludedKeys.Where(code => !string.IsNullOrWhiteSpace(code)),
+                StringComparer.OrdinalIgnoreCase);
+        settings.AppRules = settings.AppRules?.Where(rule => rule is not null).ToList() ?? [];
         foreach (AppRule rule in settings.AppRules)
         {
+            rule.ProcessName = rule.ProcessName?.Trim() ?? "";
             rule.SoundPackId = RetiredSoundPacks.Resolve(rule.SoundPackId);
         }
         settings.GroupVolumes ??= new SoundGroupVolumeSettings();

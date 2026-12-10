@@ -36,6 +36,9 @@ public sealed class KeyboardHookService : IDisposable
 
     public event EventHandler<KeyPressedEvent>? KeyPressed;
 
+    /// <summary>Raised (instead of crashing) when a <see cref="KeyPressed"/> handler throws.</summary>
+    public event EventHandler<Exception>? HandlerFaulted;
+
     public KeyboardHookStartResult Start()
     {
         if (_hookId != IntPtr.Zero)
@@ -88,13 +91,29 @@ public sealed class KeyboardHookService : IDisposable
                 _pressedKeys[hookData.VkCode] = nowTicks;
             }
 
-            KeyPressed?.Invoke(this, new KeyPressedEvent
+            try
             {
-                Key = KeyIdentityMapper.FromVirtualKey(hookData.VkCode),
-                Timestamp = now,
-                IsRepeat = isRepeat,
-                IsRelease = isRelease
-            });
+                KeyPressed?.Invoke(this, new KeyPressedEvent
+                {
+                    Key = KeyIdentityMapper.FromVirtualKey(hookData.VkCode),
+                    Timestamp = now,
+                    IsRepeat = isRepeat,
+                    IsRelease = isRelease
+                });
+            }
+            catch (Exception ex)
+            {
+                // This runs inside a native callback: an escaping exception would terminate the
+                // process, and skipping CallNextHookEx would swallow the user's keystroke.
+                try
+                {
+                    HandlerFaulted?.Invoke(this, ex);
+                }
+                catch
+                {
+                    // Diagnostics must never break keyboard input either.
+                }
+            }
         }
 
         return _platform.CallNextHook(_hookId, nCode, wParam, lParam);

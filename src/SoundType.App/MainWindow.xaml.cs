@@ -114,6 +114,8 @@ public partial class MainWindow : Window
     private string? _selectedPacksFolder;
     private bool _loading = true;
     private bool _exitRequested;
+    private bool _shutdownCleanupStarted;
+    private bool _shutdownCleanupComplete;
     private bool _packFiltersConfigured;
     private bool _refreshingPackLibrary;
     private bool _showingFavoritePacks;
@@ -145,6 +147,8 @@ public partial class MainWindow : Window
         Deactivated += (_, _) => CancelHoverPreview();
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         _keyboardHook.KeyPressed += KeyboardHook_KeyPressed;
+        _keyboardHook.HandlerFaulted += (_, ex) =>
+            (System.Windows.Application.Current as App)?.ErrorLog.TryWrite("Key handler failed", ex);
         _activeAppTimer.Tick += (_, _) => RefreshCurrentApp();
         _outputMeterTimer.Tick += (_, _) => RefreshOutputMeter();
         _packSearchTimer.Tick += PackSearchTimer_Tick;
@@ -153,7 +157,7 @@ public partial class MainWindow : Window
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         _settings = await _settingsService.LoadAsync();
-        await _settingsService.SaveAsync(_settings);
+        await TrySaveSettingsAsync(() => _settingsService.SaveAsync(_settings));
         _settings.StartWithWindows = _startup.IsEnabled();
         RebuildPlaybackProfile();
         ConfigureAppRuleEditors();
@@ -341,6 +345,11 @@ public partial class MainWindow : Window
                 Eq = _settings.Eq,
                 Pan = _settings.Pan
             };
+            if (!_audio.IsOutputAvailable)
+            {
+                AddStartupWarning(
+                    $"Audio output unavailable ({_audio.LastOutputError ?? "no device"}). SoundType will retry when you type.");
+            }
         }
         catch (Exception ex)
         {
@@ -3500,12 +3509,31 @@ public partial class MainWindow : Window
         {
             e.Cancel = true;
             RebuildPlaybackProfile();
-            await _settingsSaveQueue.FlushAsync();
-            await _settingsService.SaveAsync(_settings);
+            // Hide first: a slow or failing save (OneDrive/AV lock) must not strand the window.
             HideToTray();
+            await TrySaveSettingsAsync(async () =>
+            {
+                await _settingsSaveQueue.FlushAsync();
+                await _settingsService.SaveAsync(_settings);
+            });
             return;
         }
 
+        if (_shutdownCleanupComplete)
+        {
+            return;
+        }
+
+        // Keep the window (and so the dispatcher) alive until the final save finishes; closing
+        // immediately let the process exit mid-write and lose the last settings change.
+        e.Cancel = true;
+        if (_shutdownCleanupStarted)
+        {
+            return;
+        }
+
+        _shutdownCleanupStarted = true;
+        _exitRequested = true;
         _updateCancellation?.Cancel();
         _keyboardHook.Dispose();
         _outputMeterTimer.Stop();
@@ -3519,8 +3547,25 @@ public partial class MainWindow : Window
             await _audio.DisposeAsync();
         }
         RebuildPlaybackProfile();
-        await _settingsSaveQueue.DisposeAsync();
-        await _settingsService.SaveAsync(_settings);
+        await TrySaveSettingsAsync(async () =>
+        {
+            await _settingsSaveQueue.DisposeAsync();
+            await _settingsService.SaveAsync(_settings);
+        });
+        _shutdownCleanupComplete = true;
+        Close();
+    }
+
+    private static async Task TrySaveSettingsAsync(Func<Task> save)
+    {
+        try
+        {
+            await save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            (System.Windows.Application.Current as App)?.ErrorLog.TryWrite("Settings save failed", ex);
+        }
     }
 
     private static string? ResolvePackPreviewImagePath(SoundPackMetadata metadata)

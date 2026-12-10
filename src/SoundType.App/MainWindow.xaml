@@ -1443,7 +1443,7 @@
                                        FontSize="17"
                                        Foreground="{StaticResource TextBrush}"
                                        VerticalAlignment="Center"/>
-                            <Slider x:Name="MasterVolumeSlider"
+                            <Slider AutomationProperties.Name="Master volume" x:Name="MasterVolumeSlider"
                                     Grid.Column="1"
                                     Minimum="0"
                                     Maximum="1"
@@ -1604,7 +1604,7 @@
                                         <TextBlock Text="Export Pack"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Width="52" FontSize="16" Click="HeaderMore_Click"/>
+                                <Button AutomationProperties.Name="More actions" Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Width="52" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="AudioHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
                                 <Button Width="96" Style="{StaticResource AudioHeaderActionButtonStyle}" Click="PresetFlat_Click" ToolTip="Reset equalizer to flat">
@@ -1619,7 +1619,7 @@
                                         <TextBlock Text="EQ Presets"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource AudioHeaderActionButtonStyle}" MinWidth="44" Width="44" FontSize="16" Padding="0" Click="HeaderMore_Click"/>
+                                <Button AutomationProperties.Name="More actions" Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource AudioHeaderActionButtonStyle}" MinWidth="44" Width="44" FontSize="16" Padding="0" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="KeyboardHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
                                 <Button Width="166" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="EnableAllKeys_Click">
@@ -1634,7 +1634,7 @@
                                         <TextBlock Text="Restore Defaults"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
+                                <Button AutomationProperties.Name="More actions" Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="RulesHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
                                 <Button Width="116" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="FocusNewRule_Click">
@@ -1661,7 +1661,7 @@
                                         <TextBlock Text="Export"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
+                                <Button AutomationProperties.Name="More actions" Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                             <StackPanel x:Name="SettingsHeaderActions" Orientation="Horizontal" Visibility="Collapsed">
                                 <Button Width="174" Style="{StaticResource KeyboardToolbarButtonStyle}" Click="RestoreDefaultKeyRules_Click">
@@ -1676,16 +1676,16 @@
                                         <TextBlock Text="Apply"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
+                                <Button AutomationProperties.Name="More actions" Content="&#xE712;" FontFamily="{StaticResource IconFont}" ToolTip="More actions" Style="{StaticResource KeyboardToolbarButtonStyle}" MinWidth="58" Width="58" FontSize="16" Click="HeaderMore_Click"/>
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Top"
                                     shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                            <Button Style="{StaticResource ChromeIconButtonStyle}" Content="&#xE921;" Click="MinimizeDot_Click"/>
-                            <Button Style="{StaticResource ChromeIconButtonStyle}" Content="&#xE922;" Click="MaximizeDot_Click"/>
-                            <Button Style="{StaticResource ChromeIconButtonStyle}" Content="&#xE8BB;" Tag="Close" Click="CloseDot_Click"/>
+                            <Button AutomationProperties.Name="Minimize" Style="{StaticResource ChromeIconButtonStyle}" Content="&#xE921;" Click="MinimizeDot_Click"/>
+                            <Button AutomationProperties.Name="Maximize" Style="{StaticResource ChromeIconButtonStyle}" Content="&#xE922;" Click="MaximizeDot_Click"/>
+                            <Button AutomationProperties.Name="Close" Style="{StaticResource ChromeIconButtonStyle}" Content="&#xE8BB;" Tag="Close" Click="CloseDot_Click"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -1704,7 +1704,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Column="0">
-                        <TextBox x:Name="PackSearchTextBox"
+                        <TextBox AutomationProperties.Name="Search sound packs" x:Name="PackSearchTextBox"
                                  AutomationProperties.AutomationId="PackSearchTextBox"
                                  Padding="42,0,38,0"
                                  HorizontalContentAlignment="Left"
@@ -1743,12 +1743,12 @@
                     <Grid Grid.Column="2"
                           Width="194"
                           HorizontalAlignment="Left">
-                        <ComboBox x:Name="PackSortComboBox"
+                        <ComboBox AutomationProperties.Name="Sort packs" x:Name="PackSortComboBox"
                                   FontWeight="SemiBold"
                                   ToolTip="Change the order of the pack list"
                                   SelectionChanged="PackSortComboBox_SelectionChanged"/>
                         <!-- Category state for the filter chips; the chips are the visible control. -->
-                        <ComboBox x:Name="PackTypeComboBox"
+                        <ComboBox AutomationProperties.Name="Filter packs by type" x:Name="PackTypeComboBox"
                                   Visibility="Collapsed"
                                   SelectionChanged="PackTypeComboBox_SelectionChanged"/>
                     </Grid>
@@ -1842,13 +1842,13 @@
                                                            FontSize="12"
                                                            HorizontalAlignment="Center"/>
                                             </Border>
-                                            <Button x:Name="PackRowFavoriteButton"
+                                            <Button AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" x:Name="PackRowFavoriteButton"
                                                     Style="{StaticResource PackFavoriteButtonStyle}"
                                                     Content="{Binding FavoriteGlyph}"
                                                     Tag="{Binding}"
                                                     ToolTip="{Binding FavoriteToolTip}"
                                                     Click="PackRowFavoriteButton_Click"/>
-                                            <Button x:Name="PackRowMenuButton"
+                                            <Button AutomationProperties.Name="Pack actions" x:Name="PackRowMenuButton"
                                                     Content="&#xE712;"
                                                     FontFamily="{StaticResource IconFont}"
                                                     TextOptions.TextRenderingMode="Grayscale"
@@ -1927,7 +1927,7 @@
                                     </StackPanel>
                                     <TextBlock x:Name="SelectedPackDescriptionText" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" FontSize="14" LineHeight="20" Margin="0,16,0,0"/>
                                 </StackPanel>
-                                <Button x:Name="SelectedPackFavoriteButton"
+                                <Button AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" x:Name="SelectedPackFavoriteButton"
                                         Grid.Column="2"
                                         Style="{StaticResource PackFavoriteButtonStyle}"
                                         Content="&#xE734;"
@@ -2183,7 +2183,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="78"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider x:Name="PitchVariationSlider" Minimum="-12" Maximum="12" ValueChanged="PitchVariationSlider_ValueChanged"/>
+                                    <Slider AutomationProperties.Name="Pitch variation" x:Name="PitchVariationSlider" Minimum="-12" Maximum="12" ValueChanged="PitchVariationSlider_ValueChanged"/>
                                     <Border Grid.Column="1" Height="34" Background="#151C22" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="13,0,0,0">
                                         <TextBlock x:Name="PitchVariationText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15"/>
                                     </Border>
@@ -2215,7 +2215,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="104"/>
                                     </Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="SampleVariationModeComboBox" Height="34" SelectionChanged="SampleVariationChanged"/>
+                                    <ComboBox AutomationProperties.Name="Sample variation mode" x:Name="SampleVariationModeComboBox" Height="34" SelectionChanged="SampleVariationChanged"/>
                                     <Border Grid.Column="1" Height="34" Background="#151C22" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="13,0,0,0">
                                         <TextBlock x:Name="SampleVariationModeText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
                                     </Border>
@@ -2242,7 +2242,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="78"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider x:Name="SampleVariationSlider" Minimum="0" Maximum="1" TickFrequency="0.05" ValueChanged="SampleVariationChanged"/>
+                                    <Slider AutomationProperties.Name="Sample variation amount" x:Name="SampleVariationSlider" Minimum="0" Maximum="1" TickFrequency="0.05" ValueChanged="SampleVariationChanged"/>
                                     <Border Grid.Column="1" Height="34" Background="#151C22" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="13,0,0,0">
                                         <TextBlock x:Name="SampleVariationAmountText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15"/>
                                     </Border>
@@ -2313,7 +2313,7 @@
                                 <Button Content="Thock" Height="32" Width="74" Padding="0" Click="PresetThock_Click" Margin="0,0,6,0"/>
                                 <Button Content="Crisp" Height="32" Width="72" Padding="0" Click="PresetCrisp_Click" Margin="0,0,6,0"/>
                                 <Button Content="Soft Night" Height="32" Width="104" Padding="0" Click="PresetSoftNight_Click" Margin="0,0,6,0"/>
-                                <Button x:Name="EqMoreButton"
+                                <Button AutomationProperties.Name="More equalizer presets" x:Name="EqMoreButton"
                                         Content="&#xE712;"
                                         FontFamily="{StaticResource IconFont}"
                                         Height="32"
@@ -2426,7 +2426,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Mode" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Top" Margin="0,8,0,0"/>
-                                <ComboBox x:Name="PanModeComboBox" Grid.Column="1" SelectionChanged="PanChanged" Height="31" VerticalAlignment="Top"/>
+                                <ComboBox AutomationProperties.Name="Pan mode" x:Name="PanModeComboBox" Grid.Column="1" SelectionChanged="PanChanged" Height="31" VerticalAlignment="Top"/>
                             </Grid>
 
                             <Grid Grid.Row="4">
@@ -2440,7 +2440,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="74"/>
                                     </Grid.ColumnDefinitions>
-                                    <Slider x:Name="PanStrengthSlider" Minimum="0" Maximum="1.5" TickFrequency="0.05" ValueChanged="PanChanged"/>
+                                    <Slider AutomationProperties.Name="Pan strength" x:Name="PanStrengthSlider" Minimum="0" Maximum="1.5" TickFrequency="0.05" ValueChanged="PanChanged"/>
                                     <Border Grid.Column="1" Height="30" Background="#151C22" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="11,0,0,0">
                                         <TextBlock x:Name="PanStatusText" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
@@ -2529,7 +2529,7 @@
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Normal keys" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="NormalVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
                                         <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
-                                        <Slider Grid.Row="2" x:Name="NormalVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Slider AutomationProperties.Name="Normal keys volume" Grid.Row="2" x:Name="NormalVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Button Grid.Row="3" Click="PreviewNormal_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
@@ -2543,7 +2543,7 @@
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Enter ding" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="EnterVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
                                         <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
-                                        <Slider Grid.Row="2" x:Name="EnterVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Slider AutomationProperties.Name="Enter key volume" Grid.Row="2" x:Name="EnterVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Button Grid.Row="3" Click="PreviewEnter_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
@@ -2557,7 +2557,7 @@
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Space" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="SpaceVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
                                         <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
-                                        <Slider Grid.Row="2" x:Name="SpaceVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Slider AutomationProperties.Name="Space volume" Grid.Row="2" x:Name="SpaceVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Button Grid.Row="3" Click="PreviewSpace_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
@@ -2571,7 +2571,7 @@
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Backspace" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="BackspaceVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
                                         <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
-                                        <Slider Grid.Row="2" x:Name="BackspaceVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Slider AutomationProperties.Name="Backspace volume" Grid.Row="2" x:Name="BackspaceVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Button Grid.Row="3" Click="PreviewBackspace_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
@@ -2585,7 +2585,7 @@
                                         </Grid.RowDefinitions>
                                         <DockPanel LastChildFill="False"><TextBlock Text="Tab" FontSize="14" Foreground="#D7DEE4" VerticalAlignment="Center"/><Border DockPanel.Dock="Right" Background="#111820" BorderBrush="#303943" BorderThickness="1" CornerRadius="5" Padding="10,5"><TextBlock x:Name="TabVolumeText" Foreground="#DDE4EA" FontSize="12"/></Border></DockPanel>
                                         <Button Grid.Row="1" Width="48" Height="34" HorizontalAlignment="Right" Margin="0,0,6,0" Style="{StaticResource MixerControlButtonStyle}" Padding="0"><TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="17"/></Button>
-                                        <Slider Grid.Row="2" x:Name="TabVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Slider AutomationProperties.Name="Tab volume" Grid.Row="2" x:Name="TabVolumeSlider" Style="{StaticResource MixerVerticalSliderStyle}" Minimum="0" Maximum="1.5" ValueChanged="GroupVolumeSliderChanged" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Button Grid.Row="3" Click="PreviewTab_Click" Style="{StaticResource MixerControlButtonStyle}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,9,0"/><TextBlock Text="Test"/></StackPanel></Button>
                                     </Grid>
                                 </Border>
@@ -2624,7 +2624,7 @@
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,18">
                                     <Grid Width="296" DockPanel.Dock="Left">
-                                        <TextBox x:Name="KeyboardSearchTextBox"
+                                        <TextBox AutomationProperties.Name="Search keys" x:Name="KeyboardSearchTextBox"
                                                  Style="{StaticResource KeyboardSearchTextBoxStyle}"
                                                  TextChanged="KeyboardSearchTextBox_TextChanged"/>
                                         <TextBlock Text="&#xE721;"
@@ -2643,7 +2643,7 @@
                                                    VerticalAlignment="Center"
                                                    Margin="47,0,0,0"
                                                    IsHitTestVisible="False"/>
-                                        <Button x:Name="KeyboardSearchClearButton"
+                                        <Button AutomationProperties.Name="Clear key search" x:Name="KeyboardSearchClearButton"
                                                 Style="{StaticResource KeyboardSearchClearButtonStyle}"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Center"
@@ -2766,7 +2766,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Key group" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
-                                    <ComboBox x:Name="SelectedKeyGroupComboBox" Grid.Column="1"/>
+                                    <ComboBox AutomationProperties.Name="Key sound group" x:Name="SelectedKeyGroupComboBox" Grid.Column="1"/>
                                 </Grid>
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
@@ -2774,7 +2774,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Sound slot" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
-                                    <ComboBox x:Name="SelectedKeySoundSlotComboBox" Grid.Column="1"/>
+                                    <ComboBox AutomationProperties.Name="Key sound slot" x:Name="SelectedKeySoundSlotComboBox" Grid.Column="1"/>
                                 </Grid>
                                 <Grid Margin="0,0,0,18">
                                     <Grid.ColumnDefinitions>
@@ -2782,7 +2782,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Pack override" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
-                                    <ComboBox x:Name="SelectedKeyPackOverrideComboBox" Grid.Column="1"/>
+                                    <ComboBox AutomationProperties.Name="Key pack override" x:Name="SelectedKeyPackOverrideComboBox" Grid.Column="1"/>
                                 </Grid>
 
                                 <Rectangle Height="1" Fill="#2D3842" Margin="0,0,0,14"/>
@@ -2793,7 +2793,7 @@
                                         <TextBlock x:Name="SelectedKeyVolumeText" Text="65%" FontSize="12"/>
                                     </Border>
                                 </DockPanel>
-                                <Slider x:Name="SelectedKeyVolumeSlider" Minimum="0" Maximum="1.5" Value="0.65" TickFrequency="0.05" ValueChanged="SelectedKeyVolumeSlider_ValueChanged" Margin="0,8,0,12"/>
+                                <Slider AutomationProperties.Name="Key volume" x:Name="SelectedKeyVolumeSlider" Minimum="0" Maximum="1.5" Value="0.65" TickFrequency="0.05" ValueChanged="SelectedKeyVolumeSlider_ValueChanged" Margin="0,8,0,12"/>
 
                                 <DockPanel>
                                     <TextBlock Text="Pitch offset" VerticalAlignment="Center"/>
@@ -2801,7 +2801,7 @@
                                         <TextBlock x:Name="SelectedKeyPitchText" Text="0 st" FontSize="12"/>
                                     </Border>
                                 </DockPanel>
-                                <Slider x:Name="SelectedKeyPitchSlider" Minimum="-12" Maximum="12" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SelectedKeyPitchSlider_ValueChanged" Margin="0,8,0,16"/>
+                                <Slider AutomationProperties.Name="Key pitch" x:Name="SelectedKeyPitchSlider" Minimum="-12" Maximum="12" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SelectedKeyPitchSlider_ValueChanged" Margin="0,8,0,16"/>
 
                                 <DockPanel Margin="0,0,0,8">
                                     <TextBlock x:Name="SelectedKeyWaveformTitleText" Text="Waveform (Space)" FontSize="14"/>
@@ -3078,7 +3078,7 @@
                                             <DockPanel Grid.Row="3" Margin="18,0">
                                                 <TextBlock x:Name="AppRuleSelectionText" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
                                                 <Grid DockPanel.Dock="Right" Width="194" Height="32" VerticalAlignment="Center">
-                                                    <TextBox x:Name="RuleSearchTextBox" Height="32" Padding="12,0,34,0" TextChanged="RuleSearchTextBox_TextChanged"/>
+                                                    <TextBox AutomationProperties.Name="Search app rules" x:Name="RuleSearchTextBox" Height="32" Padding="12,0,34,0" TextChanged="RuleSearchTextBox_TextChanged"/>
                                                     <TextBlock x:Name="RuleSearchPlaceholderText" Text="Search rules..." Foreground="{StaticResource SubtleTextBrush}" Margin="13,0,34,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                                     <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0"/>
                                                 </Grid>
@@ -3259,7 +3259,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="Process name" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
-                                                <TextBox x:Name="ProcessRuleTextBox"
+                                                <TextBox AutomationProperties.Name="App process name" x:Name="ProcessRuleTextBox"
                                                          Grid.Column="1"
                                                          Height="44"
                                                          Padding="14,0"
@@ -3279,7 +3279,7 @@
                                                         <TextBlock Text="i" Foreground="{StaticResource MutedTextBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                 </StackPanel>
-                                                <ComboBox x:Name="RuleModeComboBox" Grid.Column="1" Height="42" DisplayMemberPath="Label"/>
+                                                <ComboBox AutomationProperties.Name="Rule mode" x:Name="RuleModeComboBox" Grid.Column="1" Height="42" DisplayMemberPath="Label"/>
                                             </Grid>
 
                                             <Grid Margin="0,0,0,16">
@@ -3288,7 +3288,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="Pack override" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"/>
-                                                <ComboBox x:Name="RulePackComboBox" Grid.Column="1" Height="42" DisplayMemberPath="Name"/>
+                                                <ComboBox AutomationProperties.Name="Rule sound pack" x:Name="RulePackComboBox" Grid.Column="1" Height="42" DisplayMemberPath="Name"/>
                                             </Grid>
 
                                             <Grid Margin="0,0,0,9">
@@ -3313,7 +3313,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="18" VerticalAlignment="Center"/>
-                                                <Slider x:Name="RuleVolumeSlider" Grid.Column="1" Minimum="0" Maximum="1.5" Value="1" TickFrequency="0.05" ValueChanged="RuleVolumeSlider_ValueChanged"/>
+                                                <Slider AutomationProperties.Name="Rule volume" x:Name="RuleVolumeSlider" Grid.Column="1" Minimum="0" Maximum="1.5" Value="1" TickFrequency="0.05" ValueChanged="RuleVolumeSlider_ValueChanged"/>
                                             </Grid>
 
                                             <Border Height="44" Background="#10171C" BorderBrush="#202B33" BorderThickness="1" CornerRadius="7" Padding="12,0">
@@ -3517,7 +3517,7 @@
                                                 <TextBlock Text="Debounce repeated keys" Style="{StaticResource SettingsRowTitleStyle}"/>
                                                 <TextBlock Text="Filter very fast repeats" Style="{StaticResource SettingsRowDescriptionStyle}" Margin="0,5,0,0"/>
                                             </StackPanel>
-                                            <Slider x:Name="KeyDebounceSlider" Grid.Column="1" Minimum="0" Maximum="50" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="KeyDebounceSlider_ValueChanged" VerticalAlignment="Center" Margin="8,0,16,0"/>
+                                            <Slider AutomationProperties.Name="Key debounce" x:Name="KeyDebounceSlider" Grid.Column="1" Minimum="0" Maximum="50" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="KeyDebounceSlider_ValueChanged" VerticalAlignment="Center" Margin="8,0,16,0"/>
                                             <Border Grid.Column="2" Style="{StaticResource HotkeyChipStyle}" Width="60" VerticalAlignment="Center"><TextBlock x:Name="KeyDebounceText" Style="{StaticResource HotkeyChipTextStyle}"/></Border>
                                         </Grid>
                                     </Grid>
@@ -3690,7 +3690,7 @@
                                                 <RowDefinition Height="40"/>
                                             </Grid.RowDefinitions>
                                             <TextBlock Text="Ding sound" Style="{StaticResource SettingsStorageLabelStyle}"/>
-                                            <ComboBox x:Name="EnterDingSoundComboBox" Grid.Row="1" Height="38" VerticalAlignment="Top" SelectionChanged="EnterDingSoundComboBox_SelectionChanged" ToolTip="Hover a bell to preview it" DropDownClosed="BellPreview_DropDownClosed" PreviewMouseWheel="BellPreview_PreviewMouseWheel">
+                                            <ComboBox AutomationProperties.Name="Enter ding sound" x:Name="EnterDingSoundComboBox" Grid.Row="1" Height="38" VerticalAlignment="Top" SelectionChanged="EnterDingSoundComboBox_SelectionChanged" ToolTip="Hover a bell to preview it" DropDownClosed="BellPreview_DropDownClosed" PreviewMouseWheel="BellPreview_PreviewMouseWheel">
                                                 <ComboBox.ItemContainerStyle>
                                                     <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
                                                         <EventSetter Event="MouseEnter" Handler="BellRow_MouseEnter"/>
@@ -3711,7 +3711,7 @@
                                                     <TextBlock x:Name="EnterDingVolumeText" Style="{StaticResource HotkeyChipTextStyle}"/>
                                                 </Border>
                                             </Grid>
-                                            <Slider x:Name="EnterDingVolumeSlider" Grid.Row="1" Minimum="0" Maximum="1" TickFrequency="0.05" ValueChanged="EnterDingVolumeSlider_ValueChanged" VerticalAlignment="Center"/>
+                                            <Slider AutomationProperties.Name="Enter ding volume" x:Name="EnterDingVolumeSlider" Grid.Row="1" Minimum="0" Maximum="1" TickFrequency="0.05" ValueChanged="EnterDingVolumeSlider_ValueChanged" VerticalAlignment="Center"/>
                                         </Grid>
                                         <Rectangle Grid.Row="4" Fill="#2A343D" Margin="0,4,0,0"/>
                                         <Grid Grid.Row="5" Margin="0,8,0,0">
@@ -3764,7 +3764,7 @@
                                             <Border Grid.Column="0" Height="38" CornerRadius="6,0,0,6" Background="#111922" BorderBrush="#27333D" BorderThickness="1" Padding="12,0">
                                                 <TextBlock x:Name="PacksFolderPathText" Text="C:\Users\brand\Documents\SoundType\Packs" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="#D8DEE4" FontSize="13"/>
                                             </Border>
-                                            <Button Grid.Column="1" Width="40" Height="38" Padding="0" Margin="-1,0,0,0" Content="&#xE8DA;" FontFamily="{StaticResource IconFont}" FontSize="16" ToolTip="Browse for packs folder" Click="BrowsePacksFolder_Click"/>
+                                            <Button AutomationProperties.Name="Browse for packs folder" Grid.Column="1" Width="40" Height="38" Padding="0" Margin="-1,0,0,0" Content="&#xE8DA;" FontFamily="{StaticResource IconFont}" FontSize="16" ToolTip="Browse for packs folder" Click="BrowsePacksFolder_Click"/>
                                             <Button x:Name="OpenPacksFolderButton" Grid.Column="3" Height="38" Padding="10,0" Click="OpenPackFolder_Click">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" Margin="0,0,10,0" Foreground="#D8DEE4"/>

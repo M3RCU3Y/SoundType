@@ -26,7 +26,8 @@ public sealed class AudioEngine : IAsyncDisposable
     private readonly WaveFormat _playbackFormat = WaveFormat.CreateIeeeFloatWaveFormat(44100, 2);
     private readonly MixingSampleProvider _mixer;
     private readonly StereoOutputMeterSampleProvider _outputMeter;
-    private IAudioOutputDevice _output;
+    private IAudioOutputDevice? _output;
+    private long _lastOutputFailureTimestamp;
     private EqSettings _eq = CreateEqSnapshot(new EqSettings());
     private PanSettings _pan = CreatePanSnapshot(new PanSettings());
     private double _eqOutputTrim = 1.0;
@@ -43,8 +44,28 @@ public sealed class AudioEngine : IAsyncDisposable
         _outputFactory = outputFactory;
         _mixer = new MixingSampleProvider(_playbackFormat) { ReadFully = true };
         _outputMeter = new StereoOutputMeterSampleProvider(new SoftLimiterSampleProvider(_mixer));
-        _output = CreateAndStartOutput();
+        // A missing or busy device at startup (e.g. a Bluetooth headset that has not connected
+        // yet at sign-in) must not disable audio for the whole session: start silent and retry.
+        _ = TryReplaceOutput();
     }
+
+    /// <summary>Minimum delay between attempts to reopen a failed output device.</summary>
+    public TimeSpan OutputRetryInterval { get; init; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>True while an output device is open and playing.</summary>
+    public bool IsOutputAvailable
+    {
+        get
+        {
+            lock (_outputLock)
+            {
+                return !_disposed && _output?.PlaybackState == PlaybackState.Playing;
+            }
+        }
+    }
+
+    /// <summary>The most recent output-device failure, cleared once a device opens.</summary>
+    public string? LastOutputError { get; private set; }
 
     public double MasterVolume { get; set; } = 0.75;
     public double PitchVariation { get; set; }
@@ -577,13 +598,18 @@ public sealed class AudioEngine : IAsyncDisposable
                 return ValueTask.CompletedTask;
             }
             _disposed = true;
-            try
+            IAudioOutputDevice? output = _output;
+            _output = null;
+            if (output is not null)
             {
-                _output.Stop();
-            }
-            finally
-            {
-                _output.Dispose();
+                try
+                {
+                    output.Stop();
+                }
+                finally
+                {
+                    output.Dispose();
+                }
             }
         }
         return ValueTask.CompletedTask;
@@ -614,21 +640,41 @@ public sealed class AudioEngine : IAsyncDisposable
                 return false;
             }
 
-            if (_output.PlaybackState == PlaybackState.Playing)
+            if (_output?.PlaybackState == PlaybackState.Playing)
             {
                 return true;
             }
 
+            // Reopening a device runs on the keyboard-hook thread; never retry a failing device
+            // on every keystroke or Windows may drop the hook for exceeding its timeout.
+            if (_lastOutputFailureTimestamp != 0 &&
+                Stopwatch.GetElapsedTime(_lastOutputFailureTimestamp) < OutputRetryInterval)
+            {
+                return false;
+            }
+
+            return TryReplaceOutput();
+        }
+    }
+
+    private bool TryReplaceOutput()
+    {
+        lock (_outputLock)
+        {
             try
             {
-                IAudioOutputDevice stoppedOutput = _output;
                 IAudioOutputDevice replacementOutput = CreateAndStartOutput();
+                IAudioOutputDevice? stoppedOutput = _output;
                 _output = replacementOutput;
-                stoppedOutput.Dispose();
-                return _output.PlaybackState == PlaybackState.Playing;
+                stoppedOutput?.Dispose();
+                LastOutputError = null;
+                _lastOutputFailureTimestamp = 0;
+                return replacementOutput.PlaybackState == PlaybackState.Playing;
             }
-            catch
+            catch (Exception ex)
             {
+                LastOutputError = ex.Message;
+                _lastOutputFailureTimestamp = Stopwatch.GetTimestamp();
                 return false;
             }
         }
