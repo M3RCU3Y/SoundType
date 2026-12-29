@@ -8,9 +8,9 @@ SoundType makes typing feel a little more alive. Choose from mechanical switches
 typewriters, quiet taps, and digital sound packs, then tune the sound until it
 fits your desk, your mood, and the apps you use every day.
 
-![SoundType with the Alpaca Switches pack selected](docs/assets/soundtype-library.png)
+![SoundType 1.2.0 showing the six new keyboards, Night Press and its sound preview](docs/assets/soundtype-1.2-library.png)
 
-[Browse all 50 pack illustrations](docs/assets/soundtype-showcase.png)
+[Explore the full Library](docs/assets/soundtype-library.png) · [Browse all 50 pack illustrations](docs/assets/soundtype-showcase.png)
 
 ## What It Does
 
