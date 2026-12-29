@@ -1,0 +1,60 @@
+{
+  "id": "soundtype-willow-air",
+  "name": "Willow Air",
+  "author": "SoundType",
+  "version": "1.0.0",
+  "description": "Light laptop taps with a soft, papery edge and a short return.",
+  "license": "SoundType original. See SOURCE.txt.",
+  "previewBackground": "#25523F",
+  "previewAccent": "#C0FF85",
+  "previewImage": "preview.png",
+  "tags": [
+    "keyboard",
+    "soft",
+    "laptop",
+    "quiet",
+    "scissor",
+    "soundtype-original"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-08.wav",
+      "normal/key-09.wav",
+      "normal/key-10.wav",
+      "normal/key-11.wav",
+      "normal/key-12.wav"
+    ],
+    "normal-release": [
+      "normal-release/key-01.wav",
+      "normal-release/key-02.wav",
+      "normal-release/key-03.wav",
+      "normal-release/key-04.wav"
+    ],
+    "space": [
+      "space/key-01.wav",
+      "space/key-02.wav"
+    ],
+    "backspace": [
+      "backspace/key-01.wav"
+    ],
+    "tab": [
+      "tab/key-01.wav"
+    ],
+    "enter": [
+      "enter/key-01.wav"
+    ]
+  },
+  "keyOverrides": {},
+  "defaults": {
+    "volume": 0.68,
+    "pitchVariation": 0,
+    "randomize": true
+  }
+}

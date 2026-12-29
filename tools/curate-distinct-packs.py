@@ -21,6 +21,7 @@ import sys
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
+from pack_art.manifest import preview_fields
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -222,7 +223,7 @@ def write_pack(folder, title, author, description, tags, clips, source_text):
         files.append(name)
     meta = dict(id=folder.lower(), name=title, author=author, version='1.0.0',
                 description=description, license='CC0 1.0; see SOURCE.txt.',
-                previewImage='preview.png', tags=tags, groups={'normal': files},
+                **preview_fields(target), tags=tags, groups={'normal': files},
                 keyOverrides={}, defaults=dict(volume=.7, pitchVariation=0, randomize=True))
     (target / 'pack.json').write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8')
     (target / 'SOURCE.txt').write_text(source_text, encoding='utf-8')

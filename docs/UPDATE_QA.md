@@ -1,5 +1,30 @@
 # Automatic Update Verification
 
+## 1.2.0 release checks
+
+Tested on Windows using the [local release verifier](../tools/SoundType.ReleaseVerifier/README.md).
+The verifier simulates the release response, uses the production staging code,
+and compares the extracted files to the launch directory, including all audio,
+covers, the embedded installer and all 11 Windows icon frames. It rehearses
+a forced failure and a successful handoff against disposable copies. It never
+contacts GitHub in offline mode.
+
+The first upgrade from 1.1.0 uses its earlier helper. A separate timing run
+used a local 1.1.0 installation with six extra packs and the same helper as
+the public tag. With an earlier build of the candidate, staging in Windows
+Temp took 27.2 seconds to pass preflight for a local installation and 27.3
+seconds for a OneDrive installation. The old deadline is 30 seconds. Staging
+and installing inside OneDrive took 36.8 seconds in a diagnostic with a
+longer timeout. The stock helper would cancel that attempt.
+
+These are single-machine observations. Preflight in the 1.2.0 helper took
+under four seconds in those initial tests. See [manual upgrade steps](PACKAGING.md#upgrading-from-110)
+if the installed 1.1.0 app times out.
+
+After publication, use the verifier's `--live` option with the exact build uploaded to GitHub. This checks stable update discovery and compares the public download to that build without installing it.
+
+## 1.1.0 verification
+
 Verified on Windows on 2026-10-03 before publishing the v1.1.0 release.
 
 ## Release discovery and download

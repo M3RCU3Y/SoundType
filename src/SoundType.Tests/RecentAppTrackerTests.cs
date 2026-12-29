@@ -19,6 +19,25 @@ public sealed class RecentAppTrackerTests
     }
 
     [Fact]
+    public void MarkInactive_UpdatesTheLastObservationWithoutRecordingAnotherSwitch()
+    {
+        RecentAppTracker tracker = new();
+        tracker.MarkInactive("missing");
+        Assert.Empty(tracker.ListRecentApps());
+        tracker.Record("Notes");
+        var start = Assert.Single(tracker.ListRecentApps());
+        tracker.MarkInactive("notes.exe");
+        var end = Assert.Single(tracker.ListRecentApps());
+        Assert.True(end.LastSeenUtc > start.LastSeenUtc);
+        Assert.Equal(1, end.SeenCount);
+        Assert.Single(tracker.ListSwitchEvents());
+        Assert.Equal("Just now", end.LastSeenLabel(end.LastSeenUtc.AddSeconds(59)));
+        Assert.Equal("7m ago", end.LastSeenLabel(end.LastSeenUtc.AddMinutes(7)));
+        Assert.Equal("4h ago", end.LastSeenLabel(end.LastSeenUtc.AddHours(4)));
+        Assert.Equal("2d ago", end.LastSeenLabel(end.LastSeenUtc.AddDays(2)));
+    }
+
+    [Fact]
     public void Record_UpdatesKnownApp_WithoutDuplicating()
     {
         RecentAppTracker tracker = new();

@@ -1,0 +1,95 @@
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="256" Height="256">
+    <Canvas.Resources>
+        <PathGeometry x:Key="Shell" Figures="M73,11 H183 Q219,11 226,48 L248,185 Q256,241 205,242 H51 Q0,241 8,185 L30,48 Q37,11 73,11 Z"/>
+        <PathGeometry x:Key="Crown" Figures="M76,11 H180 Q221,11 225,52 L234,140 Q239,188 193,189 H63 Q17,188 22,140 L31,52 Q35,11 76,11 Z"/>
+        <PathGeometry x:Key="Surface" Figures="M76,17 H180 Q215,17 219,52 L228,140 Q232,181 193,182 H63 Q24,181 28,140 L37,52 Q41,17 76,17 Z"/>
+
+        <LinearGradientBrush x:Key="Rim" StartPoint="0.12,0" EndPoint="0.65,1">
+            <GradientStop Offset="0" Color="#B2FBF4"/>
+            <GradientStop Offset="0.14" Color="#6EACB5"/>
+            <GradientStop Offset="0.43" Color="#425476"/>
+            <GradientStop Offset="0.72" Color="#273349"/>
+            <GradientStop Offset="1" Color="#595594"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="Glow" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Offset="0" Color="#237173"/>
+            <GradientStop Offset="0.09" Color="#59E7CB"/>
+            <GradientStop Offset="0.28" Color="#4DA3AD"/>
+            <GradientStop Offset="0.49" Color="#465484"/>
+            <GradientStop Offset="0.71" Color="#6D5BC0"/>
+            <GradientStop Offset="0.9" Color="#B597FF"/>
+            <GradientStop Offset="1" Color="#502D89"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="Bars" MappingMode="Absolute" StartPoint="56,63" EndPoint="200,130">
+            <GradientStop Offset="0" Color="#B9FFD0"/>
+            <GradientStop Offset="0.35" Color="#5DFEB6"/>
+            <GradientStop Offset="0.7" Color="#41F6DB"/>
+            <GradientStop Offset="1" Color="#5BCFF9"/>
+        </LinearGradientBrush>
+    </Canvas.Resources>
+
+    <!-- Lower skirt and recessed light strip -->
+    <Path Data="{StaticResource Shell}" Fill="#0B1020" Stroke="#121C30" StrokeThickness="3"/>
+    <Path Data="M28,94 H228 L248,183 Q254,231 204,232 H52 Q2,231 8,183 Z" Fill="{StaticResource Glow}"/>
+    <Path Data="M32,55 H224 L247,177 Q255,225 203,226 H53 Q1,225 9,177 Z">
+        <Path.Fill>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#426C74"/>
+                <GradientStop Offset="0.05" Color="#1A393F"/>
+                <GradientStop Offset="0.1" Color="#355460"/>
+                <GradientStop Offset="0.2" Color="#1A2A39"/>
+                <GradientStop Offset="0.38" Color="#0B1524"/>
+                <GradientStop Offset="0.7" Color="#101828"/>
+                <GradientStop Offset="0.85" Color="#1F253F"/>
+                <GradientStop Offset="0.93" Color="#49467D"/>
+                <GradientStop Offset="1" Color="#262447"/>
+            </LinearGradientBrush>
+        </Path.Fill>
+    </Path>
+    <Path Data="M30,213 Q43,185 60,177 H196 Q213,185 226,213 Q220,224 198,224 H58 Q36,224 30,213 Z">
+        <Path.Fill>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#314255"/>
+                <GradientStop Offset="0.35" Color="#192333"/>
+                <GradientStop Offset="1" Color="#0F1625"/>
+            </LinearGradientBrush>
+        </Path.Fill>
+    </Path>
+    <Path Data="{StaticResource Shell}" Stroke="{StaticResource Glow}" StrokeThickness="2" Opacity="0.65"/>
+
+    <!-- Polished upper edge and shallow concave face -->
+    <Path Data="{StaticResource Crown}" Fill="{StaticResource Rim}" Stroke="#253246" StrokeThickness="1.4"/>
+    <Path Data="{StaticResource Surface}">
+        <Path.Fill>
+            <LinearGradientBrush StartPoint="0.22,0" EndPoint="0.63,1">
+                <GradientStop Offset="0" Color="#2B4352"/>
+                <GradientStop Offset="0.28" Color="#152739"/>
+                <GradientStop Offset="0.62" Color="#101B2B"/>
+                <GradientStop Offset="1" Color="#181E31"/>
+            </LinearGradientBrush>
+        </Path.Fill>
+    </Path>
+    <Path Data="{StaticResource Surface}">
+        <Path.Fill>
+            <RadialGradientBrush Center="0.42,0.48" GradientOrigin="0.42,0.48" RadiusX="0.6" RadiusY="0.72">
+                <GradientStop Offset="0" Color="#0420252C"/>
+                <GradientStop Offset="0.72" Color="#001A2437"/>
+                <GradientStop Offset="1" Color="#786975A0"/>
+            </RadialGradientBrush>
+        </Path.Fill>
+    </Path>
+    <Path Data="M30,72 L32,52 Q36,12 76,12 H181" StrokeThickness="2" StrokeEndLineCap="Round">
+        <Path.Stroke>
+            <LinearGradientBrush StartPoint="0,1" EndPoint="0.7,0">
+                <GradientStop Offset="0" Color="#0087D2D3"/>
+                <GradientStop Offset="0.42" Color="#F2EEFFFC"/>
+                <GradientStop Offset="1" Color="#00DDFFFF"/>
+            </LinearGradientBrush>
+        </Path.Stroke>
+    </Path>
+
+    <!-- Five luminous bars. The generator fits the compact version to whole pixels. -->
+    <Canvas Name="Wave" Width="256" Height="256"/>
+</Canvas>

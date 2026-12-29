@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Distinctive bright buckling-spring clacks from an early-1980s IBM Model F XT.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#734437",
+  "previewAccent": "#FFD9A6",
   "previewImage": "preview.png",
   "tags": [
     "switch",

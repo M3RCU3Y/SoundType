@@ -1,0 +1,31 @@
+Night Press
+
+Original effects generated with OpenAI Sound for SoundType on 2026-12-25.
+Each source is an AI-generated effect. The descriptions refer to the intended
+sound, with no claim of a physical recording or exact machine model.
+No third-party sound files were imported for these effects.
+
+Source WAVs (stereo, 48 kHz). SHA-256 identifies each original take.
+Manual typewriter strikes | 2943dbc9e10eec98be0a8902b5b0eb9912c6789e654ae5dd7d81028432b49f47
+Mechanical carriage returns | 26c81675e623982b4e65994f116b1d435334c0694a0b8b9bfa68ee48e63e1ca3
+
+Output | Source | Window before trimming (ms) | Playback speed
+normal/key-01.wav | Manual typewriter strikes | 305-478 | 0.882x
+normal/key-02.wav | Manual typewriter strikes | 1295-1500 | 0.930x
+normal/key-03.wav | Manual typewriter strikes | 2620-2820 | 0.845x
+normal/key-04.wav | Manual typewriter strikes | 4100-4300 | 0.896x
+normal/key-05.wav | Manual typewriter strikes | 5180-5400 | 0.880x
+normal/key-06.wav | Manual typewriter strikes | 6210-6410 | 0.890x
+normal/key-07.wav | Manual typewriter strikes | 7210-7440 | 0.902x
+normal/key-08.wav | Manual typewriter strikes | 8280-8500 | 0.867x
+normal/key-09.wav | Manual typewriter strikes | 9250-9470 | 0.874x
+enter/enter-01.wav | Mechanical carriage returns | 1030-1250 | 1.180x
+enter/enter-02.wav | Mechanical carriage returns | 4442-4640 | 1.120x
+space/space-01.wav | Mechanical carriage returns | 7622-7800 | 1.200x
+backspace/backspace-01.wav | Mechanical carriage returns | 1300-1510 | 0.850x
+tab/tab-01.wav | Mechanical carriage returns | 689-785 | 0.850x
+
+Edits include mono downmix, rumble and treble filtering, resampling, onset
+trimming, level matching and edge fades. Output is mono PCM16 at 44.1 kHz.
+The Enter samples are mechanical. Choose an optional bell in SoundType.
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.

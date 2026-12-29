@@ -5,9 +5,10 @@ namespace SoundType.Input;
 
 public static class KeyIdentityMapper
 {
-    public static KeyIdentity FromVirtualKey(int virtualKey)
+    public static KeyIdentity FromVirtualKey(int virtualKey) => FromKey(KeyInterop.KeyFromVirtualKey(virtualKey));
+
+    public static KeyIdentity FromKey(Key key)
     {
-        Key key = KeyInterop.KeyFromVirtualKey(virtualKey);
         string code = key switch
         {
             Key.Return => "Enter",
@@ -25,6 +26,17 @@ public static class KeyIdentityMapper
             Key.CapsLock => "CapsLock",
             Key.Escape => "Escape",
             Key.Snapshot => "PrintScreen",
+            // Several WPF keys have enum aliases. The file format and keyboard view
+            // need a stable code even when Enum.ToString chooses a different name.
+            Key.PageUp => "PageUp",
+            Key.PageDown => "PageDown",
+            Key.Oem3 => "Oem3",
+            Key.Oem1 => "Oem1",
+            Key.Oem5 => "Oem5",
+            Key.Oem6 => "Oem6",
+            Key.OemOpenBrackets => "OemOpenBrackets",
+            Key.OemQuotes => "OemQuotes",
+            Key.OemQuestion => "OemQuestion",
             _ => key.ToString()
         };
 

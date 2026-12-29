@@ -1,0 +1,4 @@
+Version 1.0.1 omits keypress-016.wav. The same press and release appear
+in keypress-021.wav with about 22 ms less lead-in (aligned correlation
+above 0.998). Retained files are unchanged. See SOURCE_README.txt and
+pack.json for the original OpenGameArt recording and CC0 attribution.

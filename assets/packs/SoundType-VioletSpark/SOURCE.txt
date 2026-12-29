@@ -1,0 +1,43 @@
+Violet Spark
+
+Original keyboard effects generated for SoundType with OpenAI Sound.
+The keyboard style is an interpretation. No physical model was sampled.
+Each sample was cut from a distinct passage of the takes listed below.
+Source WAV SHA-256
+1   8a1e2ec287c33493e9254fc8ffff4421e50bacb5ae90340ade3ea9c89c74b113
+2   4aeca7fd74a1e9eebeaf15778313c122d0b8a94a3a58946bec4e551356c6fcbd
+
+The selected hits were converted to mono, equalized, trimmed, adjusted for
+pitch and level, and faded at the edges. Files are 44.1 kHz, 16-bit PCM.
+Special keys use hits chosen by ear for their sound.
+
+File                        ID  Start     End  Speed
+Times in milliseconds from the indicated take
+normal/key-01.wav           1     484     555  0.9100
+normal/key-02.wav           1    1310    1385  0.9100
+normal/key-03.wav           1    2321    2395  0.9100
+normal/key-04.wav           1    3253    3316  0.8827
+normal/key-05.wav           1    4212    4268  0.9100
+normal/key-06.wav           1    5182    5250  0.9100
+normal/key-07.wav           1    6135    6197  0.9100
+normal/key-08.wav           1    7127    7189  0.9100
+normal/key-09.wav           1    7772    7838  0.9100
+normal/key-10.wav           2    1624    1685  0.9100
+normal/key-11.wav           2    3147    3208  0.9100
+normal/key-12.wav           2    6511    6575  0.9100
+normal-release/key-01.wav   2     187     243  0.9100
+normal-release/key-02.wav   2     385     439  0.9100
+normal-release/key-03.wav   2     669     728  0.9100
+normal-release/key-04.wav   2    1258    1301  0.9100
+normal-release/key-05.wav   2    1726    1786  0.9100
+normal-release/key-06.wav   2    2825    2878  0.9100
+normal-release/key-07.wav   2    3243    3284  0.9100
+normal-release/key-08.wav   2    4405    4442  0.9100
+normal-release/key-09.wav   2    6846    6888  0.9100
+space/key-01.wav            2     296     370  0.7826
+space/key-02.wav            2    2228    2299  0.7644
+backspace/key-01.wav        1    9112    9186  0.8554
+tab/key-01.wav              1   10823   10897  0.8190
+enter/key-01.wav            2    8539    8616  0.7462
+
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.

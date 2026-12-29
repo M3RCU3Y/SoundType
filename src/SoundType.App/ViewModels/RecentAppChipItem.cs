@@ -1,18 +1,11 @@
-using MediaBrush = System.Windows.Media.Brush;
-using MediaFontFamily = System.Windows.Media.FontFamily;
 using MediaImageSource = System.Windows.Media.ImageSource;
 
 namespace SoundType.App.ViewModels;
 
 internal sealed class RecentAppChipItem(string processName)
 {
-    private readonly AppVisual _visual = AppVisual.ForProcess(processName);
-
+    public MediaImageSource IconSource { get; } = AppVisual.ForProcess(processName);
     public string ProcessName { get; } = processName;
-    public string IconText => _visual.IconText;
-    public MediaFontFamily IconFont => _visual.IconFontFamily;
-    public MediaBrush IconForeground => _visual.IconForeground;
-    public MediaImageSource? IconSource => _visual.IconSource;
 
     public override string ToString() => ProcessName;
 }

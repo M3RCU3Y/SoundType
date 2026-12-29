@@ -2,7 +2,7 @@
   "id": "ksp-opera-gx",
   "name": "Opera GX Keyboard",
   "author": "Mechvibes Community / KeyboardSounds Pro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Crisp Opera GX browser keyboard profile imported from KeyboardSounds Pro.",
   "license": "MIT. Source: keyboard-sounds/keyboardsounds-pro desktop/bundled-profiles/opera-gx.",
   "tags": [
@@ -15,12 +15,7 @@
     "normal": [
       "normal/1real.wav",
       "normal/2real.wav",
-      "normal/3real.wav",
-      "normal/4real.wav",
-      "normal/5real.wav",
-      "normal/6real.wav",
-      "normal/7real.wav",
-      "normal/10real.wav"
+      "normal/3real.wav"
     ],
     "enter": [
       "enter/enter.wav"
@@ -42,5 +37,7 @@
     "pitchVariation": 0,
     "randomize": true
   },
+  "previewBackground": "#601535",
+  "previewAccent": "#FF316F",
   "previewImage": "preview.png"
 }

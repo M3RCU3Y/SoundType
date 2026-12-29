@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Soft, low scissor-key taps from a Logitech K811, studio recorded.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#355076",
+  "previewAccent": "#D4DBFF",
   "previewImage": "preview.png",
   "tags": [
     "keyboard",

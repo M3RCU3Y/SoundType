@@ -1,0 +1,12 @@
+Source: KeyboardSounds Pro desktop/bundled-profiles/mx-brown (MIT).
+Upstream license is preserved in LICENSE.
+
+Version 1.0.1 isolates the actual Enter release. The upstream release file
+also included the strike from enter.mp3 approximately 18 ms into the clip.
+Decoded release_enter.mp3 with libsndfile at 44.1 kHz mono, retained frames
+[4410, 8379) (100 to 190 ms), applied linear edge fades over the first 88
+and last 882 frames, multiplied by 1.625 to balance against other releases,
+and saved as PCM16 WAV without another lossy encoding step.
+
+Input SHA256: c3e4a000ef5540f485d760a5c4c06adf8d38d9814989302b8d5b42eab472dc4b
+Output SHA256: c15ae2847b48b1ec9e879b21bc10876a0051e3b4a0c703b703733127751563c7

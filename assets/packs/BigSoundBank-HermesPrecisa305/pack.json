@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Crisp manual typewriter clacks with a recorded spacebar and authentic margin bell.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#195448",
+  "previewAccent": "#82FFBD",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

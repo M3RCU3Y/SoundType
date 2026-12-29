@@ -98,9 +98,9 @@ Sources:
 - https://opengameart.org/content/pleasing-bell-sound-effect
 - https://opengameart.org/content/correct-bell
 - https://freesound.org/people/domrodrig/sounds/116779/ (Reception Bell and Felt Desk Bell)
-- https://freesound.org/people/geraldfiebig/sounds/323130/ (Silver Cycle Bell and Soft Cycle Chime)
+- https://freesound.org/people/geraldfiebig/sounds/323130/ (acoustic reference for the modeled Silver Cycle Bell and Soft Cycle Chime)
 
-License: Creative Commons 0 / public domain on the source pages. The bundled WAV files are trimmed, filtered, mixed, normalized, and shaped with post-attack monotonic fades for low-latency app playback. The classic typewriter bell derivative keeps a longer residual ring tail with a steady decay, and the deep typewriter bell derivative is pitched and filtered lower so it is distinct from the classic bell.
+License: Creative Commons 0 / public domain on the source pages. The bundled WAV files are trimmed, filtered, mixed, normalized, and shaped with post-attack monotonic fades for low-latency app playback. The two cycle bells recreate the metal resonances without the field recording. Warm Carriage Bell combines a short CC0 carriage sound with a modeled bell. The classic typewriter bell derivative keeps a longer residual ring tail with a steady decay, and the deep typewriter bell derivative is pitched and filtered lower so it is distinct from the classic bell.
 
 ## Additional CC0 studio recordings
 
@@ -113,6 +113,10 @@ Quiet Singing Bowl by Monkay: https://freesound.org/people/Monkay/sounds/48325/
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 Processed from public HQ MP3 previews. Pack-local source files document edits.
 Faranta credits Zott820261006 and radwoc (Freesound pack 20825).
+
+## SoundType original effects
+
+Willow Air, Hearth Desktop, Midnight Marble, Violet Spark, Night Press and Linen Typewriter contain original generated effects made with OpenAI Sound. Brass Plunger, Porcelain Drop, Crystal Tick and Amber Bell (Enter overlays 21–24) use the same source method. The CC0 notices for the earlier bells apply only to those recordings. Source take identifiers and editing notes appear in each original pack's SOURCE.txt and SoundType-EnterDing/SOUNDTYPE_BELLS_SOURCE.txt.
 
 ## October 2026 CC0 collection
 
@@ -127,9 +131,8 @@ CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 BigSoundBank and OpenGameArt samples use original WAV downloads; the ALPS
 recording uses its public HQ MP3 preview. Converted, trimmed, filtered,
 normalized and faded for playback. Each pack records exact excerpts and source
-hashes in SOURCE.txt; overlay 20 uses HERMES_BELL_SOURCE.txt. Pack illustrations
-were generated with the built-in image_gen tool and are representative rather
-than official manufacturer images. See docs/PACK_ARTWORK.md for their prompts.
+hashes in SOURCE.txt; overlay 20 uses HERMES_BELL_SOURCE.txt. SoundType packs use original, stylized Blender illustrations. See
+https://github.com/M3RCU3Y/SoundType/blob/main/docs/PACK_ARTWORK.md for the models and credits.
 
 ## Distinct-switch CC0 collection
 

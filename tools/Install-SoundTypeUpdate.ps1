@@ -5,6 +5,8 @@ $workRoot = [IO.Path]::GetFullPath($WorkDir).TrimEnd('\')
 $stageRoot = Join-Path $workRoot 'payload'
 $backupRoot = Join-Path $workRoot 'backup'
 $journal = New-Object 'System.Collections.Generic.List[object]'
+$journalPath = Join-Path $workRoot 'journal.jsonl'
+$journalEncoding = [Text.UTF8Encoding]::new($false)
 $processExited = $false
 $restartedProcess = $null
 $instanceMutex = $null
@@ -58,14 +60,19 @@ function Record-Change([object]$item) {
     # Windows PowerShell Add-Content excludes readers while opening its writer.
     # AppendAllText shares reads, so inspecting the recovery log cannot abort an update.
     $line = ($item | ConvertTo-Json -Compress) + [Environment]::NewLine
-    [IO.File]::AppendAllText((Join-Path $workRoot 'journal.jsonl'), $line, (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::AppendAllText($journalPath, $line, $journalEncoding)
 }
 function Resolve-Child([string]$root,[string]$relative) {
-    $path = [IO.Path]::GetFullPath((Join-Path $root $relative))
+    if ([IO.Path]::IsPathRooted($relative)) { throw 'Unsafe update path.' }
+    $path = [IO.Path]::GetFullPath([IO.Path]::Combine($root,$relative))
     if (-not $path.StartsWith($root + '\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe update path.' }
+    # Check every component again on each access, including after handoff.
+    # FileInfo reads attributes in one call, even for a dangling reparse point.
+    # A missing entry returns -1, which would otherwise match every flag.
     $ancestor = $path
     while ($ancestor.Length -ge $root.Length) {
-        if ((Test-Path -LiteralPath $ancestor) -and ((Get-Item -LiteralPath $ancestor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Update path contains a link.' }
+        $attributes = [IO.FileInfo]::new($ancestor).Attributes
+        if ([int]$attributes -ne -1 -and ($attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Update path contains a link.' }
         $ancestor = [IO.Path]::GetDirectoryName($ancestor)
     }
     return $path
@@ -108,10 +115,12 @@ try {
     if ($installRoot.Length -le 3 -or -not (Test-Path -LiteralPath (Join-Path $installRoot 'SoundType.exe')) -or $workRoot -eq $installRoot -or $workRoot.StartsWith($installRoot + '\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid update destination.' }
     $files = Get-Content -LiteralPath (Join-Path $workRoot 'files.json') -Raw | ConvertFrom-Json
     if ($files.Count -eq 0 -or $files -notcontains 'SoundType.exe') { throw 'Incomplete update.' }
+    $parents = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     foreach ($file in $files) {
         $source = Resolve-Child $stageRoot $file
         $target = Resolve-Child $installRoot $file
-        if (-not (Test-Path -LiteralPath $source -PathType Leaf) -or (Test-Path -LiteralPath $target -PathType Container)) { throw 'Update file collision or missing payload.' }
+        if (-not [IO.File]::Exists($source) -or [IO.Directory]::Exists($target)) { throw 'Update file collision or missing payload.' }
+        [void]$parents.Add([IO.Path]::GetDirectoryName($target))
     }
     $legacyFiles = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     $newFiles = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
@@ -148,21 +157,22 @@ try {
         foreach ($file in $candidates) {
             if ($file -eq 'SoundType.exe' -or $newFiles.Contains($file)) { continue }
             $target = Resolve-Child $installRoot $file
-            if (Test-Path -LiteralPath $target -PathType Leaf) { [void]$legacyFiles.Add($file) }
+            if ([IO.File]::Exists($target)) { [void]$legacyFiles.Add($file) }
         }
     }
-    # Probe destination directories while the current app is still open.
+    # Probe the nearest existing ancestor once per distinct destination.
     $directories = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-    foreach ($file in $files) {
-        $directory = [IO.Path]::GetDirectoryName((Resolve-Child $installRoot $file))
-        while (-not (Test-Path -LiteralPath $directory -PathType Container)) {
-            if (Test-Path -LiteralPath $directory -PathType Leaf) { throw 'Update directory collides with a file.' }
+    foreach ($directory in $parents) {
+        while (-not [IO.Directory]::Exists($directory)) {
+            if ($directory -eq $installRoot -or [IO.File]::Exists($directory)) { throw 'Update directory collides with a file.' }
             $directory = [IO.Path]::GetDirectoryName($directory)
         }
         [void]$directories.Add($directory)
     }
     foreach ($directory in $directories) {
-        $probe = Join-Path $directory ('.SoundType-update-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+        $name = '.SoundType-update-' + [Guid]::NewGuid().ToString('N') + '.tmp'
+        $relativeDirectory = $directory.Substring($installRoot.Length).TrimStart('\')
+        $probe = Resolve-Child $installRoot ([IO.Path]::Combine($relativeDirectory, $name))
         try { [IO.File]::WriteAllText($probe, 'write test') }
         finally { if (Test-Path -LiteralPath $probe -PathType Leaf) { Remove-Item -LiteralPath $probe -Force } }
     }
@@ -190,7 +200,7 @@ try {
         $target = Resolve-Child $installRoot $file
         if (Test-Path -LiteralPath $target) {
             $backup = Resolve-Child $backupRoot $file
-            New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($backup)) -Force | Out-Null
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($backup))
             Copy-Item -LiteralPath $target -Destination $backup -Force
         }
         $completed++
@@ -201,7 +211,7 @@ try {
     foreach ($file in $installFiles) {
         $target = Resolve-Child $installRoot $file
         Record-Change ([pscustomobject]@{Path=$file;Existed=(Test-Path -LiteralPath $target);Operation='Copy'})
-        New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($target)) -Force | Out-Null
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
         if ($file -eq 'SoundType.exe') { Copy-ExecutableAtomically (Resolve-Child $stageRoot $file) $target }
         else { Copy-Item -LiteralPath (Resolve-Child $stageRoot $file) -Destination $target -Force }
         $completed++
@@ -247,12 +257,16 @@ try {
     $restored = $true
     Update-InstallProgress 0 'Restoring your previous version...'
     for ($i=$journal.Count-1; $i -ge 0; $i--) {
+        if ($installWindow) {
+            $percent = [int](100 * ($journal.Count - 1 - $i) / $journal.Count)
+            Update-InstallProgress $percent ("Restoring your previous version... {0}%" -f $percent)
+        }
         try {
             $item = $journal[$i]
             $target = Resolve-Child $installRoot $item.Path
             if ($item.Operation -eq 'Delete' -and (Test-Path -LiteralPath $target -PathType Leaf)) { continue }
             if ($item.Existed) {
-                New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($target)) -Force | Out-Null
+                [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
                 if ($item.Path -eq 'SoundType.exe') { Copy-ExecutableAtomically (Resolve-Child $backupRoot $item.Path) $target }
                 else { Copy-Item -LiteralPath (Resolve-Child $backupRoot $item.Path) -Destination $target -Force }
             }

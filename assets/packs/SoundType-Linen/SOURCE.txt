@@ -1,0 +1,27 @@
+Linen Typewriter
+
+Original effects generated with OpenAI Sound for SoundType on 2026-12-25.
+Each source is an AI-generated effect. The descriptions refer to the intended
+sound, with no claim of a physical recording or exact machine model.
+No third-party sound files were imported for these effects.
+
+Source WAVs (stereo, 48 kHz). SHA-256 identifies each original take.
+Felt-damped electric typewriter taps | a19e223a3b658e3f4cd58597769dfb87f9affe7b4f4e2b7dec969551aa961d61
+Portable typewriter mechanisms | cb41d400c271005e39ff8ccfaa7845d802d7e1565ebd338b184ed8fa90890283
+
+Output | Source | Window before trimming (ms) | Playback speed
+normal/key-01.wav | Felt-damped electric typewriter taps | 526-655 | 0.991x
+normal/key-02.wav | Felt-damped electric typewriter taps | 2180-2375 | 1.017x
+normal/key-03.wav | Felt-damped electric typewriter taps | 4090-4270 | 0.957x
+normal/key-04.wav | Felt-damped electric typewriter taps | 6470-6655 | 0.989x
+normal/key-05.wav | Felt-damped electric typewriter taps | 9590-9770 | 1.030x
+enter/enter-01.wav | Portable typewriter mechanisms | 9610-9920 | 1.050x
+space/space-01.wav | Portable typewriter mechanisms | 2050-2260 | 1.040x
+space/space-02.wav | Portable typewriter mechanisms | 5160-5370 | 1.040x
+tab/tab-01.wav | Portable typewriter mechanisms | 7030-7270 | 1.120x
+backspace/backspace-01.wav | Portable typewriter mechanisms | 205-455 | 1.230x
+
+Edits include mono downmix, rumble and treble filtering, resampling, onset
+trimming, level matching and edge fades. Output is mono PCM16 at 44.1 kHz.
+The Enter samples are mechanical. Choose an optional bell in SoundType.
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.

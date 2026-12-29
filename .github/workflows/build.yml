@@ -28,6 +28,10 @@ jobs:
         shell: pwsh
         run: .\tools\publish-portable.ps1
 
+      - name: Verify portable content, upgrade and rollback
+        shell: pwsh
+        run: dotnet run --project tools/SoundType.ReleaseVerifier --configuration Release -- --install
+
       - name: Upload portable artifact
         uses: actions/upload-artifact@v4
         with:

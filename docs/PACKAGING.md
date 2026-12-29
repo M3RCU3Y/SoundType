@@ -32,7 +32,19 @@ Or, with `dotnet` on `PATH`:
 dotnet test .\SoundType.sln
 ```
 
+## Verify the packaged app
+
+After publishing, run the offline release verifier from the repository root. Its full instructions are in `tools/SoundType.ReleaseVerifier/README.md` in the source tree.
+
+```powershell
+.\.tools\dotnet\dotnet.exe run --project tools/SoundType.ReleaseVerifier -- --install
+```
+
+This checks the staged ZIP against the launch folder, validates all icon frames and embedded update code, and exercises upgrade and rollback in disposable folders. The packaged `Documentation/README.md` comes from `docs/PORTABLE_README.md` in the source tree. The Windows build workflow runs the verifier before uploading an artifact.
+
 ## Publish Portable Zip
+
+If the local portable build is running, choose **Exit** from its tray menu first. The script checks for that running copy before clearing the output folder.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\publish-portable.ps1
@@ -96,13 +108,21 @@ and removed files. Builds with the older flat-only package validator need a fres
 extraction to adopt this layout (or an intermediate flat build containing the
 updated validator).
 
+## Upgrading from 1.1.0
+
+Version 1.1.0 gives its update helper 30 seconds to check the destination before SoundType exits. A slow drive or a synced temporary directory can exceed that limit. If the check times out, the existing installation stays in place. Retry when the disk is quiet or use the manual upgrade steps below.
+
+1. Use **Tray menu → Exit**. Keep a backup of the current folder.
+2. Extract the entire new ZIP into a fresh folder. Copy any custom pack folders into `Assets\packs` before the first launch. Use the new versions of the bundled packs.
+3. Run the new `SoundType.exe`. Settings stay in `%APPDATA%\SoundType`. If the executable moved and you use **Start with Windows**, turn that option off and back on to update its path.
+
 ## Publishing An Update
 
 Use a higher numeric version for each release, and use the same version in the
-build and GitHub tag. For example, build a future `v1.1.1` release with:
+build and GitHub tag. Use the repository packaging script with the intended version.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\publish-portable.ps1 -Version 1.1.1
+powershell -ExecutionPolicy Bypass -File .\tools\publish-portable.ps1 -Version 1.2.0
 ```
 
 Attach both `SoundType-win-x64-Release-portable.zip` and

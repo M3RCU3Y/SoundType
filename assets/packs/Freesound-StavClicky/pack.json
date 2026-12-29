@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Bright, snappy clicky-switch presses, each one a separate recording.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#175594",
+  "previewAccent": "#8DE5FF",
   "previewImage": "preview.png",
   "tags": [
     "switch",

@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Thick, crisp click-bar snaps from Kailh Box Jade switches.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#135347",
+  "previewAccent": "#88FFAE",
   "previewImage": "preview.png",
   "tags": [
     "switch",

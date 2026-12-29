@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using SoundType.Audio;
 using SoundType.Core.Models;
 using NAudio.Wave;
@@ -181,6 +182,8 @@ public sealed class SoundPackTests
         IReadOnlyList<SoundPackMetadata> packs = loader.DiscoverPacks(packsRoot);
 
         Assert.NotEmpty(packs);
+        Assert.Distinct(packs.Select(pack => pack.Id), StringComparer.OrdinalIgnoreCase);
+        Assert.Distinct(packs.Select(pack => pack.Name), StringComparer.OrdinalIgnoreCase);
         foreach (SoundPackMetadata pack in packs)
         {
             var validation = loader.Validate(pack);
@@ -191,6 +194,24 @@ public sealed class SoundPackTests
                 loaded.Samples.Values.SelectMany(samples => samples).All(sample => sample.DecodedSamples.Length > 0),
                 $"{pack.Id} has at least one sample that failed to decode.");
         }
+    }
+
+    [Fact]
+    public void Load_SharesEnterBellBuffersAcrossGroupsAndNormalizesOnlyOnce()
+    {
+        string root = Path.Combine(FindRepositoryRoot(), "assets", "packs", "SoundType-EnterDing");
+        SoundPackLoader loader = new();
+        LoadedSoundPack pack = loader.Load(loader.TryLoadMetadata(root)!);
+        LoadedSoundSample bell = Assert.Single(pack.Samples["ding-01"]);
+        Assert.Same(bell, pack.Samples["normal"].Single(s => s.RelativePath == bell.RelativePath));
+        Assert.Same(bell, pack.Samples["enter"].Single(s => s.RelativePath == bell.RelativePath));
+
+        // An independent load without aliases should yield exactly the same levels.
+        SoundPackMetadata metadata = loader.TryLoadMetadata(root)!;
+        metadata.Groups = new() { ["normal"] = metadata.Groups["normal"] };
+        LoadedSoundSample reference = loader.Load(metadata).Samples["normal"].Single(s => s.RelativePath == bell.RelativePath);
+        Assert.NotSame(reference.DecodedSamples, bell.DecodedSamples);
+        Assert.Equal(reference.DecodedSamples, bell.DecodedSamples);
     }
 
     [Fact]
@@ -217,6 +238,41 @@ public sealed class SoundPackTests
                     $"{Path.GetFileName(path)} fades then swells again near window {i}: {rms[i - 1]:0.00000} -> {rms[i]:0.00000}.");
             }
         }
+    }
+
+    [Theory]
+    [InlineData("ding-14.wav")]
+    [InlineData("ding-16.wav")]
+    public void CycleBells_KeepRoomNoiseOutOfTheRing(string file)
+    {
+        string path = Path.Combine(FindRepositoryRoot(), "assets", "packs", "SoundType-EnterDing", "enter", file);
+        (double[] mono, int rate) = ReadMono(path);
+        // After the spring strike the shell rings above 1 kHz. The old field
+        // recording had appreciable low-frequency speech under that ring.
+        double[] tail = mono[(rate / 4)..];
+        var low = NAudio.Dsp.BiQuadFilter.LowPassFilter(rate, 450, 0.707f);
+        var second = NAudio.Dsp.BiQuadFilter.LowPassFilter(rate, 450, 0.707f);
+        double[] room = tail.Select(x => (double)second.Transform(low.Transform((float)x))).ToArray();
+        Assert.True(Rms(room) < Rms(tail) * 0.1, $"{file} has too much low-frequency sound after the strike.");
+    }
+
+    [Fact]
+    public void EnterBellSelection_NoLoudOutlierWhenSwitchingAtFixedVolume()
+    {
+        string root = Path.Combine(FindRepositoryRoot(), "assets", "packs", "SoundType-EnterDing");
+        SoundPackLoader loader = new();
+        LoadedSoundPack pack = loader.Load(loader.TryLoadMetadata(root)!);
+        // Compare the loudest 100 ms in each *loaded* bell, including pack normalization.
+        var peaks = pack.Samples["enter"].Select(sample =>
+        {
+            int width = 4410 * 2;
+            double level = sample.DecodedSamples.Chunk(width)
+                .Where(chunk => chunk.Length == width)
+                .Max(chunk => Math.Sqrt(chunk.Average(x => (double)x * x)));
+            return (sample.RelativePath, Level: level);
+        }).OrderBy(p => p.Level).ToArray();
+        double median = peaks[peaks.Length / 2].Level;
+        Assert.True(peaks[^1].Level < median * 2.25, $"{peaks[^1].RelativePath} exceeds the median by over 7 dB.");
     }
 
     [Fact]
@@ -357,11 +413,22 @@ public sealed class SoundPackTests
 
         foreach (SoundPackMetadata pack in new SoundPackLoader().DiscoverPacks(packsRoot))
         {
-            IEnumerable<string> files = pack.Groups.Values.SelectMany(group => group)
-                .Select(relative => Path.GetFullPath(Path.Combine(pack.FolderPath, relative)))
-                .Distinct(StringComparer.OrdinalIgnoreCase);
-            foreach (string file in files)
+            HashSet<string> referenced = new(StringComparer.OrdinalIgnoreCase);
+            foreach ((string group, List<string> entries) in pack.Groups)
             {
+                HashSet<string> inGroup = new(StringComparer.OrdinalIgnoreCase);
+                foreach (string entry in entries)
+                {
+                    string path = Path.GetFullPath(Path.Combine(pack.FolderPath, entry));
+                    Assert.True(inGroup.Add(path), $"{pack.Id} repeats {entry} within {group}.");
+                    referenced.Add(path);
+                }
+            }
+
+            foreach (string file in Directory.EnumerateFiles(pack.FolderPath, "*", SearchOption.AllDirectories)
+                .Where(path => Path.GetExtension(path).ToLowerInvariant() is ".wav" or ".mp3"))
+            {
+                Assert.True(referenced.Contains(file), $"Unreferenced bundled audio: {file}");
                 string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
                 string label = Path.GetRelativePath(packsRoot, file);
                 if (!firstPathByHash.TryAdd(hash, label))
@@ -375,7 +442,7 @@ public sealed class SoundPackTests
     }
 
     [Fact]
-    public void BuiltInVisiblePacks_HavePreviewPngArtwork()
+    public void BuiltInVisiblePacks_HaveUniqueHighResolutionCoversAndLighting()
     {
         string packsRoot = Path.Combine(FindRepositoryRoot(), "assets", "packs");
         SoundPackLoader loader = new();
@@ -384,88 +451,65 @@ public sealed class SoundPackTests
             .Where(pack => !pack.Tags.Any(tag => tag.Equals("hidden", StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
+        Dictionary<string, string> owners = new(StringComparer.Ordinal);
         Assert.NotEmpty(packs);
         foreach (SoundPackMetadata pack in packs)
         {
             Assert.Equal("preview.png", pack.PreviewImage);
             string previewPath = Path.Combine(pack.FolderPath, pack.PreviewImage!);
             Assert.True(File.Exists(previewPath), $"{pack.Id} is missing preview.png.");
-            Assert.True(new FileInfo(previewPath).Length > 0, $"{pack.Id} preview.png is empty.");
+            Assert.Matches("^#[a-fA-F0-9]{6}$", pack.PreviewBackground);
+            Assert.Matches("^#[a-fA-F0-9]{6}$", pack.PreviewAccent);
+            byte[] png = File.ReadAllBytes(previewPath);
+            Assert.True(png.Length > 32, $"{pack.Id} preview.png has no complete PNG header.");
+            Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, png[..8]);
+            Assert.Equal(512, BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)));
+            Assert.Equal(512, BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
+            Assert.Equal(6, png[25]); // PNG color type 6 carries a separate alpha channel.
+            string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(png));
+            Assert.True(owners.TryAdd(hash, pack.Id), $"{pack.Id} and {owners[hash]} share preview.png.");
         }
     }
 
-    private static IReadOnlyList<double> ReadWindowedRms(string path, double windowSeconds = 0.025)
+    private static (double[] Mono, int Rate) ReadMono(string path)
     {
         using AudioFileReader reader = new(path);
         int channels = reader.WaveFormat.Channels;
-        int windowFrames = Math.Max(1, (int)Math.Round(reader.WaveFormat.SampleRate * windowSeconds));
-        List<float> buffer = [];
-        float[] readBuffer = new float[reader.WaveFormat.SampleRate * channels];
+        int rate = reader.WaveFormat.SampleRate;
+        float[] buffer = new float[rate * channels];
+        List<double> mono = [];
         int read;
-        while ((read = reader.Read(readBuffer, 0, readBuffer.Length)) > 0)
+        while ((read = reader.Read(buffer, 0, buffer.Length)) > 0)
         {
-            buffer.AddRange(readBuffer.Take(read));
-        }
-
-        List<double> rms = [];
-        int totalFrames = buffer.Count / channels;
-        for (int frame = 0; frame < totalFrames; frame += windowFrames)
-        {
-            double sumSquares = 0.0;
-            int framesRead = 0;
-            for (int localFrame = frame; localFrame < Math.Min(totalFrames, frame + windowFrames); localFrame++)
+            for (int frame = 0; frame < read; frame += channels)
             {
-                double sample = 0.0;
+                double sum = 0;
                 for (int channel = 0; channel < channels; channel++)
-                {
-                    sample += buffer[(localFrame * channels) + channel];
-                }
-
-                sample /= channels;
-                sumSquares += sample * sample;
-                framesRead++;
+                    sum += buffer[frame + channel];
+                mono.Add(sum / channels);
             }
-
-            rms.Add(Math.Sqrt(sumSquares / Math.Max(1, framesRead)));
         }
+        return (mono.ToArray(), rate);
+    }
 
-        return rms;
+    private static double Rms(double[] samples) => Math.Sqrt(samples.Average(sample => sample * sample));
+
+    private static IReadOnlyList<double> ReadWindowedRms(string path, double windowSeconds = 0.025)
+    {
+        (double[] mono, int rate) = ReadMono(path);
+        return mono.Chunk(Math.Max(1, (int)Math.Round(rate * windowSeconds))).Select(Rms).ToArray();
     }
 
     private static double EstimateZeroCrossingFrequency(string path)
     {
-        using AudioFileReader reader = new(path);
-        int channels = reader.WaveFormat.Channels;
-        List<float> buffer = [];
-        float[] readBuffer = new float[reader.WaveFormat.SampleRate * channels];
-        int read;
-        while ((read = reader.Read(readBuffer, 0, readBuffer.Length)) > 0)
-        {
-            buffer.AddRange(readBuffer.Take(read));
-        }
-
-        int totalFrames = buffer.Count / channels;
+        (double[] mono, int rate) = ReadMono(path);
         int crossings = 0;
-        double previous = 0.0;
-        for (int frame = 0; frame < totalFrames; frame++)
+        for (int i = 1; i < mono.Length; i++)
         {
-            double current = 0.0;
-            for (int channel = 0; channel < channels; channel++)
-            {
-                current += buffer[(frame * channels) + channel];
-            }
-
-            current /= channels;
-            if (frame > 0 && ((previous < 0.0 && current >= 0.0) || (previous > 0.0 && current <= 0.0)))
-            {
+            if ((mono[i - 1] < 0 && mono[i] >= 0) || (mono[i - 1] > 0 && mono[i] <= 0))
                 crossings++;
-            }
-
-            previous = current;
         }
-
-        double durationSeconds = totalFrames / (double)reader.WaveFormat.SampleRate;
-        return crossings / Math.Max(0.001, durationSeconds) / 2.0;
+        return crossings / Math.Max(0.001, mono.Length / (double)rate) / 2.0;
     }
 
     private static string CreatePackRoot(string json)

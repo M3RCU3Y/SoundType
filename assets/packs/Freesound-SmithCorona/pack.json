@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Lively metal-and-paper taps from a Smith Corona typewriter.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#2D5369",
+  "previewAccent": "#78F2F4",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

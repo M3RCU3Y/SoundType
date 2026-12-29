@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Short, flat butterfly-switch taps from a 2018 MacBook Pro.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#244371",
+  "previewAccent": "#AE98FF",
   "previewImage": "preview.png",
   "tags": [
     "keyboard",

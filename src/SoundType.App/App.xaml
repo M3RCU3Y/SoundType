@@ -2,8 +2,19 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:SoundType.App"
+             xmlns:controls="clr-namespace:SoundType.App.Controls"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
+        <DataTemplate DataType="{x:Type controls:Symbol}">
+            <controls:Glyph Kind="{Binding}" Size="{Binding FontSize,RelativeSource={RelativeSource AncestorType=Button},FallbackValue=18}"
+                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
+        </DataTemplate>
+        <DataTemplate x:Key="IconCaption">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <controls:Glyph Kind="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Size="16" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
         <SolidColorBrush x:Key="AppBackgroundBrush" Color="#090D14"/>
         <SolidColorBrush x:Key="PanelBrush" Color="#101821"/>
         <SolidColorBrush x:Key="PanelAltBrush" Color="#17212C"/>
@@ -39,6 +50,71 @@
         </LinearGradientBrush>
         <DropShadowEffect x:Key="CardShadowEffect" Color="#000000" BlurRadius="24" ShadowDepth="8" Opacity="0.35"/>
         <DropShadowEffect x:Key="SoftShadowEffect" Color="#000000" BlurRadius="14" ShadowDepth="4" Opacity="0.28"/>
+
+        <Style x:Key="KeycapStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Foreground" Value="#ECF2FD"/>
+            <Setter Property="BorderBrush" Value="#425572"/>
+            <Setter Property="Background" Value="#293952"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <Grid>
+                                <Border CornerRadius="10" Background="{TemplateBinding BorderBrush}" Margin="0,3,0,0"/>
+                                <Border x:Name="Face" CornerRadius="10" BorderThickness="{TemplateBinding BorderThickness}" Margin="0,0,0,4"
+                                        Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                                    <Grid>
+                                        <Border CornerRadius="9">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.1,1">
+                                                    <GradientStop Offset="0" Color="#1BFFFFFF"/>
+                                                    <GradientStop Offset="0.55" Color="#03FFFFFF"/>
+                                                    <GradientStop Offset="1" Color="#10010B23"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border x:Name="KeyLight" CornerRadius="9" Background="{DynamicResource KeycapAccent}" Opacity="0"/>
+                                        <Border CornerRadius="9" BorderThickness="0,1,0,0" BorderBrush="#1BFFFFFF"/>
+                                        <Border x:Name="Assignment" Background="#C9A5FF" Width="13" Height="3" CornerRadius="2" VerticalAlignment="Top" Margin="0,4,0,0" Visibility="Hidden"/>
+                                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                        <Border x:Name="IndexBar" Background="#6BFFFFFF" Width="14" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Margin="0,0,0,7" Visibility="Hidden"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Content" Value="F"><Setter TargetName="IndexBar" Property="Visibility" Value="Visible"/></Trigger>
+                            <Trigger Property="Content" Value="J"><Setter TargetName="IndexBar" Property="Visibility" Value="Visible"/></Trigger>
+                            <Trigger Property="Tag" Value="Mapped"><Setter TargetName="Assignment" Property="Visibility" Value="Visible"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#FFFFFF"/></Trigger>
+                            <Trigger Property="Tag" Value="Guide">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource KeycapAccent}"/>
+                                <Setter TargetName="Face" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="KeyLight" Property="Opacity" Value="0.28"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#CAE3FF"/>
+                                <Setter TargetName="KeyLight" Property="Opacity" Value="0.25"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="Margin" Value="0,3,0,1"/>
+                                <Setter TargetName="KeyLight" Property="Opacity" Value="0.7"/>
+                                <Setter Property="Foreground" Value="#081421"/>
+                            </Trigger>
+                            <Trigger Property="Selector.IsSelected" Value="True">
+                                <Setter TargetName="Face" Property="Margin" Value="0,3,0,1"/>
+                                <Setter TargetName="KeyLight" Property="Opacity" Value="0.95"/>
+                                <Setter Property="Foreground" Value="#081421"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>

@@ -1,3 +1,5 @@
+using SoundType.Core.Models;
+
 namespace SoundType.Core.Services;
 
 public sealed class RecentAppTracker
@@ -19,7 +21,7 @@ public sealed class RecentAppTracker
 
     public void Record(string? processName)
     {
-        string? normalizedName = NormalizeProcessName(processName);
+        string? normalizedName = AppRule.NormalizeProcessName(processName);
         if (normalizedName is null)
         {
             return;
@@ -28,7 +30,7 @@ public sealed class RecentAppTracker
         lock (_syncRoot)
         {
             DateTimeOffset now = GetNextTimestampUtc();
-            string key = normalizedName.ToUpperInvariant();
+            string key = normalizedName;
             if (_entries.TryGetValue(key, out RecentAppEntry? existing))
             {
                 _entries[key] = existing with
@@ -45,6 +47,18 @@ public sealed class RecentAppTracker
             _switchEvents.Add(new RecentAppSwitchEvent(normalizedName, now, _nextLane));
             _nextLane = (_nextLane + 1) % 2;
             Prune();
+        }
+    }
+
+    // A long foreground session ends now. Updating the timestamp must not
+    // invent an extra app switch in the activity history.
+    public void MarkInactive(string? processName)
+    {
+        if (AppRule.NormalizeProcessName(processName) is not { } name) return;
+        lock (_syncRoot)
+        {
+            if (_entries.TryGetValue(name, out RecentAppEntry? entry))
+                _entries[name] = entry with { LastSeenUtc = GetNextTimestampUtc() };
         }
     }
 
@@ -75,7 +89,7 @@ public sealed class RecentAppTracker
     {
         foreach (RecentAppEntry app in _entries.Values.OrderByDescending(app => app.LastSeenUtc).Skip(_limit).ToList())
         {
-            _entries.Remove(app.ProcessName.ToUpperInvariant());
+            _entries.Remove(app.ProcessName);
         }
 
         DateTimeOffset cutoffUtc = DateTimeOffset.UtcNow - DefaultActivityWindow;
@@ -92,18 +106,5 @@ public sealed class RecentAppTracker
 
         _lastTimestampUtc = timestampUtc;
         return timestampUtc;
-    }
-
-    private static string? NormalizeProcessName(string? processName)
-    {
-        if (string.IsNullOrWhiteSpace(processName))
-        {
-            return null;
-        }
-
-        string trimmed = processName.Trim();
-        return trimmed.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-            ? trimmed
-            : $"{trimmed}.exe";
     }
 }

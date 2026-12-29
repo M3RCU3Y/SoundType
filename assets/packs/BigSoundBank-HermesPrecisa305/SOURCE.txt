@@ -26,7 +26,7 @@ Original WAV recording.
 
 Processing: mono 44.1 kHz PCM16, 90 Hz high-pass, isolated attacks, peak headroom, edge fades.
 No pitch-shifted duplicates. Unidentified special keys use normal fallback.
-Artwork: generated with built-in image_gen; see docs/PACK_ARTWORK.md and docs/OCTOBER_ARTWORK_PROMPTS.json.
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.
 
 normal/key-01.wav: hermes.wav, 1.923628 to 2.103628 seconds
 normal/key-02.wav: hermes.wav, 2.217959 to 2.397959 seconds

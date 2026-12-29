@@ -5,6 +5,8 @@
   "version": "1.0.1",
   "description": "Short, rounded plastic-key taps from a Raspberry Pi keyboard, with a softened high-end click.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#722E4F",
+  "previewAccent": "#FF99BD",
   "previewImage": "preview.png",
   "tags": [
     "keyboard",

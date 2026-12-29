@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Rounded tactile-switch bumps, each one a separate recording.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#713820",
+  "previewAccent": "#FFBE7C",
   "previewImage": "preview.png",
   "tags": [
     "switch",

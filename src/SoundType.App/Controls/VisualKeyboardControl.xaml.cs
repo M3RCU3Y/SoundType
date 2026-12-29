@@ -1,8 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
+using System.Windows.Automation;
+using System.Windows.Input;
+using SoundType.Input;
 using MediaBrush = System.Windows.Media.Brush;
-using MediaColor = System.Windows.Media.Color;
 using WpfButton = System.Windows.Controls.Button;
 using WpfUserControl = System.Windows.Controls.UserControl;
 
@@ -18,6 +19,7 @@ public partial class VisualKeyboardControl : WpfUserControl
     private readonly Dictionary<string, List<WpfButton>> _buttonsByCode = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _labelsByCode = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _excluded = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _assignments = new(StringComparer.OrdinalIgnoreCase);
     private string? _selectedCode = "Space";
     private string _searchText = "";
     private KeyboardKeyFilter _filter = KeyboardKeyFilter.All;
@@ -64,6 +66,26 @@ public partial class VisualKeyboardControl : WpfUserControl
 
         UpdateKeyState(code);
         ApplyFilter();
+    }
+
+    public void SetAssignments(IReadOnlyDictionary<string, string> assignments)
+    {
+        string[] affected = _assignments.Keys.Union(assignments.Keys, StringComparer.OrdinalIgnoreCase).ToArray();
+        _assignments.Clear();
+        foreach (var (code, group) in assignments) _assignments[code] = group;
+        foreach (string code in affected) UpdateKeyState(code);
+        ApplyFilter();
+    }
+
+    public bool SelectSearchResult()
+    {
+        var matches = _buttonsByCode.Keys.Where(Matches).ToList();
+        if (matches.Count == 0) return false;
+        string? exact = matches.FirstOrDefault(code =>
+            code.Equals(_searchText, StringComparison.OrdinalIgnoreCase) ||
+            KeyIdentityMapper.GetDisplayName(code).Equals(_searchText, StringComparison.OrdinalIgnoreCase));
+        SelectKey(exact ?? matches[0]);
+        return true;
     }
 
     public bool IsKeyExcluded(string code) => _excluded.Contains(code);
@@ -223,28 +245,29 @@ public partial class VisualKeyboardControl : WpfUserControl
     private WpfButton CreateKeyButton(KeyboardKeyDefinition key)
     {
         string code = key.Code;
-        TextBlock label = new()
-        {
-            Text = key.Label,
-            TextAlignment = TextAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            LineHeight = 15
-        };
-        if (key.Label.Equals("\uE782", StringComparison.Ordinal))
-        {
-            label.FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets");
-        }
-
+        string label = key.RowSpan > 1 && code == "Enter" ? "" : key.Label;
         WpfButton button = new()
         {
-            Content = label,
+            Content = KeycapLegend.Create(code, label, compact: true),
+            FontSize = key.Units <= 1 && label.Length >= 4 ? 10 : label.Length > 1 ? 12 : 14,
             Uid = code,
             Width = KeyWidthFor(key.Units),
             Height = KeyHeightFor(key.RowSpan),
-            Style = (Style)FindResource("KeyboardKeyButton"),
-            ToolTip = key.ToolTip ?? key.PlainLabel
+            Style = (Style)FindResource("KeyboardKeyButton")
         };
+        AutomationProperties.SetName(button, KeyIdentityMapper.GetDisplayName(code));
         button.Click += KeyButton_Click;
+        button.PreviewKeyDown += (_, args) =>
+        {
+            if (args.Key != System.Windows.Input.Key.Apps && !(args.Key == System.Windows.Input.Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift)) return;
+            SelectKey(code);
+            args.Handled = true;
+        };
+        button.PreviewMouseRightButtonDown += (_, args) =>
+        {
+            SelectKey(code);
+            args.Handled = true;
+        };
 
         if (!_buttonsByCode.TryGetValue(code, out List<WpfButton>? buttons))
         {
@@ -297,47 +320,41 @@ public partial class VisualKeyboardControl : WpfUserControl
     private void UpdateButton(WpfButton button, bool isExcluded)
     {
         bool isSelected = button.Uid.Equals(_selectedCode, StringComparison.OrdinalIgnoreCase);
-        button.Tag = isExcluded ? "Excluded" : "Enabled";
+        bool mapped = _assignments.TryGetValue(button.Uid, out string? group);
+        bool modifier = button.Width > KeyWidth || button.Uid is "Left" or "Right" or "Up" or "Down";
+        button.Tag = mapped ? "Mapped" : null;
+        button.Background = (MediaBrush)FindResource(isExcluded ? "KeyExcluded" : isSelected ? "KeySelected" :
+            mapped ? "KeyMapped" : modifier ? "KeyModifier" : "KeyFace");
+        button.BorderBrush = (MediaBrush)FindResource(isSelected ? "KeycapAccent" :
+            isExcluded ? "KeyExcludedEdge" : mapped ? "KeyMappedEdge" : "KeyEdge");
+        button.BorderThickness = new Thickness(isSelected ? 2 : 1);
+        string status = isExcluded ? "Excluded" : "Enabled";
+        if (mapped) status += $" · {group} sound";
+        AutomationProperties.SetItemStatus(button, status);
+        button.ToolTip = $"{KeyIdentityMapper.GetDisplayName(button.Uid)}  ·  {status}\nClick to toggle · Right-click or Shift+F10 to edit";
+    }
 
-        button.Background = isExcluded
-            ? (MediaBrush)FindResource("KeyboardKeyExcludedBrush")
-            : isSelected
-                ? new SolidColorBrush(MediaColor.FromRgb(21, 69, 51))
-                : (MediaBrush)FindResource("KeyboardKeyBrush");
-        button.BorderBrush = isExcluded
-            ? (MediaBrush)FindResource("KeyboardKeyExcludedBorderBrush")
-            : isSelected
-                ? (MediaBrush)FindResource("AccentHoverBrush")
-                : (MediaBrush)FindResource("KeyboardKeyBorderBrush");
-        button.Foreground = isExcluded
-            ? (MediaBrush)FindResource("KeyboardKeyExcludedTextBrush")
-            : new SolidColorBrush(MediaColor.FromRgb(246, 248, 250));
-        button.BorderThickness = isSelected ? new Thickness(2) : new Thickness(1);
-        button.Opacity = isExcluded ? 0.96 : 1.0;
+    private bool Matches(string code)
+    {
+        bool inFilter = _filter switch
+        {
+            KeyboardKeyFilter.Enabled => !_excluded.Contains(code),
+            KeyboardKeyFilter.Excluded => _excluded.Contains(code),
+            KeyboardKeyFilter.Custom => _assignments.ContainsKey(code),
+            _ => true
+        };
+        return inFilter && (_searchText.Length == 0 ||
+            code.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ||
+            KeyIdentityMapper.GetDisplayName(code).Contains(_searchText, StringComparison.OrdinalIgnoreCase) ||
+            _labelsByCode[code].Contains(_searchText, StringComparison.OrdinalIgnoreCase));
     }
 
     private void ApplyFilter()
     {
         foreach ((string code, List<WpfButton> buttons) in _buttonsByCode)
         {
-            bool isExcluded = _excluded.Contains(code);
-            bool matchesFilter = _filter switch
-            {
-                KeyboardKeyFilter.Enabled => !isExcluded,
-                KeyboardKeyFilter.Excluded => isExcluded,
-                _ => true
-            };
-            bool matchesSearch = string.IsNullOrWhiteSpace(_searchText) ||
-                code.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ||
-                (_labelsByCode.TryGetValue(code, out string? label) &&
-                 label.Contains(_searchText, StringComparison.OrdinalIgnoreCase));
-
-            foreach (WpfButton button in buttons)
-            {
-                button.Opacity = matchesFilter && matchesSearch
-                    ? (isExcluded ? 0.96 : 1.0)
-                    : 0.28;
-            }
+            double opacity = Matches(code) ? 1 : 0.25;
+            foreach (WpfButton button in buttons) button.Opacity = opacity;
         }
     }
 
@@ -407,11 +424,11 @@ public partial class VisualKeyboardControl : WpfUserControl
     private static IReadOnlyList<KeyboardKeyDefinition> Row5() =>
     [
         Key("LeftCtrl", "Ctrl", 1.35),
-        Key("LeftWindows", "\uE782", 1.35, toolTip: "Windows"),
+        Key("LeftWindows", "Win", 1.35, toolTip: "Windows"),
         Key("LeftAlt", "Alt", 1.35),
         Key("Space", "Space", 6.05),
         Key("RightAlt", "Alt", 1.25),
-        Key("RightWindows", "\uE782", 1.25, toolTip: "Windows"),
+        Key("RightWindows", "Win", 1.25, toolTip: "Windows"),
         Key("Apps", "Menu", 1.25),
         Key("RightCtrl", "Ctrl", 1.25)
     ];
@@ -439,5 +456,6 @@ public enum KeyboardKeyFilter
 {
     All,
     Enabled,
-    Excluded
+    Excluded,
+    Custom
 }

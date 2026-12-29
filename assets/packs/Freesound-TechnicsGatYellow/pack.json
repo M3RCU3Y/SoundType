@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Smooth, lubed linear strokes from a vintage Technics board with Gateron Yellows.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#745627",
+  "previewAccent": "#FFDE73",
   "previewImage": "preview.png",
   "tags": [
     "switch",

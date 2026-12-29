@@ -5,6 +5,28 @@ namespace SoundType.Tests;
 
 public sealed class SettingsTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LegacyClosePreferenceAndNewMinimizePreferenceAreIndependent(bool closeToTray)
+    {
+        string path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            await File.WriteAllTextAsync(path, System.Text.Json.JsonSerializer.Serialize(new { MinimizeToTray = closeToTray }));
+            var service = new SettingsService(path);
+            var settings = await service.LoadAsync();
+            Assert.Equal(closeToTray, settings.MinimizeToTray);
+            Assert.False(settings.HideWhenMinimized);
+            settings.HideWhenMinimized = true;
+            await service.SaveAsync(settings);
+            var restored = await service.LoadAsync();
+            Assert.Equal(closeToTray, restored.MinimizeToTray);
+            Assert.True(restored.HideWhenMinimized);
+        }
+        finally { File.Delete(path); }
+    }
+
     [Fact]
     public async Task LoadAsync_ReturnsDefaults_WhenFileIsMissing()
     {
@@ -15,6 +37,8 @@ public sealed class SettingsTests
 
         Assert.True(settings.Enabled);
         Assert.Equal(0.72, settings.MasterVolume);
+        Assert.Equal(0.8, settings.PreviewVolume);
+        Assert.True(settings.ShowPackGallery);
         Assert.Equal(0.0, settings.PitchVariation);
         Assert.Equal(SampleVariationMode.Natural, settings.SampleVariationMode);
         Assert.Equal(0.6, settings.SampleVariationAmount);
@@ -33,6 +57,9 @@ public sealed class SettingsTests
         {
             Enabled = false,
             MasterVolume = 0.25,
+            PreviewVolume = 0.33,
+            ShowPackGallery = false,
+            KeySoundGroups = { ["Tab"] = "space", ["Enter"] = "invalid" },
             PitchVariation = 0.08,
             SampleVariationMode = SampleVariationMode.Legacy,
             SampleVariationAmount = 0.9,
@@ -53,6 +80,10 @@ public sealed class SettingsTests
 
         Assert.False(restored.Enabled);
         Assert.Equal(0.25, restored.MasterVolume);
+        Assert.Equal(0.33, restored.PreviewVolume);
+        Assert.False(restored.ShowPackGallery);
+        Assert.Equal("space", restored.KeySoundGroups["tab"]);
+        Assert.False(restored.KeySoundGroups.ContainsKey("Enter"));
         Assert.Equal(0.08, restored.PitchVariation);
         Assert.Equal(SampleVariationMode.Legacy, restored.SampleVariationMode);
         Assert.Equal(0.9, restored.SampleVariationAmount);

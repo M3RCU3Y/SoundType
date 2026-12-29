@@ -18,6 +18,8 @@ public sealed class SoundGroupVolumeSettings
             _ => Normal
         };
 
+    public SoundGroupVolumeSettings Copy() => (SoundGroupVolumeSettings)MemberwiseClone();
+
     public void Clamp()
     {
         Normal = ClampVolume(Normal);

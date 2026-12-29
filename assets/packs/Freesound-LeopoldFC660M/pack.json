@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Rounded Cherry MX Brown taps on a compact Leopold FC660M, recorded with a Zoom H1.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#273D68",
+  "previewAccent": "#96BEFF",
   "previewImage": "preview.png",
   "tags": [
     "switch",

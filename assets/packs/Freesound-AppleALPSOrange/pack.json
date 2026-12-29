@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Bright tactile clacks from a 1987 Apple M0118 with ALPS SKCM Orange switches.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#8C4927",
+  "previewAccent": "#FFBD80",
   "previewImage": "preview.png",
   "tags": [
     "switch",

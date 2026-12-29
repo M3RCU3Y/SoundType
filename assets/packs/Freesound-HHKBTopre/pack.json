@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Compact, rounded Topre keypresses recorded on an unmodified HHKB Professional Hybrid.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#584164",
+  "previewAccent": "#FFE7D3",
   "previewImage": "preview.png",
   "tags": [
     "switch",

@@ -41,6 +41,11 @@ if (-not $publishPath.StartsWith($workspacePath + '\', [StringComparison]::Ordin
     throw 'Publish target must be inside the repository.'
 }
 if (Test-Path -LiteralPath $publishDir) {
+    # A locked launcher can make recursive removal fail after deleting packs.
+    # Leave the entire running build intact, including its live sound library.
+    if (Get-Process -Name SoundType -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exePath }) {
+        throw "SoundType is running from $publishDir. Choose Exit in its tray menu before repackaging."
+    }
     Remove-Item -LiteralPath $publishDir -Recurse -Force
 }
 
@@ -88,16 +93,8 @@ foreach ($file in $runtimeFiles) {
     Move-Item -LiteralPath $file.FullName -Destination $runtimeDir
 }
 
-if (Test-Path -LiteralPath $zipPath) {
-    Remove-Item -LiteralPath $zipPath -Force
-}
-
-if (Test-Path -LiteralPath $checksumPath) {
-    Remove-Item -LiteralPath $checksumPath -Force
-}
-
 $releaseDocs = @(
-    @{ Source = Join-Path $repoRoot "README.md"; Destination = Join-Path $documentationDir "README.md" },
+    @{ Source = Join-Path $repoRoot "docs\PORTABLE_README.md"; Destination = Join-Path $documentationDir "README.md" },
     @{ Source = Join-Path $repoRoot "LICENSE"; Destination = Join-Path $documentationDir "LICENSE" },
     @{ Source = Join-Path $repoRoot "CHANGELOG.md"; Destination = Join-Path $documentationDir "CHANGELOG.md" },
     @{ Source = Join-Path $repoRoot "THIRD_PARTY_NOTICES.md"; Destination = Join-Path $documentationDir "THIRD_PARTY_NOTICES.md" },
@@ -114,7 +111,20 @@ if ($rootFiles.Count -ne 1 -or $rootFiles[0].Name -ne 'SoundType.exe') {
     throw 'Only SoundType.exe may be a file at the release root.'
 }
 
-Compress-Archive -Path (Join-Path $publishDir "*") -DestinationPath $zipPath -Force
+# Compress-Archive locks each input exclusively, so a concurrent preview or sync
+# can fail the build. ZipFile allows other readers. Keep the last good archive
+# until the replacement has closed successfully.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$stagingZip = Join-Path $artifactsDir ("SoundType-" + [Guid]::NewGuid().ToString("N") + ".tmp")
+try {
+    [IO.Compression.ZipFile]::CreateFromDirectory($publishPath, $stagingZip)
+    Move-Item -LiteralPath $stagingZip -Destination $zipPath -Force
+}
+finally {
+    if (Test-Path -LiteralPath $stagingZip) {
+        Remove-Item -LiteralPath $stagingZip -Force
+    }
+}
 
 $zipHash = Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath
 "$($zipHash.Hash.ToLowerInvariant())  $(Split-Path -Leaf $zipPath)" | Set-Content -Path $checksumPath -Encoding ascii

@@ -23,68 +23,43 @@ public sealed class WaveformPreviewControl : FrameworkElement
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
-        Rect bounds = new(0, 0, ActualWidth, ActualHeight);
-        SolidColorBrush panelBrush = new(MediaColor.FromArgb(54, 12, 19, 25));
-        MediaPen gridPen = new(new SolidColorBrush(MediaColor.FromArgb(92, 44, 53, 62)), 1);
-        drawingContext.DrawRectangle(panelBrush, null, bounds);
+        if (ActualWidth <= 24 || ActualHeight <= 20 || Peaks.Count == 0) return;
 
-        if (ActualWidth > 0 && ActualHeight > 0)
+        double center = ActualHeight / 2;
+        double width = ActualWidth - 24;
+        MediaPen grid = new(new SolidColorBrush(MediaColor.FromArgb(50, 73, 101, 128)), 1);
+        for (int i = 1; i < 8; i++)
         {
-            for (int i = 1; i < 6; i++)
-            {
-                double y = ActualHeight * i / 6.0;
-                drawingContext.DrawLine(gridPen, new WindowsPoint(0, y), new WindowsPoint(ActualWidth, y));
-            }
-
-            for (int i = 1; i < 6; i++)
-            {
-                double x = ActualWidth * i / 7.0;
-                drawingContext.DrawLine(gridPen, new WindowsPoint(x, 0), new WindowsPoint(x, ActualHeight));
-            }
+            double x = 12 + width * i / 8;
+            drawingContext.DrawLine(grid, new WindowsPoint(x, 6), new WindowsPoint(x, ActualHeight - 6));
         }
+        drawingContext.DrawLine(grid, new WindowsPoint(12, center), new WindowsPoint(ActualWidth - 12, center));
 
-        if (Peaks.Count == 0 || ActualWidth <= 0 || ActualHeight <= 0)
+        // Every bucket occupies its true position in the clip, including silence.
+        double step = width / Peaks.Count;
+        LinearGradientBrush color = new()
         {
-            return;
-        }
-
-        MediaPen railPen = new(new SolidColorBrush(MediaColor.FromRgb(35, 46, 55)), 1);
-        double center = ActualHeight / 2.0;
-        drawingContext.DrawLine(railPen, new WindowsPoint(12, center), new WindowsPoint(Math.Max(12, ActualWidth - 12), center));
-
-        double maxPeak = Peaks.Count == 0 ? 0 : Peaks.Max();
-        double trimThreshold = Math.Max(0.08, maxPeak * 0.28);
-        int firstAudiblePeak = 0;
+            MappingMode = BrushMappingMode.Absolute,
+            StartPoint = new WindowsPoint(12, 0),
+            EndPoint = new WindowsPoint(ActualWidth - 12, 0),
+            GradientStops =
+            {
+                new GradientStop(MediaColor.FromRgb(111, 249, 185), 0),
+                new GradientStop(MediaColor.FromRgb(57, 223, 197), 0.5),
+                new GradientStop(MediaColor.FromRgb(99, 178, 249), 1)
+            }
+        };
+        MediaPen bar = new(color, Math.Clamp(step * 0.6, 1, 4))
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round
+        };
+        bar.Freeze();
         for (int i = 0; i < Peaks.Count; i++)
         {
-            if (Peaks[i] >= trimThreshold)
-            {
-                firstAudiblePeak = Math.Max(0, i - 1);
-                break;
-            }
-        }
-
-        int displayCount = Math.Max(1, Peaks.Count - firstAudiblePeak);
-        double step = Math.Max(1.0, (ActualWidth - 24) / displayCount);
-        double barWidth = Math.Max(1.0, Math.Min(3.0, step * 0.46));
-        MediaPen peakPen = new(new SolidColorBrush(MediaColor.FromRgb(63, 215, 150)), barWidth)
-        {
-            StartLineCap = PenLineCap.Round,
-            EndLineCap = PenLineCap.Round
-        };
-        MediaPen ghostPen = new(new SolidColorBrush(MediaColor.FromArgb(62, 94, 234, 212)), Math.Max(1.0, barWidth * 0.55))
-        {
-            StartLineCap = PenLineCap.Round,
-            EndLineCap = PenLineCap.Round
-        };
-
-        for (int i = firstAudiblePeak; i < Peaks.Count; i++)
-        {
-            double peak = Math.Clamp(Peaks[i], 0.02, 1.0);
-            double x = 12 + (i - firstAudiblePeak) * step + step / 2.0;
-            double halfHeight = peak * (ActualHeight - 24) / 2.0;
-            drawingContext.DrawLine(ghostPen, new WindowsPoint(x, center - halfHeight * 0.72), new WindowsPoint(x, center + halfHeight * 0.72));
-            drawingContext.DrawLine(peakPen, new WindowsPoint(x, center - halfHeight), new WindowsPoint(x, center + halfHeight));
+            double x = 12 + (i + 0.5) * step;
+            double height = Math.Max(0.8, Math.Sqrt(Math.Clamp(Peaks[i], 0, 1)) * (center - 9));
+            drawingContext.DrawLine(bar, new WindowsPoint(x, center - height), new WindowsPoint(x, center + height));
         }
     }
 }

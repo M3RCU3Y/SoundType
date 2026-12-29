@@ -101,6 +101,8 @@ public sealed class SettingsService
     private static AppSettings Normalize(AppSettings? settings, bool resetLegacyDefaultPanning)
     {
         settings ??= new AppSettings();
+        settings.SavedMixes = SoundMix.Normalize(settings.SavedMixes);
+        settings.PreviewVolume = Math.Clamp(settings.PreviewVolume, 0.0, 1.0);
         settings.MasterVolume = Math.Clamp(settings.MasterVolume, 0.0, 1.0);
         settings.PitchVariation = Math.Clamp(settings.PitchVariation, 0.0, 0.12);
         settings.SampleVariationAmount = Math.Clamp(settings.SampleVariationAmount, 0.0, 1.0);
@@ -121,6 +123,13 @@ public sealed class SettingsService
             settings.FavoriteSoundPackIds?.Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => RetiredSoundPacks.Resolve(id)!) ?? [],
             StringComparer.OrdinalIgnoreCase);
         // JSON deserialization replaces the collections and drops their case-insensitive comparers.
+        Dictionary<string, string> keyGroups = new(StringComparer.OrdinalIgnoreCase);
+        foreach ((string code, string group) in settings.KeySoundGroups ?? [])
+        {
+            if (!string.IsNullOrWhiteSpace(code) && group is "normal" or "enter" or "space" or "tab" or "backspace")
+                keyGroups[code] = group;
+        }
+        settings.KeySoundGroups = keyGroups;
         settings.ExcludedKeys = settings.ExcludedKeys is null
             ? AppSettings.DefaultExcludedKeys()
             : new HashSet<string>(

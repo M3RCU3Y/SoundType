@@ -5,6 +5,7 @@ namespace SoundType.Core.Rules;
 public sealed class RuntimePlaybackProfile
 {
     private readonly HashSet<string> _excludedKeys;
+    private readonly Dictionary<string, string> _keyGroups;
     private readonly Dictionary<string, RuntimeAppRule> _rulesByProcess;
     private readonly SoundGroupVolumeSettings _groupVolumes;
 
@@ -13,6 +14,7 @@ public sealed class RuntimePlaybackProfile
         bool ignoreKeyRepeats,
         int keyDebounceMilliseconds,
         HashSet<string> excludedKeys,
+        Dictionary<string, string> keyGroups,
         Dictionary<string, RuntimeAppRule> rulesByProcess,
         bool enabledOnlyModeActive,
         SoundGroupVolumeSettings groupVolumes)
@@ -21,6 +23,7 @@ public sealed class RuntimePlaybackProfile
         IgnoreKeyRepeats = ignoreKeyRepeats;
         KeyDebounceMilliseconds = keyDebounceMilliseconds;
         _excludedKeys = excludedKeys;
+        _keyGroups = keyGroups;
         _rulesByProcess = rulesByProcess;
         EnabledOnlyModeActive = enabledOnlyModeActive;
         _groupVolumes = groupVolumes;
@@ -35,7 +38,6 @@ public sealed class RuntimePlaybackProfile
     {
         HashSet<string> excludedKeys = new(settings.ExcludedKeys, StringComparer.OrdinalIgnoreCase);
         Dictionary<string, RuntimeAppRule> rulesByProcess = new(StringComparer.OrdinalIgnoreCase);
-        bool enabledOnlyModeActive = false;
         foreach (AppRule rule in settings.AppRules)
         {
             // A rule without an app name can never match, so it must not switch the whole
@@ -45,22 +47,13 @@ public sealed class RuntimePlaybackProfile
                 continue;
             }
 
-            enabledOnlyModeActive |= rule.Mode == AppRuleMode.EnabledOnly;
-
             rulesByProcess[rule.ProcessName] = new RuntimeAppRule(
                 rule.Mode,
                 string.IsNullOrWhiteSpace(rule.SoundPackId) ? null : rule.SoundPackId,
                 rule.VolumeOverride);
         }
 
-        SoundGroupVolumeSettings groupVolumes = new()
-        {
-            Normal = settings.GroupVolumes.Normal,
-            Enter = settings.GroupVolumes.Enter,
-            Space = settings.GroupVolumes.Space,
-            Backspace = settings.GroupVolumes.Backspace,
-            Tab = settings.GroupVolumes.Tab
-        };
+        SoundGroupVolumeSettings groupVolumes = settings.GroupVolumes.Copy();
         groupVolumes.Clamp();
 
         return new RuntimePlaybackProfile(
@@ -68,12 +61,38 @@ public sealed class RuntimePlaybackProfile
             settings.IgnoreKeyRepeats,
             settings.KeyDebounceMilliseconds,
             excludedKeys,
+            new(settings.KeySoundGroups, StringComparer.OrdinalIgnoreCase),
             rulesByProcess,
-            enabledOnlyModeActive,
+            rulesByProcess.Values.Any(rule => rule.Mode == AppRuleMode.EnabledOnly),
             groupVolumes);
     }
 
+    public string ResolveGroup(KeyIdentity key, SoundPackMetadata? pack) =>
+        _keyGroups.TryGetValue(key.Code, out string? group) && pack?.Groups.TryGetValue(group, out var files) == true && files.Count > 0
+            ? group : RuleEngine.ResolveGroup(key, pack);
+
     public bool IsKeyExcluded(string code) => _excludedKeys.Contains(code);
+
+    /// <summary>
+    /// Keep one rule pack warm. While previewing in SoundType, preserve that cache slot so
+    /// returning to the editor needs no decode. Playback still uses the actual foreground rule.
+    /// </summary>
+    public string? ResolveRulePackForCache(string? processName, string? previousPackId)
+    {
+        if (EnabledOnlyModeActive) return null;
+        if (TryGetRule(processName, out var current) &&
+            current is { Mode: AppRuleMode.UseSpecificPack, SoundPackId: { } id }) return id;
+        if (!string.Equals(processName, ForegroundApp.SoundType, StringComparison.OrdinalIgnoreCase)) return null;
+
+        string? first = null;
+        foreach (var rule in _rulesByProcess.Values)
+        {
+            if (rule is not { Mode: AppRuleMode.UseSpecificPack, SoundPackId: { } candidate }) continue;
+            if (candidate.Equals(previousPackId, StringComparison.OrdinalIgnoreCase)) return candidate;
+            first ??= candidate;
+        }
+        return first;
+    }
 
     public bool TryGetRule(string? processName, out RuntimeAppRule? rule)
     {

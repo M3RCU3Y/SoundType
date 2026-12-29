@@ -50,5 +50,7 @@
     "pitchVariation": 0,
     "randomize": true
   },
+  "previewBackground": "#6C203D",
+  "previewAccent": "#FF767C",
   "previewImage": "preview.png"
 }

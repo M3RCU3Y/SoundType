@@ -1,0 +1,63 @@
+{
+  "id": "soundtype-midnight-marble",
+  "name": "Midnight Marble",
+  "author": "SoundType",
+  "version": "1.0.0",
+  "description": "Deep, rounded pops with a cushioned bottom-out and a mellow return.",
+  "license": "SoundType original. See SOURCE.txt.",
+  "previewBackground": "#242E71",
+  "previewAccent": "#99A4FF",
+  "previewImage": "preview.png",
+  "tags": [
+    "switch",
+    "thock",
+    "keyboard",
+    "mechanical",
+    "linear",
+    "creamy",
+    "soundtype-original"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-08.wav",
+      "normal/key-09.wav",
+      "normal/key-10.wav",
+      "normal/key-11.wav",
+      "normal/key-12.wav"
+    ],
+    "normal-release": [
+      "normal-release/key-01.wav",
+      "normal-release/key-02.wav",
+      "normal-release/key-03.wav",
+      "normal-release/key-04.wav",
+      "normal-release/key-05.wav",
+      "normal-release/key-06.wav"
+    ],
+    "space": [
+      "space/key-01.wav",
+      "space/key-02.wav"
+    ],
+    "backspace": [
+      "backspace/key-01.wav"
+    ],
+    "tab": [
+      "tab/key-01.wav"
+    ],
+    "enter": [
+      "enter/key-01.wav"
+    ]
+  },
+  "keyOverrides": {},
+  "defaults": {
+    "volume": 0.72,
+    "pitchVariation": 0,
+    "randomize": true
+  }
+}

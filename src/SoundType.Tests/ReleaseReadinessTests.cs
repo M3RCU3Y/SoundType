@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+
 namespace SoundType.Tests;
 
 public sealed class ReleaseReadinessTests
@@ -26,6 +28,29 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("<AssemblyName>SoundType</AssemblyName>", project);
         Assert.Contains("<Product>SoundType</Product>", project);
         Assert.Contains("<Version>", project);
+    }
+
+    [Fact]
+    public void WindowsIconHasDedicatedTrayAndHighDpiFrames()
+    {
+        string path = Path.Combine(FindRepositoryRoot(), "src", "SoundType.App", "Assets", "SoundType.ico");
+        using BinaryReader icon = new(File.OpenRead(path));
+        Assert.Equal(0, icon.ReadUInt16());
+        Assert.Equal(1, icon.ReadUInt16());
+        int count = icon.ReadUInt16();
+        var sizes = new HashSet<int>();
+        for (int i = 0; i < count; i++)
+        {
+            byte width = icon.ReadByte();
+            Assert.Equal(width, icon.ReadByte());
+            Assert.True(sizes.Add(width == 0 ? 256 : width));
+            icon.BaseStream.Seek(4, SeekOrigin.Current);
+            Assert.Equal(32, icon.ReadUInt16());
+            long length = icon.ReadUInt32();
+            long offset = icon.ReadUInt32();
+            Assert.InRange(length, 1, icon.BaseStream.Length - offset);
+        }
+        Assert.Subset(sizes, new HashSet<int> { 16, 20, 24, 32, 48, 64, 128, 256 });
     }
 
     [Fact]
@@ -140,8 +165,7 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("<Grid HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\">", emptyState);
         Assert.Contains("<ColumnDefinition Width=\"16\"/>", emptyState);
         Assert.Contains("<ColumnDefinition Width=\"10\"/>", emptyState);
-        Assert.Contains("Text=\"&#xE710;\"", emptyState);
-        Assert.Contains("FontFamily=\"{StaticResource IconFont}\"", emptyState);
+        Assert.Contains("<controls:Glyph Kind=\"Plus\"", emptyState);
         Assert.Contains("Width=\"16\"", emptyState);
         Assert.Contains("Height=\"16\"", emptyState);
         Assert.DoesNotContain("Margin=\"0,-2,0,0\"", emptyState);
@@ -220,7 +244,11 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("Click=\"BrowsePacksViewButton_Click\"", xaml);
         Assert.Contains("x:Name=\"FavoritePacksViewButton\"", xaml);
         Assert.Contains("Click=\"FavoritePacksViewButton_Click\"", xaml);
-        Assert.Contains("x:Name=\"LibraryViewTabs\" Orientation=\"Horizontal\" Margin=\"28,4,0,0\" Visibility=\"Collapsed\" shell:WindowChrome.IsHitTestVisibleInChrome=\"True\"", xaml);
+        var tabs = System.Xml.Linq.XDocument.Parse(xaml).Descendants().Single(element =>
+            element.Attributes().Any(attribute => attribute.Name.LocalName == "Name" && attribute.Value == "LibraryViewTabs"));
+        Assert.Equal("Horizontal", tabs.Attribute("Orientation")?.Value);
+        Assert.Equal("Collapsed", tabs.Attribute("Visibility")?.Value);
+        Assert.Contains(tabs.Attributes(), a => a.Name.LocalName == "WindowChrome.IsHitTestVisibleInChrome" && a.Value == "True");
         Assert.Contains("private bool _showingFavoritePacks", code);
         Assert.Contains("private void FavoritePacksViewButton_Click", code);
         Assert.Contains("!_settings.FavoriteSoundPackIds.Contains(pack.Id)", code);
@@ -239,7 +267,7 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("Content=\"{Binding FavoriteGlyph}\"", xaml);
         Assert.Contains("private void PackRowFavoriteButton_Click", code);
         Assert.Contains("private void ToggleFavoritePack", code);
-        Assert.Contains("public string FavoriteGlyph", code);
+        Assert.Contains("public Symbol FavoriteGlyph => IsFavorite ? Symbol.Favorite : Symbol.Star", code);
     }
 
     [Fact]
@@ -249,21 +277,27 @@ public sealed class ReleaseReadinessTests
         string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
 
         Assert.Contains("x:Name=\"PackPreviewVolumeIcon\"", xaml);
-        Assert.Contains("FontFamily=\"{StaticResource IconFont}\"", xaml);
+        Assert.Contains("<controls:Glyph x:Name=\"PackPreviewVolumeIcon\" Kind=\"Speaker\"", xaml);
         Assert.DoesNotContain("Text=\")))\"", xaml);
     }
 
     [Fact]
-    public void IconsUseTheSharedIconFontInsteadOfTextCharacters()
+    public void ButtonsUseLocalVectorSymbolsAcrossAllPages()
     {
-        string root = FindRepositoryRoot();
-        string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
+        string app = Path.Combine(FindRepositoryRoot(), "src", "SoundType.App");
+        string resources = File.ReadAllText(Path.Combine(app, "App.xaml"));
+        Assert.Contains("DataType=\"{x:Type controls:Symbol}\"", resources);
+        Assert.Contains("<controls:Glyph Kind=\"{Binding}\"", resources);
 
-        Assert.Contains("<FontFamily x:Key=\"IconFont\">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>", xaml);
-        Assert.DoesNotContain("FontFamily=\"Segoe MDL2 Assets\"", xaml);
-        foreach (string glyph in new[] { "☆", "★", "▷", "⚙", "↗", "◎", "▲", "✓", "•••" })
+        foreach (string file in Directory.EnumerateFiles(app, "*.xaml")
+                     .Concat(Directory.EnumerateFiles(Path.Combine(app, "Controls"), "*.xaml")))
         {
-            Assert.DoesNotContain($"\"{glyph}", xaml);
+            string xaml = File.ReadAllText(file);
+            Assert.DoesNotContain("Segoe MDL2", xaml);
+            Assert.DoesNotContain("Segoe Fluent Icons", xaml);
+            Assert.DoesNotMatch(@"&#x[EeFf][0-9A-Fa-f]{3};", xaml);
+            foreach (string glyph in new[] { "☆", "★", "▷", "⚙", "↗", "◎", "▲", "✓", "•••" })
+                Assert.DoesNotContain($"\"{glyph}", xaml);
         }
     }
 
@@ -292,7 +326,7 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("Click=\"ReportIssue_Click\"", xaml);
         Assert.Contains("Text=\"Open Pack Folder\" VerticalAlignment=\"Center\"", xaml);
         Assert.Contains("Text=\"Report an issue\" VerticalAlignment=\"Center\"", xaml);
-        Assert.Contains("Width=\"16\" Height=\"16\" LineHeight=\"16\"", xaml);
+        Assert.Contains("<controls:Glyph Kind=\"Folder\" Size=\"14\" Width=\"16\" Height=\"16\" VerticalAlignment=\"Center\"", xaml);
         Assert.Contains("private void ReportIssue_Click", code);
         Assert.Contains("https://github.com/M3RCU3Y/SoundType/issues/new/choose", code);
         Assert.Contains("private static void OpenUrl", code);
@@ -330,33 +364,47 @@ public sealed class ReleaseReadinessTests
     }
 
     [Fact]
-    public void MainGlobalOutputKeepsOnlyListeningToggle()
+    public void OutputCardFocusesOnActivePackAndAudioControls()
     {
-        string root = FindRepositoryRoot();
-        string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
+        string app = Path.Combine(FindRepositoryRoot(), "src", "SoundType.App");
+        var document = XDocument.Load(Path.Combine(app, "MainWindow.xaml"));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var card = document.Descendants().Single(el => (string?)el.Attribute(x + "Name") == "OutputCard");
+        var controls = card.Descendants().Where(el => el.Attribute(x + "Name") is not null)
+            .ToDictionary(el => el.Attribute(x + "Name")!.Value);
 
-        int start = xaml.IndexOf("<TextBlock Text=\"GLOBAL OUTPUT\"", StringComparison.Ordinal);
-        int end = xaml.IndexOf("<StackPanel Grid.Row=\"2\"", start, StringComparison.Ordinal);
-        Assert.True(start >= 0 && end > start);
-
-        string globalOutput = xaml[start..end];
-        Assert.Contains("x:Name=\"EnabledToggle\"", globalOutput);
-        Assert.DoesNotContain("<ColumnDefinition Width=\"62\"/>", globalOutput);
-        Assert.DoesNotContain("Text=\"-48\"", globalOutput);
+        Assert.DoesNotContain("GLOBAL OUTPUT", card.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("GLOBAL INPUT", card.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("StatusDot", controls.Keys);
+        Assert.DoesNotContain("StatusText", controls.Keys);
+        Assert.Equal("OutputCard_PreviewMouseLeftButtonUp", card.Attribute("PreviewMouseLeftButtonUp")?.Value);
+        Assert.Equal("Collapsed", controls["OutputWarning"].Attribute("Visibility")?.Value);
+        Assert.Equal("ImageBrush", controls["OutputCover"].Name.LocalName);
+        Assert.Equal("TextBlock", controls["OutputPack"].Name.LocalName);
+        Assert.Equal("ToggleDemo_Click", controls["OutputDemo"].Attribute("Click")?.Value);
+        Assert.Equal("RevealOutputPack_Click", controls["RevealOutputPack"].Attribute("Click")?.Value);
+        Assert.Equal("SignalRibbon", controls["Ribbon"].Name.LocalName);
+        Assert.Equal("ToggleButton", controls["EnabledToggle"].Name.LocalName);
+        Assert.Equal("Slider", controls["MasterVolumeSlider"].Name.LocalName);
+        Assert.Equal("{Binding ElementName=MasterVolumeSlider}", controls["OutputMute"].Attribute("Tag")?.Value);
     }
 
     [Fact]
-    public void SidebarNavIconsUseWhiteInactiveAndGreenSelectedBrushes()
+    public void SidebarNavUsesConsistentActiveStateAndDistinctIllustrationsForEverySection()
     {
-        string root = FindRepositoryRoot();
-        string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
-        string code = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml.cs"));
+        string app = Path.Combine(FindRepositoryRoot(), "src", "SoundType.App");
+        string xaml = File.ReadAllText(Path.Combine(app, "MainWindow.xaml"));
+        string code = File.ReadAllText(Path.Combine(app, "MainWindow.xaml.cs"));
 
-        Assert.Contains("<Setter Property=\"Tag\" Value=\"{StaticResource TextBrush}\"/>", xaml);
-        Assert.Contains("Foreground=\"{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}\"", xaml);
-        Assert.Contains("button.Foreground = (MediaBrush)FindResource(\"TextBrush\");", code);
-        Assert.Contains("button.Tag = (MediaBrush)FindResource(selected ? \"AccentBrush\" : \"TextBrush\");", code);
-        Assert.DoesNotContain("selected && ReferenceEquals(activePage, AudioPage)", code);
+        Assert.Contains("Selector.SetIsSelected(section.Nav, selected)", code);
+        Assert.Contains("Property=\"Selector.IsSelected\" Value=\"True\"", xaml);
+        Assert.Contains("TargetName=\"NavTitle\" Property=\"Foreground\" Value=\"{StaticResource AccentBrush}\"", xaml);
+        var illustrations = XDocument.Parse(xaml).Descendants()
+            .Where(el => (string?)el.Attribute("Style") == "{StaticResource NavButtonStyle}")
+            .Select(el => (string?)el.Attribute("Tag")).ToList();
+        Assert.Equal(7, illustrations.Count);
+        Assert.Equal(illustrations.Count, illustrations.Distinct().Count());
+        Assert.All(illustrations, art => Assert.StartsWith("{x:Static controls:SectionArt.", art));
     }
 
     [Fact]
@@ -398,7 +446,8 @@ public sealed class ReleaseReadinessTests
         string root = FindRepositoryRoot();
         string code = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("PageSubtitleText.Text = \"Preferences\";", code);
+        Assert.Contains("new(SettingsPage, SettingsNavButton, SettingsHeaderActions, \"Settings\", \"Preferences\")", code);
+        Assert.Contains("PageSubtitleText.Text = current.Subtitle;", code);
         Assert.DoesNotContain("Preferences and privacy", code);
     }
 
@@ -449,7 +498,7 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("x:Name=\"EnterDingSoundComboBox\" Grid.Row=\"1\" Height=\"38\" VerticalAlignment=\"Top\"", enterDingCard);
         Assert.Contains("<Grid Grid.Row=\"5\" Margin=\"0,8,0,0\">", enterDingCard);
         Assert.Contains("<Grid HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\">", enterDingCard);
-        Assert.Contains("Width=\"16\" Height=\"16\" LineHeight=\"16\"", enterDingCard);
+        Assert.Contains("<controls:Glyph Kind=\"Play\" Size=\"13\" Width=\"16\" Height=\"16\"", enterDingCard);
         Assert.DoesNotContain("<Grid Grid.Row=\"5\" Margin=\"0,14,0,0\">", enterDingCard);
         Assert.Contains("new(\"ding-12\", \"Deep Typewriter Bell\")", code);
         Assert.Contains("\"ding-12\": [ \"enter/ding-12.wav\" ]", packJson);
@@ -544,28 +593,50 @@ public sealed class ReleaseReadinessTests
         Assert.Contains("PitchHelpBadgeStyle", xaml);
     }
 
-    private static int CountNamedOutputMeterBars(string xaml, string meterName)
+    [Fact]
+    public void SpatialMixPanel_HasTwoPeakMetersAndReservesSpaceForTheirScales()
     {
-        var match = System.Text.RegularExpressions.Regex.Match(
-            xaml,
-            $"<UniformGrid x:Name=\"{meterName}\"[\\s\\S]*?</UniformGrid>");
-        Assert.True(match.Success, $"Could not find {meterName}.");
-        return System.Text.RegularExpressions.Regex.Matches(match.Value, "<Rectangle ").Count;
+        string app = Path.Combine(FindRepositoryRoot(), "src", "SoundType.App");
+        var document = XDocument.Load(Path.Combine(app, "MainWindow.xaml"));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var meters = document.Descendants().Where(el => el.Name.LocalName == "PeakMeter").ToList();
+        Assert.Equal(["LeftOutputMeter", "RightOutputMeter"], meters.Select(el => (string?)el.Attribute(x + "Name")));
+        Assert.All(meters, meter =>
+        {
+            Assert.Equal("1", meter.Attribute("Grid.Column")?.Value);
+            Assert.Equal("4,0,8,0", meter.Attribute("Margin")?.Value);
+            var columns = meter.Parent!.Descendants().Where(el => el.Name.LocalName == "ColumnDefinition").ToList();
+            Assert.Equal(["18", "*", "30"], columns.Select(el => (string?)el.Attribute("Width")));
+        });
+        Assert.Contains("const int Segments = 48", File.ReadAllText(Path.Combine(app, "Controls", "PeakMeter.cs")));
+        Assert.Contains("TakeOutputPeak()", File.ReadAllText(Path.Combine(app, "MainWindow.xaml.cs")));
     }
 
     [Fact]
-    public void SpatialMixPanel_KeepsControlsClearOfCardEdges()
+    public void MixerAndEqualizerFollowTheSlidersUpwardGainDirection()
     {
-        string root = FindRepositoryRoot();
-        string xaml = File.ReadAllText(Path.Combine(root, "src", "SoundType.App", "MainWindow.xaml"));
-
-        Assert.Contains("<Border Grid.Column=\"4\" Style=\"{StaticResource SectionCardStyle}\" Padding=\"14,13,14,13\">", xaml);
-        Assert.Contains("<ColumnDefinition Width=\"30\"/>", xaml);
-        Assert.Contains("<UniformGrid x:Name=\"LeftOutputMeterBars\" Grid.Column=\"1\" Columns=\"48\" Height=\"18\" Margin=\"4,0,8,0\">", xaml);
-        Assert.Contains("<UniformGrid x:Name=\"RightOutputMeterBars\" Grid.Column=\"1\" Columns=\"48\" Height=\"18\" Margin=\"4,0,8,0\">", xaml);
-        Assert.Equal(48, CountNamedOutputMeterBars(xaml, "LeftOutputMeterBars"));
-        Assert.Equal(48, CountNamedOutputMeterBars(xaml, "RightOutputMeterBars"));
-        Assert.Contains("<Rectangle Grid.Row=\"5\" Fill=\"#2C353D\" Margin=\"0,10,0,0\"/>", xaml);
+        var document = XDocument.Load(Path.Combine(FindRepositoryRoot(), "src", "SoundType.App", "MainWindow.xaml"));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        foreach (var key in new[] { "EqVerticalSliderStyle", "MixerVerticalSliderStyle" })
+        {
+            var style = document.Descendants().Single(el => (string?)el.Attribute(x + "Key") == key);
+            var track = style.Descendants().Single(el => el.Name.LocalName == "Track");
+            Assert.Equal("Vertical", track.Attribute("Orientation")?.Value);
+            Assert.Equal("{TemplateBinding IsDirectionReversed}", track.Attribute("IsDirectionReversed")?.Value);
+            Assert.DoesNotContain(style.Elements(), el => (string?)el.Attribute("Property") == "IsDirectionReversed");
+        }
+        var channels = document.Descendants().Where(el => el.Name.LocalName == "MixerChannel").ToList();
+        Assert.Equal(6, channels.Count);
+        Assert.Equal(6, channels.Select(el => el.Attribute("Icon")?.Value).Distinct().Count());
+        Assert.All(channels, el =>
+        {
+            var fader = el.Elements().Single(child => child.Name.LocalName == "Slider");
+            Assert.Equal("{StaticResource MixerVerticalSliderStyle}", fader.Attribute("Style")?.Value);
+            Assert.NotNull(fader.Attribute("AutomationProperties.Name"));
+            Assert.NotNull(el.Descendants().Single(child => child.Name.LocalName == "Button").Attribute("Click"));
+        });
+        var master = document.Descendants().Single(el => (string?)el.Attribute(x + "Name") == "MasterMixSlider");
+        Assert.Equal("{Binding Value, ElementName=MasterVolumeSlider, Mode=TwoWay}", master.Attribute("Value")?.Value);
     }
 
     [Fact]

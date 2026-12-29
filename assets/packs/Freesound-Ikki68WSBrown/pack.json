@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Deep, muted strokes from a custom ikki68 with hand-lubed WS Brown switches.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#14516A",
+  "previewAccent": "#74E7FF",
   "previewImage": "preview.png",
   "tags": [
     "switch",

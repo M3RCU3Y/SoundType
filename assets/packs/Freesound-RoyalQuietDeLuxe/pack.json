@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Dry, rounded clacks from a Royal Quiet De Luxe manual typewriter.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#166058",
+  "previewAccent": "#A1FEE9",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

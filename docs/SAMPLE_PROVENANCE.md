@@ -20,7 +20,12 @@ When adding or replacing samples, update the pack-local source file first, then 
 | Freesound typewriter recordings | `assets/packs/Freesound-*` | CC0 1.0 | `pack.json`, `SOURCE.txt` |
 | Chosic typewriter recording | `assets/packs/Chosic-TypewriterDesk` | Creative Commons CC0 Public Domain | `pack.json`, `SOURCE.txt` |
 | OpenGameArt keyboard/typewriter sounds | `assets/packs/OGACherryKC1000`, `assets/packs/OpenGameArt-OrbitTypewriter` | CC0 | `pack.json`, `SOURCE_README.txt` or `SOURCE.txt` |
-| SoundType Enter ding overlays | `assets/packs/SoundType-EnterDing` | Processed CC0 source recordings | `pack.json`, `SOURCE.txt`, `THIRD_PARTY_NOTICES.md` |
+| SoundType Enter ding overlays | `assets/packs/SoundType-EnterDing` | CC0 sources and modeled bells for 01–20, generated effects for 21–24 | `pack.json`, `SOURCE.txt`, `SOUNDTYPE_BELLS_SOURCE.txt`, `THIRD_PARTY_NOTICES.md` |
+| SoundType originals | `SoundType-WillowAir`, `SoundType-HearthDesktop`, `SoundType-MidnightMarble`, `SoundType-VioletSpark`, `SoundType-NightPress`, `SoundType-Linen` | Generated with OpenAI Sound, edited for the app | Each folder's `SOURCE.txt` and `pack.json` |
+
+The six original packs contain 118 key effects. The four additional Enter effects are separate overlays. The pack names and descriptions describe intended timbres. They do not claim a physical machine was recorded. The category artwork and prompts are documented in [STUDIO_ARTWORK.md](STUDIO_ARTWORK.md).
+
+See `SOURCE_EDITS.txt` under KSP-MXBrown, KSP-OperaGX and OGACherryKC1000 for the release correction and duplicate removals.
 
 ## Pack-by-Pack Provenance
 
@@ -44,7 +49,7 @@ When adding or replacing samples, update the pack-local source file first, then 
 | `Mechvibes-CreamFullTravel` | Cream Full Travel | Mechvibes `src/audio/cream-travel` at commit `b7cb633`; original Mechvibes config preserved | MIT. Preserve `LICENSE` and `SOURCE_CONFIG.json`. | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
 | `Mechvibes-TurquoiseFullTravel` | Turquoise Full Travel | Mechvibes `src/audio/turquoise` at commit `b7cb633`; original Mechvibes config preserved | MIT. Preserve `LICENSE` and `SOURCE_CONFIG.json`. | `pack.json`, `LICENSE`, `SOURCE_CONFIG.json` |
 | `OGACherryKC1000` | Cherry KC 1000 Real Keys | OpenGameArt keyboard soundpack `https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes` by `unicaegames` | CC0. Source README says the asset includes human typing sounds, generated sounds, and 32 single keypress sounds; SoundType bundles the single keypress recordings. | `pack.json`, `SOURCE_README.txt` |
-| `SoundType-EnterDing` | SoundType Enter Ding | CC0/public-domain Freesound and OpenGameArt bell/chime recordings listed in `SOURCE.txt` | Processed CC0 source recordings. Converted to mono 44.1 kHz WAV, trimmed, filtered, mixed, normalized with limiter headroom, and faded for Enter overlays. The classic bell and typewriter-style variants keep longer residual ring tails; newer variants include `sd_0.wav`, `pleasing-bell.wav`, and `bell.wav`. | `pack.json`, `SOURCE.txt`, `THIRD_PARTY_NOTICES.md` |
+| `SoundType-EnterDing` | SoundType Enter Ding 01–20 | CC0 Freesound, BigSoundBank and OpenGameArt sources plus modeled rings | Details in [Enter Ding sources](ENTER_DING_SOURCE_NOTES.md). Converted to mono 44.1 kHz WAV, trimmed, filtered, mixed, normalized with limiter headroom, and faded for Enter overlays. The classic bell and typewriter-style variants keep longer residual ring tails; newer variants include `sd_0.wav`, `pleasing-bell.wav`, and `bell.wav`. | `pack.json`, `SOURCE.txt`, `THIRD_PARTY_NOTICES.md` |
 
 ## SoundType Enter Ding Source List
 
@@ -76,13 +81,14 @@ mono 44.1 kHz PCM16, high-pass filtered at 90 Hz, peak-normalized with headroom,
 and faded at the edges. No existing catalog samples were reused. The recordings
 do not identify individual keys, so special keys use the normal fallback.
 
-Enter overlays 13–16 add a reception bell by domrodrig and a bicycle bell by
-geraldfiebig, with a softer filtered version of each. See the overlay pack's
-`SOURCE.txt` for URLs, timing, and processing. Rebuild these additions with
-`tools/curate-recorded-packs.py` after placing the named HQ previews in
-`.external/catalog-expansion`; the script requires NumPy, SciPy and ffmpeg.
+Enter overlays 13 and 15 use a reception bell by domrodrig. Cycle bells
+14 and 16 now use a spring transient and damped resonances modeled after
+geraldfiebig's bicycle bell. No field audio remains in these two variants.
+Their former background speech was easiest to hear at the end of the ring.
+See the overlay pack's `SOURCE.txt` for URLs, timing and processing.
+The offline remaster tool uses NumPy and the original v1.1.0 WAVs from Git.
 
-Artwork provenance and the complete prompt set are in [PACK_ARTWORK.md](PACK_ARTWORK.md).
+See [Pack artwork](PACK_ARTWORK.md) for the sources of the current Blender illustrations and the history of earlier covers.
 
 ## October 2026 catalog additions
 
@@ -201,16 +207,21 @@ and keys far quieter than the rest of their pack. Fixes from the first pass:
 - Apple Pro and Leopold removals are not encoded in `curate-studio-packs.py`;
   re-running it would bring those clips back.
 
-Accepted by design: Opera GX ticks are ~20 ms long, KSP samples end while still
-ringing (the loader fade handles it), release sounds are quieter than presses,
-and the Warm Carriage Bell is intentionally soft.
+The 1.2.0 listening pass covered all 24 Enter choices, the six new keyboards
+and the clips flagged by the quality audit. Two cycle bells contained speech
+under the strike. The new modeled rings remove it. Warm Carriage Bell now
+layers brass over the original carriage transient, Felt Desk Bell starts
+sooner, and the brightest line bells have a gentler high end. Random mode
+benefits from individual gain trims. See [the remaster notes](ENTER_DING_SOURCE_NOTES.md).
+Two release samples in Hearth Desktop and Midnight Marble received a final
+34 ms fade to soften their tails.
 
-The final audit also reports 26–29 ms attacks in three legacy G915/MX Black
-samples and Felt Desk Bell, and five high-frequency transient detections in Silver
-Cycle Bell. The latter retains the metal bell's bright strike/ring. These are
-heuristic advisories, not clipping or discontinuous sample endpoints. All 26
-new keyboard/typewriter packs have no quality-audit flags. Physical listening
-and hardware latency remain manual checks.
+The remaining 28 sample advisories concern short ticks, energy near the end
+of short legacy recordings and 26–29 ms of initial key travel in three
+G915 and MX Black samples. The in-app fade smooths endpoints. The audit
+still reports these heuristics so future changes can be evaluated by ear.
+There are no clipping, edge, crackle or DC offset flags and no duplicate
+recordings in this build. Hardware latency is a separate manual check.
 
 ## Maintenance Notes
 

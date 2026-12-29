@@ -1,0 +1,71 @@
+<UserControl x:Class="SoundType.App.Controls.TypingLab"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:controls="clr-namespace:SoundType.App.Controls"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="LiveCap" TargetType="Button" BasedOn="{StaticResource KeycapStyle}">
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="18"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Border CornerRadius="18" BorderThickness="1" BorderBrush="#30485A" Padding="32,26">
+            <Border.Background>
+                <LinearGradientBrush EndPoint="1,0.4">
+                    <GradientStop Color="#19373B" Offset="0"/>
+                    <GradientStop Color="#152437" Offset="0.52"/>
+                    <GradientStop Color="#20243C" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel>
+                <DockPanel Margin="0,0,0,22">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <StackPanel x:Name="AccuracyGroup" VerticalAlignment="Center" Orientation="Horizontal" Margin="0,0,24,0">
+                            <TextBlock x:Name="Accuracy" Text="—" FontWeight="SemiBold" FontSize="25" Foreground="#97D7FF" VerticalAlignment="Center"/>
+                            <TextBlock Text="ACCURACY" VerticalAlignment="Center" FontSize="13" Foreground="#BDD0DB" Margin="7,4,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="Speed" Text="—" FontWeight="SemiBold" FontSize="25" Foreground="#75F1C3" VerticalAlignment="Center"/>
+                        <TextBlock Text="WPM" VerticalAlignment="Center" FontSize="13" Foreground="#BDD0DB" Margin="7,4,27,0"/>
+                        <TextBlock x:Name="Count" Text="0" FontSize="25" FontWeight="SemiBold" Foreground="#BFAAFF" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="CountLabel" Text="CHARACTERS" VerticalAlignment="Center" FontSize="13" Foreground="#BDD0DB" Margin="7,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Click="Previous_Click" Content="{x:Static controls:Symbol.Back}" ToolTip="Previous pack" AutomationProperties.Name="Previous pack" Width="38" Height="38" Padding="0"/>
+                        <Border Width="40" Height="40" Margin="14,0,0,0" CornerRadius="9" x:Name="CoverFrame" RenderOptions.BitmapScalingMode="HighQuality">
+                            <Border.Background><ImageBrush x:Name="PackCover" Stretch="UniformToFill"/></Border.Background>
+                        </Border>
+                        <TextBlock x:Name="Pack" Margin="12,0,16,0" MaxWidth="350" TextTrimming="CharacterEllipsis" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button Click="Next_Click" Content="{x:Static controls:Symbol.Forward}" ToolTip="Next pack" AutomationProperties.Name="Next pack" Width="38" Height="38" Padding="0"/>
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock x:Name="Prompt" MinHeight="77" FontFamily="Cascadia Mono, Consolas" FontSize="25" TextWrapping="Wrap" LineHeight="36" Foreground="#C9D4E4"/>
+                <Grid Margin="0,16,0,0">
+                    <TextBox x:Name="Input" AcceptsReturn="True" MaxLength="2000" Height="94" Background="#0D1724" Padding="15,10"
+                             VerticalContentAlignment="Top" FontSize="21" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas"
+                             VerticalScrollBarVisibility="Auto" IsUndoEnabled="False" AutomationProperties.Name="Typing practice"
+                             TextChanged="InputChanged" PreviewKeyDown="KeyPressed" PreviewKeyUp="KeyReleased" LostKeyboardFocus="InputBlur"/>
+                    <TextBlock x:Name="Hint" Text="Follow the phrase or type freely…" FontSize="18" IsHitTestVisible="False" Margin="17,14" Foreground="#8E9EB6"/>
+                </Grid>
+                <TextBlock x:Name="Caption" Margin="0,13,0,0" Foreground="#A9BED1" FontSize="14"/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{DynamicResource StaticSectionCardStyle}" Padding="25,18,25,24">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="2,0,2,15">
+                    <controls:Glyph Kind="Keyboard" Foreground="{DynamicResource KeycapAccent}" Size="23" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Live keyboard" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <CheckBox x:Name="Guide" Click="Guide_Click" IsChecked="True" Content="Key guide" Style="{DynamicResource ToggleSwitchCheckBoxStyle}" FontSize="14"
+                              Margin="23,0,0,0" VerticalAlignment="Center" ToolTip="Highlight the next key and show typing accuracy"/>
+                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Text="Press a key or click a keycap to hear it" Foreground="#AABBCF" FontSize="14"/>
+                </DockPanel>
+                <Border CornerRadius="18" BorderBrush="{DynamicResource LabEdge}" BorderThickness="1,1,1,5" Padding="14" Background="#0B111B">
+                    <UniformGrid Rows="5" Columns="1" x:Name="Board"/>
+                </Border>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

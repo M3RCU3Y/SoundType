@@ -22,13 +22,14 @@ assets/packs    -> built-in sourced sound packs
 | Build/test | `docs/DEVELOPMENT.md` |
 | Package/release | `docs/PACKAGING.md` and `tools/publish-portable.ps1` |
 | Release changes | `CHANGELOG.md` |
+| App icon and illustrations | `tools/draw-app-icon.ps1`, `docs/PACK_ARTWORK.md` and `docs/STUDIO_ARTWORK.md` |
 | Sound pack format | `docs/SOUND_PACK_FORMAT.md` |
 | Bundled sample provenance | `docs/SAMPLE_PROVENANCE.md` and pack-local source files |
 | Third-party notices for users | `THIRD_PARTY_NOTICES.md` |
 | Reference implementation notes | `docs/REFERENCE_NOTES.md` |
 | Privacy claims | `docs/PRIVACY.md` |
 | Manual Windows QA | `docs/QA_CHECKLIST.md` |
-| Automatic updater verification | `docs/UPDATE_QA.md` |
+| Automatic updater verification | `docs/UPDATE_QA.md` and `tools/SoundType.ReleaseVerifier/README.md` |
 | Current product direction | `docs/ROADMAP.md` |
 | Historical first-build scope | `docs/archive/BUILD_SPEC.md` |
 

@@ -105,6 +105,67 @@ public sealed class PortableInstallerTests : IDisposable
         Assert.Equal("old app", File.ReadAllText(Path.Combine(Install, "SoundType.exe")));
     }
 
+    // Directory junctions exercise the Windows reparse-point flag without
+    // requiring Developer Mode or the privilege to create symbolic links.
+    private async Task CreateJunction(string path, string target)
+    {
+        ProcessStartInfo start = new("powershell.exe") { UseShellExecute = false, CreateNoWindow = true };
+        start.Environment["JunctionPath"] = path;
+        start.Environment["JunctionTarget"] = target;
+        start.ArgumentList.Add("-NoProfile");
+        start.ArgumentList.Add("-NonInteractive");
+        start.ArgumentList.Add("-Command");
+        start.ArgumentList.Add("New-Item -ItemType Junction -Path $env:JunctionPath -Target $env:JunctionTarget -ErrorAction Stop | Out-Null");
+        using var process = Process.Start(start)!;
+        await process.WaitForExitAsync();
+        Assert.Equal(0, process.ExitCode);
+        Assert.True(File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint));
+    }
+
+    [Theory]
+    [InlineData("App", false)]
+    [InlineData("App", true)]
+    [InlineData("App/SoundType.dll", true)]
+    public async Task RejectsLinkedDestinationsBeforeHandoff(string relative, bool dangling)
+    {
+        PrepareOrganizedUpdate();
+        string target = Directory.CreateDirectory(Path.Combine(_root, "outside")).FullName;
+        string link = Path.Combine(Install, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+        await CreateJunction(link, target);
+        if (dangling) Directory.Move(target, target + "-moved");
+        try
+        {
+            Assert.Equal(1, await Run("-RequireHandoff"));
+            Assert.Contains("Update path contains a link.", File.ReadAllText(Path.Combine(Work, "install.log")));
+            Assert.False(File.Exists(Path.Combine(Work, "ready")));
+            Assert.Equal("old app", File.ReadAllText(Path.Combine(Install, "SoundType.exe")));
+            Assert.Empty(Directory.GetFileSystemEntries(dangling ? target + "-moved" : target));
+        }
+        finally { Directory.Delete(link); }
+    }
+
+    [Fact]
+    public async Task RechecksTheDestinationAfterHandoff()
+    {
+        PrepareOrganizedUpdate();
+        Task<int> run = Run("-RequireHandoff");
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
+        while (!File.Exists(Path.Combine(Work, "ready"))) await Task.Delay(50, timeout.Token);
+        string target = Directory.CreateDirectory(Path.Combine(_root, "outside")).FullName;
+        string link = Path.Combine(Install, "App");
+        await CreateJunction(link, target);
+        try
+        {
+            File.WriteAllText(Path.Combine(Work, "handoff"), "install");
+            Assert.Equal(1, await run);
+            Assert.Contains("Update path contains a link.", File.ReadAllText(Path.Combine(Work, "install.log")));
+            Assert.Equal("old app", File.ReadAllText(Path.Combine(Install, "SoundType.exe")));
+            Assert.Empty(Directory.GetFileSystemEntries(target));
+        }
+        finally { Directory.Delete(link); }
+    }
+
     [Fact]
     public async Task RejectsNonWritableDestinationWhileOriginalAppIsUntouched()
     {

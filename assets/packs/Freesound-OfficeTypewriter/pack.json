@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Wooden, resonant clacks from a well-used manual typewriter.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#694228",
+  "previewAccent": "#FFD09F",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

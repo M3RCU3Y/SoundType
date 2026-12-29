@@ -1,0 +1,65 @@
+{
+  "id": "soundtype-violet-spark",
+  "name": "Violet Spark",
+  "author": "SoundType",
+  "version": "1.0.0",
+  "description": "Bright, crisp switch clicks with a sharp snap on the return.",
+  "license": "SoundType original. See SOURCE.txt.",
+  "previewBackground": "#622A98",
+  "previewAccent": "#FF67E4",
+  "previewImage": "preview.png",
+  "tags": [
+    "switch",
+    "clicky",
+    "keyboard",
+    "mechanical",
+    "bright",
+    "soundtype-original"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-08.wav",
+      "normal/key-09.wav",
+      "normal/key-10.wav",
+      "normal/key-11.wav",
+      "normal/key-12.wav"
+    ],
+    "normal-release": [
+      "normal-release/key-01.wav",
+      "normal-release/key-02.wav",
+      "normal-release/key-03.wav",
+      "normal-release/key-04.wav",
+      "normal-release/key-05.wav",
+      "normal-release/key-06.wav",
+      "normal-release/key-07.wav",
+      "normal-release/key-08.wav",
+      "normal-release/key-09.wav"
+    ],
+    "space": [
+      "space/key-01.wav",
+      "space/key-02.wav"
+    ],
+    "backspace": [
+      "backspace/key-01.wav"
+    ],
+    "tab": [
+      "tab/key-01.wav"
+    ],
+    "enter": [
+      "enter/key-01.wav"
+    ]
+  },
+  "keyOverrides": {},
+  "defaults": {
+    "volume": 0.67,
+    "pitchVariation": 0,
+    "randomize": true
+  }
+}

@@ -1,4 +1,4 @@
-"""Draw procedural preview.png icons for packs that do not have artwork yet.
+"""Legacy flat previews. Use tools/pack_art/render.py for the current artwork.
 
 Requires Pillow. Run from the repo root:
 
@@ -6,13 +6,15 @@ Requires Pillow. Run from the repo root:
 
 Icons are shaded isometric illustrations on a pastel disk with a transparent
 background, sized 512x512 like the rest of the catalog. Existing preview.png
-files are kept unless --force is given.
+files are kept unless --force is given. Packs with a live palette always use
+the Blender renderer, even when their preview is missing.
 """
 import math
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
+from pack_art.manifest import preview_fields
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = ROOT / 'assets/packs'
@@ -254,5 +256,9 @@ ICONS = {
 if __name__ == '__main__':
     force = '--force' in sys.argv
     for folder, spec in ICONS.items():
+        fields = preview_fields(PACKS / folder)
+        if 'previewBackground' in fields or 'previewAccent' in fields:
+            print('skipped', folder, '(managed by tools/pack_art/render.py)')
+            continue
         if force or not (PACKS / folder / 'preview.png').exists():
             render(folder, spec)

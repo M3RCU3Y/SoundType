@@ -23,6 +23,28 @@ HQ preview excerpt: 0.055-2.80 seconds; soft variant 0.055-1.65 seconds.
 Downloaded publicly available HQ MP3 previews on 2026-09-07, not lossless originals.
 Converted to mono 44.1 kHz PCM16; 90 Hz high-pass, low-pass at 9/10/2.2/3.2 kHz,
 exponential ring attenuation, peak 0.6, 1.5 ms attack and 150 ms end fade.
-Reproduction: tools/curate-recorded-packs.py.
+Original processing: tools/curate-recorded-packs.py. See the current edits below.
 deskbell.mp3 SHA256: 96BBA1A215F617781BD7DE83B924F8A6D67752146B984915C3A4D3FEA9E1A203
 bikebell.mp3 SHA256: 5CBB166D7EDA3C14E993FF35630C0CD4378A85378854541D6D309CE4152401AE
+
+December 2026 remaster (1.6.1)
+Run python tools/bell_finishing.py --out-dir <comparison-folder> with NumPy
+and the v1.1.0 Git tag available. All files are mono 44.1 kHz 16-bit PCM.
+- ding-04 mixes 101–180 ms of the old CC0 carriage effect with modeled
+  brass resonances. The strike now starts immediately.
+- ding-05 and ding-06 have a three-pass treble rolloff above the overtones.
+- ding-14 and ding-16 use a modeled spring and shell with no recorded audio.
+  The 1789, 4469, 7763 and 7822 Hz modes in geraldfiebig's bicycle bell
+  informed the synthesis. The soft variant has a lower, more damped body.
+  This avoids the voices audible in both original field recordings.
+- ding-15 removes 55 ms before the main strike of the felt desk bell.
+- Dings 05–08, 10–11, 13–16, 18 and 20 received individual level trims to
+  reduce volume jumps when using Random. Exact gains are in TRIM_DB.
+
+SHA-256 of the four rebuilt WAV files
+ding-04.wav  0f75110a939c1723f0d534e944c4845219b87d6e283e3608c7b7e30c5c08cd9f
+ding-14.wav  af9639f796bc93d4c3a54b05c38458a15049ca933cdaf0d54d66e043acc053c2
+ding-15.wav  a4da8765dcda4ff3fad73d9f43c857fc75119974bcbb0e31588eb2befde11f35
+ding-16.wav  01a8d3717d9e3b7692445b433cfabef478d904de4fcb399a8fdd27f3bc3709b9
+
+Dings 21–24 are original effects. See SOUNDTYPE_BELLS_SOURCE.txt.

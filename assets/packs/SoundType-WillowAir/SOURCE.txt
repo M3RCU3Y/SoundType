@@ -1,0 +1,38 @@
+Willow Air
+
+Original keyboard effects generated for SoundType with OpenAI Sound.
+The keyboard style is an interpretation. No physical model was sampled.
+Each sample was cut from a distinct passage of the takes listed below.
+Source WAV SHA-256
+1   31c9ba0c75058d767639de600e93ac5dd79f67fac7cdffb5290036385ed6e1b6
+2   738d14db3fd04afd5234bcfca1900f951048d2e4cec6670467e2608cf6c93cdd
+
+The selected hits were converted to mono, equalized, trimmed, adjusted for
+pitch and level, and faded at the edges. Files are 44.1 kHz, 16-bit PCM.
+Special keys use hits chosen by ear for their sound.
+
+File                        ID  Start     End  Speed
+Times in milliseconds from the indicated take
+normal/key-01.wav           2     989    1037  1.1000
+normal/key-02.wav           2    1631    1686  1.1000
+normal/key-03.wav           2    2603    2653  1.1000
+normal/key-04.wav           2    2902    2959  1.1000
+normal/key-05.wav           2    3695    3753  1.0010
+normal/key-06.wav           2    3882    3932  1.1000
+normal/key-07.wav           2    4117    4172  1.0450
+normal/key-08.wav           2    5357    5419  1.0560
+normal/key-09.wav           2    6052    6097  1.1000
+normal/key-10.wav           2    6611    6670  1.1000
+normal/key-11.wav           2    7497    7554  1.1000
+normal/key-12.wav           2    8594    8638  1.1000
+normal-release/key-01.wav   2    2471    2509  0.9570
+normal-release/key-02.wav   2    4630    4664  1.0560
+normal-release/key-03.wav   2    5851    5888  0.9570
+normal-release/key-04.wav   2    6306    6347  1.0780
+space/key-01.wav            2    5530    5600  0.9350
+space/key-02.wav            2    7254    7318  0.9020
+backspace/key-01.wav        1    4197    4276  1.0230
+tab/key-01.wav              1    8420    8490  1.2540
+enter/key-01.wav            1   10412   10513  1.0670
+
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.

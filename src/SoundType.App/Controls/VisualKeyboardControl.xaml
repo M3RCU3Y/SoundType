@@ -2,70 +2,24 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
-        <SolidColorBrush x:Key="KeyboardSurfaceBrush" Color="#10161D"/>
-        <SolidColorBrush x:Key="KeyboardKeyBrush" Color="#18232A"/>
-        <SolidColorBrush x:Key="KeyboardKeyBorderBrush" Color="#39B77F"/>
-        <SolidColorBrush x:Key="KeyboardKeyExcludedBrush" Color="#331B1F"/>
-        <SolidColorBrush x:Key="KeyboardKeyExcludedBorderBrush" Color="#EF6464"/>
-        <SolidColorBrush x:Key="KeyboardKeyExcludedTextBrush" Color="#FFFFFF"/>
-        <Style x:Key="KeyboardKeyButton" TargetType="Button">
-            <Setter Property="Height" Value="54"/>
-            <Setter Property="MinWidth" Value="33"/>
-            <Setter Property="Padding" Value="3,0"/>
+        <SolidColorBrush x:Key="KeycapAccent" Color="#70EFCA"/>
+        <SolidColorBrush x:Key="KeyFace" Color="#293952"/>
+        <SolidColorBrush x:Key="KeyModifier" Color="#1A283F"/>
+        <SolidColorBrush x:Key="KeyEdge" Color="#435775"/>
+        <SolidColorBrush x:Key="KeySelected" Color="#174B44"/>
+        <SolidColorBrush x:Key="KeyExcluded" Color="#482639"/>
+        <SolidColorBrush x:Key="KeyExcludedEdge" Color="#B85670"/>
+        <SolidColorBrush x:Key="KeyMapped" Color="#3A305A"/>
+        <SolidColorBrush x:Key="KeyMappedEdge" Color="#9D7DDA"/>
+        <Style x:Key="KeyboardKeyButton" TargetType="Button" BasedOn="{StaticResource KeycapStyle}">
             <Setter Property="Margin" Value="0"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#F5F7FA"/>
-            <Setter Property="Background" Value="{StaticResource KeyboardKeyBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource KeyboardKeyBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Tag" Value="Enabled"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Chrome"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="5"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                            </Trigger>
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="Tag" Value="Excluded"/>
-                                    <Condition Property="IsMouseOver" Value="True"/>
-                                </MultiTrigger.Conditions>
-                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource KeyboardKeyExcludedBorderBrush}"/>
-                            </MultiTrigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Opacity" Value="0.72"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextBlock.TextAlignment" Value="Center"/>
         </Style>
     </UserControl.Resources>
-
-    <Grid>
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Disabled"
-                      CanContentScroll="False">
-            <Border Background="{StaticResource KeyboardSurfaceBrush}"
-                    BorderBrush="#27323A"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="12,16,12,30">
-                <Canvas x:Name="KeyboardCanvas"/>
-            </Border>
-        </ScrollViewer>
-    </Grid>
+    <Border Background="#0B1421" BorderBrush="#384960" BorderThickness="1,1,1,5" CornerRadius="16" Padding="16">
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+            <Canvas x:Name="KeyboardCanvas" KeyboardNavigation.DirectionalNavigation="Contained"/>
+        </Viewbox>
+    </Border>
 </UserControl>

@@ -1,111 +1,63 @@
-# Enter Ding Sample Source Notes
+# Enter Ding source notes
 
-This tracked maintainer note records where the Enter Ding samples in
-`assets/packs/SoundType-EnterDing` came from, based on the local source-of-truth
-files already in the repo.
+SoundType uses the hidden `soundtype-enter-ding` pack, version `1.6.1`.
+Settings offers 24 named sounds and **Random**. The `normal`, `enter`
+and individual `ding-NN` groups reference the same WAV files in the
+[pack folder](../assets/packs/SoundType-EnterDing). The loader reuses the
+decoded audio across those groups.
 
-## Local Files Checked
+| ID | Name | Source |
+| --- | --- | --- |
+| 01 | Classic Typewriter Bell | CC0 typewriter |
+| 02 | Bright Margin Bell | CC0 typewriter |
+| 03 | Antique Return Bell | CC0 typewriter |
+| 04 | Warm Carriage Bell | CC0 carriage movement and modeled brass |
+| 05 | Clean Line Bell | CC0 bell |
+| 06 | Tiny Line Bell | CC0 bell |
+| 07 | Reward Tap Bell | CC0 bell |
+| 08 | Golden Margin Bell | CC0 bell |
+| 09 | Pleasing Star Bell | CC0 bell |
+| 10 | Warm Desk Bell | CC0 bell |
+| 11 | Round Desk Bell | CC0 bell |
+| 12 | Deep Typewriter Bell | CC0 typewriter |
+| 13 | Reception Bell | domrodrig |
+| 14 | Silver Cycle Bell | Modeled after geraldfiebig’s recording |
+| 15 | Felt Desk Bell | domrodrig |
+| 16 | Soft Cycle Chime | Modeled after geraldfiebig’s recording |
+| 17 | Velvet Handbell | Faranta |
+| 18 | Glass Glockenspiel | hollandm |
+| 19 | Quiet Singing Bowl | Monkay |
+| 20 | Hermes Margin Bell | Joseph SARDIN |
+| 21 | Brass Plunger | SoundType original, OpenAI Sound |
+| 22 | Porcelain Drop | SoundType original, OpenAI Sound |
+| 23 | Crystal Tick | SoundType original, OpenAI Sound |
+| 24 | Amber Bell | SoundType original, OpenAI Sound |
 
-- `assets/packs/SoundType-EnterDing/pack.json`
-- `assets/packs/SoundType-EnterDing/SOURCE.txt`
-- `THIRD_PARTY_NOTICES.md`
-- `docs/SAMPLE_PROVENANCE.md`
+## December 2026 listening pass
 
-## Pack
+The earlier cycle bell extracts included a nearby conversation during the
+decay. Both now use a synthesized mechanical strike and individually damped
+metal resonances based on the CC0 reference’s spectrum. No recorded samples
+are present in either effect. The soft version uses a lower pitch and a
+shorter ring. The carriage bell keeps the original latch under a new brass
+ring and the felt bell loses 55 ms of room sound at the start.
 
-- Pack id: `soundtype-enter-ding`
-- Pack name: `SoundType Enter Ding`
-- Version: `1.5.0`
-- Local folder: `assets/packs/SoundType-EnterDing`
-- Shipped groups:
-  - `normal` and `enter`: reference `enter/ding-01.wav` through `enter/ding-20.wav`
-  - individual groups: `ding-01` through `ding-20`
+A treble rolloff softens Clean Line and Tiny Line. Per-bell trims reduce
+loudness jumps in Random mode. The app still uses the same settings keys
+and one Enter volume control. The entire pass is offline and adds no work
+to a keystroke.
 
-Each WAV is stored once in `enter/`; the groups share those paths. The app
-exposes the twenty variants in Settings as:
+Run from the repository root with NumPy and Git tag `v1.1.0` available.
 
-- `ding-01`: Classic Typewriter Bell
-- `ding-02`: Bright Margin Bell
-- `ding-03`: Antique Return Bell
-- `ding-04`: Warm Carriage Bell
-- `ding-05`: Clean Line Bell
-- `ding-06`: Tiny Line Bell
-- `ding-07`: Reward Tap Bell
-- `ding-08`: Golden Margin Bell
-- `ding-09`: Pleasing Star Bell
-- `ding-10`: Warm Desk Bell
-- `ding-11`: Round Desk Bell
-- `ding-12`: Deep Typewriter Bell
-- `ding-13`: Reception Bell
-- `ding-14`: Silver Cycle Bell
-- `ding-15`: Felt Desk Bell
-- `ding-16`: Soft Cycle Chime
-- `ding-17`: Velvet Handbell
-- `ding-18`: Glass Glockenspiel
-- `ding-19`: Quiet Singing Bowl
-- `ding-20`: Hermes Margin Bell
+```powershell
+python tools/bell_finishing.py --out-dir artifacts/bell-comparison
+```
 
-The added desk/cycle recordings are documented in `SOURCE.txt`; musical bells
-retain URLs, hashes and excerpt times in `MUSICAL_BELLS_SOURCE.txt`. The original
-Hermes recording and its edits are documented in `HERMES_BELL_SOURCE.txt`.
-
-## Source Recordings Listed Locally
-
-`assets/packs/SoundType-EnterDing/SOURCE.txt` lists these source recordings:
-
-- `https://freesound.org/people/ramsamba/sounds/318687/`
-  - Local note: `Typewriter Bell.wav`
-- `https://freesound.org/s/318686/`
-  - Local note: `Typewriter Carriage Return.wav`
-- `https://freesound.org/people/knufds/sounds/345955/`
-  - Local note: `Typewriter bell & carriage reset`
-- `https://freesound.org/people/MasterNavigator/sounds/444813/`
-  - Local note: `typewriter bell`
-- `https://opengameart.org/content/point-bell`
-- `https://opengameart.org/content/bell-dingschimes`
-- `https://opengameart.org/content/pleasing-bell-sound-effect`
-  - Local note: `pleasing-bell.wav`
-- `https://opengameart.org/content/correct-bell`
-  - Local note: `bell.wav`
-
-The newer variants are processed from OpenGameArt downloads plus derivatives of
-the classic typewriter bell:
-
-- `sd_0.wav`
-- `pleasing-bell.wav`
-- `bell.wav`
-
-## License / Provenance Note
-
-The local pack metadata says:
-
-- `license`: `Processed CC0 source recordings. See SOURCE.txt and THIRD_PARTY_NOTICES.md.`
-
-The local `SOURCE.txt` says:
-
-- License: Creative Commons 0 / public domain source recordings.
-
-`THIRD_PARTY_NOTICES.md` also records the same Enter Ding source links and says
-the bundled WAV files are trimmed, filtered, mixed, and normalized derivatives
-for low-latency playback. The classic typewriter bell derivative keeps a longer
-residual tail so it can decay naturally instead of cutting off after the initial
-strike.
-
-## Processing Note
-
-The local source note says the source recordings were:
-
-- converted to mono 44.1 kHz 16-bit WAV
-- trimmed for short Enter overlays
-- high/low-pass filtered
-- lightly mixed with a typewriter carriage transient
-- normalized with limiter headroom
-- faded in/out to avoid clicks, crackle, clipping, repeated-tail buildup, or
-  harsh ringing
-
-## Confidence
-
-This document is based on local repository records, not a fresh web re-check of
-each source page. The repo-local attribution trail is internally consistent:
-`pack.json`, `SOURCE.txt`, `THIRD_PARTY_NOTICES.md`, and
-`docs/SAMPLE_PROVENANCE.md` all point to the same provenance story.
+Compare those 13 outputs to the same filenames in the pack. The tool reads
+the earlier version directly from Git so re-running it will not compound
+edits. The original input credits, timestamps and key output hashes are in
+[SOURCE.txt](../assets/packs/SoundType-EnterDing/SOURCE.txt). See also the
+[musical bells](../assets/packs/SoundType-EnterDing/MUSICAL_BELLS_SOURCE.txt),
+[Hermes bell](../assets/packs/SoundType-EnterDing/HERMES_BELL_SOURCE.txt),
+[SoundType originals](../assets/packs/SoundType-EnterDing/SOUNDTYPE_BELLS_SOURCE.txt)
+and [third-party notices](../THIRD_PARTY_NOTICES.md).

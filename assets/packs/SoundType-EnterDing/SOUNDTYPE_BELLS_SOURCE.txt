@@ -1,0 +1,21 @@
+Enter Ding | SoundType originals 21-24
+
+Original effects generated with OpenAI Sound for SoundType on 2026-12-25.
+Each source is an AI-generated effect. The descriptions refer to the intended
+sound, with no claim of a physical recording or exact machine model.
+No third-party sound files were imported for these effects.
+
+Source WAVs (stereo, 48 kHz). SHA-256 identifies each original take.
+Soft mallet on porcelain | 6a9578e24ca728ab1726a4926947e720b246292032f84bf3cd92e6466cbd853b
+Hotel counter bell | 24eedf2c74a608571439640be37b14ac06cc0c006ecb2ba22cfe044a39ff13b4
+Glass and metal pings | 7ca7496f1e999057628b3ead464bfd2fab3e7ee4b412f8dcafea0078b19eda65
+
+Output | Source | Window before trimming (ms) | Playback speed
+enter/ding-21.wav (Brass Plunger) | Hotel counter bell | 280-1110 | 0.765x
+enter/ding-22.wav (Porcelain Drop) | Soft mallet on porcelain | 770-1530 | 1.000x
+enter/ding-23.wav (Crystal Tick) | Glass and metal pings | 3660-4140 | 0.740x
+enter/ding-24.wav (Amber Bell) | Glass and metal pings | 7870-8450 | 0.399x
+
+Edits include mono downmix, rumble and treble filtering, resampling, onset
+trimming, level matching and edge fades. Output is mono PCM16 at 44.1 kHz.
+Decay shaping keeps the tail short when Enter is pressed repeatedly.

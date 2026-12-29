@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Bouncy tactile taps from a NuPhy board with Gateron Baby Kangaroo switches.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#17575C",
+  "previewAccent": "#8AFFD6",
   "previewImage": "preview.png",
   "tags": [
     "switch",

@@ -1,0 +1,54 @@
+{
+  "id": "soundtype-night-press",
+  "name": "Night Press",
+  "author": "SoundType",
+  "version": "1.0.0",
+  "description": "Crisp manual typebars with a short spring rattle and a firm carriage return.",
+  "license": "Original SoundType effects generated with OpenAI Sound. See SOURCE.txt.",
+  "previewBackground": "#292F6E",
+  "previewAccent": "#A497FF",
+  "previewImage": "preview.png",
+  "tags": [
+    "typewriter",
+    "manual",
+    "crisp",
+    "soundtype-original"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav",
+      "normal/key-06.wav",
+      "normal/key-07.wav",
+      "normal/key-08.wav",
+      "normal/key-09.wav"
+    ],
+    "space": [
+      "space/space-01.wav"
+    ],
+    "enter": [
+      "enter/enter-01.wav",
+      "enter/enter-02.wav"
+    ],
+    "backspace": [
+      "backspace/backspace-01.wav"
+    ],
+    "tab": [
+      "tab/tab-01.wav"
+    ]
+  },
+  "keyOverrides": {
+    "Space": "space",
+    "Enter": "enter",
+    "Backspace": "backspace",
+    "Tab": "tab"
+  },
+  "defaults": {
+    "volume": 0.6,
+    "pitchVariation": 0.01,
+    "randomize": true
+  }
+}

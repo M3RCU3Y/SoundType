@@ -1,0 +1,50 @@
+{
+  "id": "soundtype-linen",
+  "name": "Linen Typewriter",
+  "author": "SoundType",
+  "version": "1.0.0",
+  "description": "Rounded, felt-damped taps with a deeper clunk on the spacebar.",
+  "license": "Original SoundType effects generated with OpenAI Sound. See SOURCE.txt.",
+  "previewBackground": "#255457",
+  "previewAccent": "#FFC688",
+  "previewImage": "preview.png",
+  "tags": [
+    "typewriter",
+    "electric",
+    "soft",
+    "soundtype-original"
+  ],
+  "groups": {
+    "normal": [
+      "normal/key-01.wav",
+      "normal/key-02.wav",
+      "normal/key-03.wav",
+      "normal/key-04.wav",
+      "normal/key-05.wav"
+    ],
+    "space": [
+      "space/space-01.wav",
+      "space/space-02.wav"
+    ],
+    "enter": [
+      "enter/enter-01.wav"
+    ],
+    "backspace": [
+      "backspace/backspace-01.wav"
+    ],
+    "tab": [
+      "tab/tab-01.wav"
+    ]
+  },
+  "keyOverrides": {
+    "Space": "space",
+    "Enter": "enter",
+    "Backspace": "backspace",
+    "Tab": "tab"
+  },
+  "defaults": {
+    "volume": 0.67,
+    "pitchVariation": 0.01,
+    "randomize": true
+  }
+}

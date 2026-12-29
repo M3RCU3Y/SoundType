@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Eight close, textured typewriter taps recorded for an indie game.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#6D3142",
+  "previewAccent": "#FF9F9E",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

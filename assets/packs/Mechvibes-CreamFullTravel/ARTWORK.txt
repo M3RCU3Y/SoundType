@@ -1,0 +1,1 @@
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.

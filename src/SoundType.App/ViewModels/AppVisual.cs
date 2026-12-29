@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using SoundType.App.Controls;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -6,73 +7,66 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using MediaBrush = System.Windows.Media.Brush;
 using MediaColor = System.Windows.Media.Color;
-using MediaFontFamily = System.Windows.Media.FontFamily;
 using MediaImageSource = System.Windows.Media.ImageSource;
 
 namespace SoundType.App.ViewModels;
 
-internal sealed record AppVisual(
-    string IconText,
-    MediaFontFamily IconFontFamily,
-    MediaBrush IconForeground,
-    MediaBrush IconBackground,
-    double IconFontSize,
-    MediaImageSource? IconSource)
+internal static class AppVisual
 {
     private const uint ShgfiIcon = 0x000000100;
-    private const uint ShgfiLargeIcon = 0x000000000;
-    private const uint ShgfiUseFileAttributes = 0x000000010;
-    private const uint FileAttributeNormal = 0x00000080;
+    private static readonly Dictionary<string, MediaImageSource> IconCache = new(StringComparer.OrdinalIgnoreCase);
 
-    private static readonly MediaFontFamily Segoe = new("Segoe UI");
-    // Same icon set as the rest of the UI: Fluent on Windows 11, MDL2 on Windows 10.
-    private static readonly MediaFontFamily Mdl2 = new("Segoe Fluent Icons, Segoe MDL2 Assets");
-    private static readonly Dictionary<string, MediaImageSource?> IconCache = [];
-    private static readonly object IconCacheLock = new();
-
-    public static AppVisual ForProcess(string? processName)
+    public static MediaImageSource ForProcess(string? processName)
     {
-        string normalized = (processName ?? "").Trim().ToLowerInvariant();
-        MediaImageSource? iconSource = GetIconSource(normalized);
+        string name = (processName ?? "").Trim().ToLowerInvariant();
+        if (name is "" or "unknown") return SectionArt.Apps;
+        if (IconCache.TryGetValue(name, out var cached)) return cached;
 
-        return normalized switch
+        MediaImageSource? image = null;
+        // An imported rule is just a process name. Avoid looking up paths
+        // supplied as names, and tolerate access restrictions on app icons.
+        try
         {
-            "code.exe" or "devenv.exe" => Native("\uE943", Mdl2, 22, iconSource),
-            "explorer.exe" => Native("\uE8B7", Mdl2, 22, iconSource),
-            "notepad.exe" => Native("\uE70B", Mdl2, 20, iconSource),
-            "powershell.exe" or "pwsh.exe" or "cmd.exe" or "windowsterminal.exe" => Native("\uE756", Mdl2, 20, iconSource),
-            "" or "unknown" => Native("\uE737", Mdl2, 20, iconSource),
-            _ => Native(GetInitial(normalized), Segoe, 16, iconSource)
-        };
+            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+                ResolveExecutablePath(name) is { } path)
+                image = CreateShellIconSource(path) ?? CreateAssociatedIconSource(path);
+        }
+        catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException
+            or IOException or ArgumentException or System.ComponentModel.Win32Exception or ExternalException)
+        {
+            // Restricted accounts and processes that just exited still get a usable tile.
+        }
+
+        if (IconCache.Count >= 128) IconCache.Clear();
+        return IconCache[name] = image ?? InitialTile(name);
     }
 
-    private static MediaImageSource? GetIconSource(string processName)
+    private static DrawingImage InitialTile(string name)
     {
-        if (string.IsNullOrWhiteSpace(processName) || processName == "unknown")
+        var first = System.Globalization.StringInfo.GetNextTextElement(name).ToUpperInvariant();
+        var tint = (name[0] % 4) switch
         {
-            return null;
-        }
-
-        lock (IconCacheLock)
+            0 => MediaColor.FromRgb(111, 243, 202),
+            1 => MediaColor.FromRgb(128, 211, 255),
+            2 => MediaColor.FromRgb(207, 185, 255),
+            _ => MediaColor.FromRgb(255, 185, 157)
+        };
+        var drawing = new DrawingGroup();
+        using (var context = drawing.Open())
         {
-            if (IconCache.TryGetValue(processName, out MediaImageSource? cached))
-            {
-                return cached;
-            }
+            var baseColor = new SolidColorBrush(MediaColor.FromRgb(15, 29, 50));
+            var surface = new LinearGradientBrush(tint, MediaColor.FromRgb(
+                (byte)(tint.R * .62), (byte)(tint.G * .64), (byte)(tint.B * .83)), 75);
+            var text = new FormattedText(first, System.Globalization.CultureInfo.InvariantCulture,
+                System.Windows.FlowDirection.LeftToRight, new Typeface(new System.Windows.Media.FontFamily("Segoe UI"),
+                    FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 27, baseColor, 1);
+            context.DrawRoundedRectangle(surface, null, new Rect(0, 0, 44, 44), 12, 12);
+            context.DrawText(text, new System.Windows.Point((44 - text.Width) / 2, (43 - text.Height) / 2));
         }
-
-        MediaImageSource? source = ResolveExecutablePath(processName) is { } path
-            ? CreateIconSource(path)
-            : CreateGenericExecutableIconSource();
-
-        lock (IconCacheLock)
-        {
-            IconCache[processName] = source;
-        }
-
-        return source;
+        var image = new DrawingImage(drawing);
+        image.Freeze();
+        return image;
     }
 
     private static string? ResolveExecutablePath(string processName)
@@ -140,7 +134,13 @@ internal sealed record AppVisual(
 
         foreach (string root in roots)
         {
-            if (Registry.GetValue(root, "", null) is string value && IsExistingFile(value))
+            string? value;
+            try { value = Registry.GetValue(root, "", null) as string; }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+            {
+                continue;
+            }
+            if (value is not null && IsExistingFile(value))
             {
                 yield return value;
             }
@@ -196,7 +196,7 @@ internal sealed record AppVisual(
             yield break;
         }
 
-        foreach (string path in Directory.EnumerateFiles(root, "Discord.exe", SearchOption.AllDirectories)
+        foreach (string path in Directory.EnumerateDirectories(root, "app-*").Select(dir => Path.Combine(dir, "Discord.exe")).Where(File.Exists)
                      .OrderByDescending(File.GetLastWriteTimeUtc))
         {
             yield return path;
@@ -209,7 +209,8 @@ internal sealed record AppVisual(
                      .Select(path => Path.Combine(path, "Microsoft Visual Studio"))
                      .Where(Directory.Exists))
         {
-            foreach (string path in Directory.EnumerateFiles(root, "devenv.exe", SearchOption.AllDirectories)
+            foreach (string path in Directory.EnumerateDirectories(root).SelectMany(year => Directory.EnumerateDirectories(year))
+                         .Select(edition => Path.Combine(edition, "Common7", "IDE", "devenv.exe")).Where(File.Exists)
                          .OrderByDescending(File.GetLastWriteTimeUtc))
             {
                 yield return path;
@@ -217,36 +218,14 @@ internal sealed record AppVisual(
         }
     }
 
-    private static MediaImageSource? CreateIconSource(string executablePath)
-    {
-        return CreateShellIconSource(executablePath, useFileAttributes: false) ??
-            CreateAssociatedIconSource(executablePath) ??
-            CreateGenericExecutableIconSource();
-    }
-
-    private static MediaImageSource? CreateGenericExecutableIconSource() =>
-        CreateShellIconSource("application.exe", useFileAttributes: true);
-
-    private static MediaImageSource? CreateShellIconSource(string executablePath, bool useFileAttributes)
+    private static MediaImageSource? CreateShellIconSource(string executablePath)
     {
         nint iconHandle = 0;
         try
         {
             ShellFileInfo shellFileInfo = new();
-            uint flags = ShgfiIcon | ShgfiLargeIcon;
-            uint attributes = 0;
-            if (useFileAttributes)
-            {
-                flags |= ShgfiUseFileAttributes;
-                attributes = FileAttributeNormal;
-            }
-
-            nint result = SHGetFileInfo(
-                executablePath,
-                attributes,
-                ref shellFileInfo,
-                (uint)Marshal.SizeOf<ShellFileInfo>(),
-                flags);
+            nint result = SHGetFileInfo(executablePath, 0, ref shellFileInfo,
+                (uint)Marshal.SizeOf<ShellFileInfo>(), ShgfiIcon);
 
             iconHandle = shellFileInfo.IconHandle;
             if (result == 0 || iconHandle == 0)
@@ -336,19 +315,4 @@ internal sealed record AppVisual(
 
     private static bool IsExistingFile(string? path) =>
         !string.IsNullOrWhiteSpace(path) && File.Exists(path);
-
-    private static string GetInitial(string value) =>
-        string.IsNullOrWhiteSpace(value) ? "?" : value[0].ToString().ToUpperInvariant();
-
-    private static AppVisual Native(string fallbackText, MediaFontFamily fallbackFont, double fallbackFontSize, MediaImageSource? iconSource) =>
-        new(
-            fallbackText,
-            fallbackFont,
-            Brush(185, 196, 204),
-            new SolidColorBrush(Colors.Transparent),
-            fallbackFontSize,
-            iconSource);
-
-    private static SolidColorBrush Brush(byte r, byte g, byte b) =>
-        new(MediaColor.FromRgb(r, g, b));
 }

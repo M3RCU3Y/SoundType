@@ -10,6 +10,8 @@ import subprocess
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
+from bell_finishing import finish_bell
+from pack_art.manifest import preview_fields
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / '.external/catalog-expansion'
@@ -85,7 +87,7 @@ def pack(name, folder, title, author, sound_id, description, tags, start=0, end=
         ranges.append(f'{filename}: {a/RATE:.6f} to {b/RATE:.6f} seconds')
     metadata = dict(id=folder.lower(), name=title, author=author, version='1.0.0',
                     description=description, license='CC0 1.0; see SOURCE.txt.',
-                    previewImage='preview.png', tags=tags, groups={'normal': files},
+                    **preview_fields(target), tags=tags, groups={'normal': files},
                     keyOverrides={}, defaults=dict(volume=.7, pitchVariation=0, randomize=True))
     (target/'pack.json').write_text(json.dumps(metadata, indent=2)+'\n', encoding='utf-8')
     url = f'https://freesound.org/people/{author}/sounds/{sound_id}/'
@@ -103,16 +105,20 @@ def pack(name, folder, title, author, sound_id, description, tags, start=0, end=
 
 def bells():
     target = PACKS / 'SoundType-EnterDing'
-    specs = [(13, 'deskbell', 'Reception Bell', .24, 2.85, 9000),
-             (14, 'bikebell', 'Silver Cycle Bell', .055, 2.8, 10000),
-             (15, 'deskbell', 'Felt Desk Bell', .24, 1.9, 2200),
-             (16, 'bikebell', 'Soft Cycle Chime', .055, 1.65, 3200)]
-    for number, name, title, start, end, cutoff in specs:
-        x = decode(name)[int(start*RATE):int(end*RATE)]
+    # Use the desk bell take for both the full and filtered strikes.
+    desk = decode('deskbell')
+    for number, title, end, cutoff in [(13, 'Reception Bell', 2.85, 9000),
+                                       (15, 'Felt Desk Bell', 1.90, 2200)]:
+        x = desk[int(.24*RATE):int(end*RATE)]
         x = signal.sosfilt(signal.butter(2, cutoff, fs=RATE, output='sos'), x)
-        # A smooth exponential envelope preserves the strike while taming long rings.
-        x *= np.exp(-np.arange(len(x))/RATE * (1.1 if number < 15 else 4.0))
-        x = finish(x, peak=.6, tail=.15)
+        x *= np.exp(-np.arange(len(x))/RATE * (1.1 if number == 13 else 4.0))
+        original = np.round(finish(x, peak=.6, tail=.15) * 32767) / 32767
+        x = finish_bell(number, original)
+        write(target / f'enter/ding-{number:02}.wav', x)
+        print(title, len(x)/RATE, 'seconds')
+    # The old bicycle recording picked up nearby speech. Never reintroduce it.
+    for number, title in [(14, 'Silver Cycle Bell'), (16, 'Soft Cycle Chime')]:
+        x = finish_bell(number)
         write(target / f'enter/ding-{number:02}.wav', x)
         print(title, len(x)/RATE, 'seconds')
     path = target / 'pack.json'

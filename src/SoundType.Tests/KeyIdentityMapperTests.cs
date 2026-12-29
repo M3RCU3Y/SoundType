@@ -25,6 +25,25 @@ public sealed class KeyIdentityMapperTests
     }
 
     [Fact]
+    public void Every_visual_key_code_matches_its_Windows_virtual_key()
+    {
+        var mismatches = new List<string>();
+        foreach (var key in KeyIdentityMapper.CommonKeys)
+        {
+            Key physical = key.Code switch
+            {
+                "Backspace" => Key.Back,
+                "LeftWindows" => Key.LWin,
+                "RightWindows" => Key.RWin,
+                _ => Enum.Parse<Key>(key.Code)
+            };
+            var actual = KeyIdentityMapper.FromVirtualKey(KeyInterop.VirtualKeyFromKey(physical));
+            if (actual.Code != key.Code) mismatches.Add($"{key.Code} → {actual.Code}");
+        }
+        Assert.True(mismatches.Count == 0, string.Join(", ", mismatches));
+    }
+
+    [Fact]
     public void FromVirtualKey_maps_print_screen_to_soundtype_code()
     {
         int virtualKey = KeyInterop.VirtualKeyFromKey(Key.Snapshot);

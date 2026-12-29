@@ -1,0 +1,41 @@
+Hearth Desktop
+
+Original keyboard effects generated for SoundType with OpenAI Sound.
+The keyboard style is an interpretation. No physical model was sampled.
+Each sample was cut from a distinct passage of the takes listed below.
+Source WAV SHA-256
+1   3b526f5fd077188d6bc474188e7fc359c108597d8b8158238a6fe2dec243ee26
+
+The selected hits were converted to mono, equalized, trimmed, adjusted for
+pitch and level, and faded at the edges. Files are 44.1 kHz, 16-bit PCM.
+Special keys use hits chosen by ear for their sound.
+An extra 34 ms fade softens the tail of normal-release/key-07.wav.
+
+File                        ID  Start     End  Speed
+Times in milliseconds from the indicated take
+normal/key-01.wav           1     496     568  0.9600
+normal/key-02.wav           1     652     723  0.9600
+normal/key-03.wav           1    1619    1698  0.9600
+normal/key-04.wav           1    1787    1856  0.9600
+normal/key-05.wav           1    5092    5165  0.9600
+normal/key-06.wav           1    5261    5337  0.9600
+normal/key-07.wav           1    5403    5474  0.9600
+normal/key-08.wav           1    5598    5677  0.9600
+normal/key-09.wav           1    6028    6107  0.9600
+normal/key-10.wav           1    6190    6271  0.9600
+normal-release/key-01.wav   1     573     636  0.9120
+normal-release/key-02.wav   1     753     803  0.9600
+normal-release/key-03.wav   1    1713    1773  0.9600
+normal-release/key-04.wav   1    1878    1932  0.9600
+normal-release/key-05.wav   1    5187    5238  0.9600
+normal-release/key-06.wav   1    5357    5398  0.9600
+normal-release/key-07.wav   1    5499    5561  0.9600
+normal-release/key-08.wav   1    6124    6183  0.9600
+normal-release/key-09.wav   1    6287    6347  0.9600
+space/key-01.wav            1    7416    7497  0.8736
+space/key-02.wav            1    7647    7727  0.8832
+backspace/key-01.wav        1    2538    2610  0.8928
+tab/key-01.wav              1    6678    6747  0.9600
+enter/key-01.wav            1    4748    4848  0.7488
+
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.

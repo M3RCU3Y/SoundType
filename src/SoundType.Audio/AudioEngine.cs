@@ -28,10 +28,13 @@ public sealed class AudioEngine : IAsyncDisposable
     private readonly StereoOutputMeterSampleProvider _outputMeter;
     private IAudioOutputDevice? _output;
     private long _lastOutputFailureTimestamp;
-    private EqSettings _eq = CreateEqSnapshot(new EqSettings());
-    private PanSettings _pan = CreatePanSnapshot(new PanSettings());
+    private EqSettings _eq = new EqSettings().Copy();
+    private PanSettings _pan = new();
     private double _eqOutputTrim = 1.0;
     private LoadedSoundPack? _activePack;
+    private SoundPackMetadata? _foregroundRulePack;
+    private long _ruleGeneration;
+    private Task _ruleLoad = Task.CompletedTask;
     private volatile bool _disposed;
 
     public AudioEngine()
@@ -72,20 +75,22 @@ public sealed class AudioEngine : IAsyncDisposable
     public SampleVariationMode SampleVariationMode { get; set; } = SampleVariationMode.Natural;
     public double SampleVariationAmount { get; set; } = 0.6;
     public StereoOutputLevel OutputLevel => _outputMeter.Level;
+    public StereoOutputLevel TakeOutputPeak() => _outputMeter.TakeOutputPeak();
+
     public EqSettings Eq
     {
-        get => CreateEqSnapshot(_eq);
+        get => _eq.Copy();
         set
         {
-            _eq = CreateEqSnapshot(value);
+            _eq = value.Copy();
             _eqOutputTrim = ResolveEqOutputTrim(_eq);
         }
     }
 
     public PanSettings Pan
     {
-        get => CreatePanSnapshot(_pan);
-        set => _pan = CreatePanSnapshot(value);
+        get => _pan.Copy();
+        set => _pan = value.Copy();
     }
 
     public int MaxCachedPacks { get; init; } = DefaultMaxCachedPacks;
@@ -154,6 +159,54 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Reserve a cache slot for the app that currently has focus. The caller supplies the
+    /// loader so decoding happens off the keyboard hook, without changing the default pack.
+    /// </summary>
+    public Task PrepareRulePackAsync(SoundPackMetadata? pack, Func<SoundPackMetadata, LoadedSoundPack> load)
+    {
+        lock (_packLock)
+        {
+            if (_disposed) return Task.CompletedTask;
+            if (ReferenceEquals(pack, _foregroundRulePack)) return _ruleLoad;
+
+            _foregroundRulePack = pack;
+            long generation = ++_ruleGeneration;
+            PruneCachedPacks();
+            if (pack is null || _packs.ContainsKey(pack.Id))
+                return _ruleLoad = Task.CompletedTask;
+
+            return _ruleLoad = Task.Run(() =>
+            {
+                LoadedSoundPack loaded = load(pack);
+                lock (_packLock)
+                {
+                    // A late result from a previous window or an old copy of a replaced
+                    // pack must not evict a preview or overwrite newer audio of the same ID.
+                    if (_disposed || generation != _ruleGeneration || _packs.ContainsKey(pack.Id)) return;
+                    LoadPack(loaded, makeActive: false);
+                }
+            });
+        }
+    }
+
+    /// <summary>Forget decoded audio after replacing a pack in place. Playing voices can finish.</summary>
+    public void InvalidatePack(string packId)
+    {
+        lock (_packLock)
+        {
+            if (string.Equals(_foregroundRulePack?.Id, packId, StringComparison.OrdinalIgnoreCase))
+            {
+                _foregroundRulePack = null;
+                ++_ruleGeneration;
+                _ruleLoad = Task.CompletedTask;
+            }
+            if (string.Equals(_activePack?.Metadata.Id, packId, StringComparison.OrdinalIgnoreCase))
+                _activePack = null;
+            RemoveCachedPack(packId);
+        }
+    }
+
     public bool TryPlay(PlaybackRequest request)
     {
         if (_disposed || request.PreviewCancellation.IsCancellationRequested)
@@ -210,19 +263,20 @@ public sealed class AudioEngine : IAsyncDisposable
 
         LoadedSoundSample sample = request.UsePackSampleSelection
             ? SelectLegacySample(pack.Metadata, request.SoundGroup, samples)
-            : SelectSample(pack.Metadata, request.SoundGroup, samples, request.Key);
+            : SelectSample(pack.Metadata, request.SoundGroup, samples, request.Key, request.PreviewMix);
         if (sample.DecodedSamples.Length == 0)
         {
             return false;
         }
 
         bool bypassSoundShaping = request.BypassSoundShaping;
-        EqSettings eq = _eq;
-        PanSettings panSettings = _pan;
-        double eqOutputTrim = bypassSoundShaping ? 1.0 : _eqOutputTrim;
+        SoundMix? mix = request.PreviewMix;
+        EqSettings eq = mix?.Eq ?? _eq;
+        PanSettings panSettings = mix?.Pan ?? _pan;
+        double eqOutputTrim = bypassSoundShaping ? 1.0 : mix is null ? _eqOutputTrim : ResolveEqOutputTrim(eq);
         double masterVolume = MasterVolume;
-        double pitchVariation = bypassSoundShaping ? 0.0 : PitchVariation;
-        (double humanGain, double humanSpeed) = bypassSoundShaping ? (1.0, 1.0) : ResolveHumanizing();
+        double pitchVariation = bypassSoundShaping ? 0.0 : mix?.PitchVariation ?? PitchVariation;
+        (double humanGain, double humanSpeed) = bypassSoundShaping ? (1.0, 1.0) : ResolveHumanizing(mix);
 
         double pitchFactor = bypassSoundShaping
             ? 1.0
@@ -319,40 +373,43 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
-    private LoadedSoundSample SelectSample(
+    internal LoadedSoundSample SelectSample(
         SoundPackMetadata metadata,
         string group,
         IReadOnlyList<LoadedSoundSample> samples,
-        KeyIdentity? key)
+        KeyIdentity? key,
+        SoundMix? mix = null)
     {
+        SampleVariationMode mode = mix?.VariationMode ?? SampleVariationMode;
+        double amount = Math.Clamp(mix?.VariationAmount ?? SampleVariationAmount, 0, 1);
         if (samples.Count == 1)
         {
             return samples[0];
         }
 
-        if (SampleVariationMode == SampleVariationMode.Legacy)
+        if (mode == SampleVariationMode.Legacy)
         {
             return SelectLegacySample(metadata, group, samples);
         }
 
         string groupKey = $"{metadata.Id}:{group}";
         bool isRealKey = key is not null && !key.Code.Equals("Preview", StringComparison.OrdinalIgnoreCase);
-        if (!isRealKey && SampleVariationMode == SampleVariationMode.Consistent)
+        if (!isRealKey && mode == SampleVariationMode.Consistent)
         {
             return samples[0];
         }
 
-        if (isRealKey && SampleVariationMode is SampleVariationMode.Consistent or SampleVariationMode.Natural)
+        if (isRealKey && mode is SampleVariationMode.Consistent or SampleVariationMode.Natural)
         {
             // Like a real keyboard, each key has its own voice: the same key always maps to the
             // same sample and different keys spread across the pack, so typing never falls into
             // a rotating loop. Natural occasionally borrows another sample so repeats stay alive.
             int home = (int)(StableHash($"{groupKey}:{key!.Code}") % (uint)samples.Count);
-            if (SampleVariationMode == SampleVariationMode.Natural)
+            if (mode == SampleVariationMode.Natural)
             {
                 lock (_random)
                 {
-                    if (_random.NextDouble() < Math.Clamp(SampleVariationAmount, 0.0, 1.0) * MaxBorrowChance)
+                    if (_random.NextDouble() < amount * MaxBorrowChance)
                     {
                         home = (home + 1 + _random.Next(samples.Count - 1)) % samples.Count;
                     }
@@ -363,7 +420,7 @@ public sealed class AudioEngine : IAsyncDisposable
         }
 
         // Random mode (and previews, which have no real key): any sample, never the same twice in a row.
-        int poolSize = isRealKey ? ResolveRandomPoolSize(samples.Count) : samples.Count;
+        int poolSize = isRealKey ? ResolveRandomPoolSize(samples.Count, amount) : samples.Count;
         lock (_random)
         {
             int selected = _random.Next(poolSize);
@@ -400,14 +457,14 @@ public sealed class AudioEngine : IAsyncDisposable
     /// Per-keystroke dynamics for Natural and Random modes: a small loudness change and a tuning
     /// shift far below audible pitch-shifting, so repeated keys never sound machine-identical.
     /// </summary>
-    private (double Gain, double Speed) ResolveHumanizing()
+    private (double Gain, double Speed) ResolveHumanizing(SoundMix? mix)
     {
-        if (SampleVariationMode is not (SampleVariationMode.Natural or SampleVariationMode.Random))
+        if ((mix?.VariationMode ?? SampleVariationMode) is not (SampleVariationMode.Natural or SampleVariationMode.Random))
         {
             return (1.0, 1.0);
         }
 
-        double amount = Math.Clamp(SampleVariationAmount, 0.0, 1.0);
+        double amount = Math.Clamp(mix?.VariationAmount ?? SampleVariationAmount, 0.0, 1.0);
         if (amount <= 0)
         {
             return (1.0, 1.0);
@@ -440,9 +497,8 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
-    private int ResolveRandomPoolSize(int sampleCount)
+    private static int ResolveRandomPoolSize(int sampleCount, double amount)
     {
-        double amount = Math.Clamp(SampleVariationAmount, 0.0, 1.0);
         return Math.Clamp(Math.Max(2, (int)Math.Ceiling(sampleCount * Math.Max(0.25, amount))), 1, sampleCount);
     }
 
@@ -460,60 +516,26 @@ public sealed class AudioEngine : IAsyncDisposable
         }
     }
 
-    private static EqSettings CreateEqSnapshot(EqSettings? settings)
-    {
-        settings ??= new EqSettings();
-        EqSettings snapshot = new()
-        {
-            Enabled = settings.Enabled,
-            BassGainDb = settings.BassGainDb,
-            MidGainDb = settings.MidGainDb,
-            TrebleGainDb = settings.TrebleGainDb,
-            BandGainsDb = settings.BandGainsDb?.ToList() ?? [],
-            PresetName = settings.PresetName
-        };
-        snapshot.Normalize();
-        return snapshot;
-    }
-
-    private static PanSettings CreatePanSnapshot(PanSettings? settings)
-    {
-        settings ??= new PanSettings();
-        PanSettings snapshot = new()
-        {
-            Enabled = settings.Enabled,
-            Mode = settings.Mode,
-            Strength = settings.Strength
-        };
-        snapshot.Normalize();
-        return snapshot;
-    }
-
     private static bool HasAudibleEq(EqSettings eq) =>
         eq.Enabled && eq.BandGainsDb.Any(gain => Math.Abs(gain) > 0.001);
 
     private static double ResolveEqOutputTrim(EqSettings eq)
     {
-        if (!eq.Enabled)
-        {
-            return 1.0;
-        }
-
+        if (!eq.Enabled) return 1.0;
         double maxGain = eq.BandGainsDb.DefaultIfEmpty(0).Max();
-        return maxGain <= 0 ? 1.0 : Math.Clamp(1.0 - maxGain / 48.0, 0.65, 1.0);
+        double headroom = maxGain <= 0 ? 1.0 : Math.Clamp(1.0 - maxGain / 48.0, 0.65, 1.0);
+        return headroom * Math.Pow(10.0, eq.PreampDb / 20.0);
     }
 
     private double ResolvePan(PanSettings panSettings, KeyIdentity key)
     {
-        if (!panSettings.Enabled || panSettings.Strength <= 0)
-        {
-            return 0;
-        }
+        if (!panSettings.Enabled) return 0;
+        if (panSettings.Strength <= 0) return panSettings.Balance;
 
         double pan = panSettings.Mode == PanMode.Random
             ? NextRandomPan()
             : KeyboardPanResolver.Resolve(key);
-        return Math.Clamp(pan * panSettings.Strength, -1.0, 1.0);
+        return Math.Clamp(panSettings.Balance + pan * panSettings.Strength, -1.0, 1.0);
     }
 
     private double NextRandomPan()
@@ -550,6 +572,7 @@ public sealed class AudioEngine : IAsyncDisposable
             string? oldestPackId = _packLastUsedTicks
                 .Where(entry =>
                     !entry.Key.Equals(activePackId, StringComparison.OrdinalIgnoreCase) &&
+                    !entry.Key.Equals(_foregroundRulePack?.Id, StringComparison.OrdinalIgnoreCase) &&
                     !IsSystemPack(entry.Key))
                 .OrderBy(entry => entry.Value)
                 .Select(entry => entry.Key)
@@ -560,9 +583,7 @@ public sealed class AudioEngine : IAsyncDisposable
                 return;
             }
 
-            _packs.Remove(oldestPackId);
-            _packLastUsedTicks.Remove(oldestPackId);
-            RemoveRoundRobinEntries(oldestPackId);
+            RemoveCachedPack(oldestPackId);
         }
     }
 
@@ -570,8 +591,10 @@ public sealed class AudioEngine : IAsyncDisposable
         _packs.TryGetValue(soundPackId, out LoadedSoundPack? pack) &&
         pack.Metadata.Tags.Any(tag => tag.Equals("system", StringComparison.OrdinalIgnoreCase));
 
-    private void RemoveRoundRobinEntries(string soundPackId)
+    private void RemoveCachedPack(string soundPackId)
     {
+        _packs.Remove(soundPackId);
+        _packLastUsedTicks.Remove(soundPackId);
         string prefix = $"{soundPackId}:";
         lock (_roundRobin)
         {

@@ -11,14 +11,19 @@ The tools folder holds developer utilities for sound packs and release packaging
 | `publish-portable.ps1` | Builds the Windows x64 portable output into `artifacts` |
 | `curate-recorded-packs.py` | Rebuilds the September 2026 CC0 keyboard/typewriter additions and four bell overlays; requires NumPy, SciPy, ffmpeg and the named source previews |
 | `curate-distinct-packs.py` | Rebuilds the 2026-10-02 distinct-switch packs, rejecting repeated keystrokes; requires NumPy, SciPy, ffmpeg and the cached sources it lists |
-| `audit-pack-duplicates.py` | Flags identical files, the same recording reused across or within packs, and packs that sound alike; exits non-zero on cross-pack duplicates. Run before adding packs |
+| `audit-pack-duplicates.py` | Flags identical files, the same recording reused across or within packs, and packs that sound alike; fails on missing samples, cross-pack matches at 0.92 or higher, and within-pack copies at 0.99 or higher. Other similar sounds are advisory. Run before adding packs |
+| `bell_finishing.py --out-dir <folder>` | Rebuilds the revised Enter effects using NumPy, the v1.1.0 source WAVs from Git and synthesized shell resonances |
+| `pack_audio.py` | Shared 44.1 kHz mono decoder for the two catalog audits. Reads PCM16 WAVs directly and delegates other formats to ffmpeg |
 | `audit-pack-quality.py` | Measures samples as played and flags clipping, clicks, late attacks, crackle, noise and level outliers |
-| `draw-pack-icons.py` | Draws procedural `preview.png` icons for packs without artwork; requires Pillow |
+| `draw-app-icon.ps1` | Regenerates the Windows ICO and all sizes of the WPF keycap logo |
+| `pack_art/render.py` | Renders the 50 original Blender miniatures. See [Pack artwork](../docs/PACK_ARTWORK.md) |
+| `draw-pack-icons.py` | Legacy Pillow fallback for packs without palette-managed artwork |
 
 ## Console Tools
 
 | Tool | Purpose |
 | --- | --- |
+| [SoundType.ReleaseVerifier](SoundType.ReleaseVerifier/README.md) | Exercises local staging, file comparison, handoff, rollback and upgrade |
 | `SoundType.PackValidator` | Validates folder packs, `.zip`, or `.soundpack` archives |
 | `SoundType.MechvibesImporter` | Converts compatible Mechvibes folder packs into SoundType folder packs |
 

@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Capacitive buckling-spring keys of an IBM Electric Typewriter Model 85, powered off.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#64232F",
+  "previewAccent": "#FF9793",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

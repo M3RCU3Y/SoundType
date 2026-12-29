@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Weighty, close-miked type-bar hits from an old office typewriter.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#174534",
+  "previewAccent": "#BDFFC5",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

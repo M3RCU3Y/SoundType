@@ -1,0 +1,40 @@
+Midnight Marble
+
+Original keyboard effects generated for SoundType with OpenAI Sound.
+The keyboard style is an interpretation. No physical model was sampled.
+Each sample was cut from a distinct passage of the takes listed below.
+Source WAV SHA-256
+1   3347d6351a1408e64bc63f07eb16ce43c5f078b8210b0b95369b41c621b2a7b1
+
+The selected hits were converted to mono, equalized, trimmed, adjusted for
+pitch and level, and faded at the edges. Files are 44.1 kHz, 16-bit PCM.
+Special keys use hits chosen by ear for their sound.
+An extra 34 ms fade softens the tail of normal-release/key-06.wav.
+
+File                        ID  Start     End  Speed
+Times in milliseconds from the indicated take
+normal/key-01.wav           1     243     302  0.7600
+normal/key-02.wav           1     517     573  0.7600
+normal/key-03.wav           1     754     815  0.7600
+normal/key-04.wav           1    1530    1586  0.7600
+normal/key-05.wav           1    5610    5667  0.7600
+normal/key-06.wav           1    1841    1898  0.7372
+normal/key-07.wav           1    3714    3769  0.7600
+normal/key-08.wav           1    4335    4393  0.7600
+normal/key-09.wav           1    4635    4701  0.7600
+normal/key-10.wav           1    4734    4799  0.7600
+normal/key-11.wav           1    5525    5581  0.7600
+normal/key-12.wav           1    5943    5993  0.8132
+normal-release/key-01.wav   1     340     396  0.7600
+normal-release/key-02.wav   1     613     673  0.6840
+normal-release/key-03.wav   1     864     923  0.7600
+normal-release/key-04.wav   1    1649    1699  0.7600
+normal-release/key-05.wav   1    4217    4276  0.7600
+normal-release/key-06.wav   1    5059    5113  0.7600
+space/key-01.wav            1    3147    3228  0.6232
+space/key-02.wav            1    3344    3410  0.6384
+backspace/key-01.wav        1    8124    8193  0.7296
+tab/key-01.wav              1    7000    7054  0.7600
+enter/key-01.wav            1    5998    6074  0.6840
+
+Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.

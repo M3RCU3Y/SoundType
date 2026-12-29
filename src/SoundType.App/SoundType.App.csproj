@@ -9,6 +9,8 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\tools\Install-SoundTypeUpdate.ps1" LogicalName="SoundType.InstallUpdate.ps1" />
     <Resource Include="Assets\SoundTypeLogo.png" />
+    <Resource Include="Assets\AfterHours.png;Assets\DeepFocus.png;Assets\PressRoom.png" />
+    <Resource Include="Assets\Switch.png;Assets\Keyboard.png;Assets\Typewriter.png" />
     <Resource Include="Assets\SoundType.ico" />
     <None Update="Assets\SoundType.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -20,7 +22,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SoundType</AssemblyName>
     <Product>SoundType</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>SoundType</Authors>
     <Description>Local-only Windows keyboard sound studio.</Description>
     <Copyright>Copyright 2026 SoundType</Copyright>

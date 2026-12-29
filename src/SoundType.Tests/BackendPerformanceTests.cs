@@ -48,6 +48,27 @@ public sealed class BackendPerformanceTests
     }
 
     [Fact]
+    public async Task FlushAndDisposeWaitForAnAlreadyRunningSave()
+    {
+        TaskCompletionSource started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource finish = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        DebouncedAsyncAction action = new(TimeSpan.Zero, _ =>
+        {
+            started.SetResult();
+            return finish.Task;
+        });
+        action.Schedule();
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var flush = action.FlushAsync();
+        var dispose = action.DisposeAsync().AsTask();
+        Assert.False(flush.IsCompleted);
+        Assert.False(dispose.IsCompleted);
+        finish.SetResult();
+        await Task.WhenAll(flush, dispose).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Throws<ObjectDisposedException>(action.Schedule);
+    }
+
+    [Fact]
     public void RuntimePlaybackProfile_IsSnapshotOfSettings()
     {
         AppSettings settings = new();

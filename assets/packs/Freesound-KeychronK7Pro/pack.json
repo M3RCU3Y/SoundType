@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Short, tight low-profile Gateron Brown taps from a Keychron K7 Pro.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#6B2635",
+  "previewAccent": "#FF7586",
   "previewImage": "preview.png",
   "tags": [
     "switch",

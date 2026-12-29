@@ -39,7 +39,7 @@ public sealed class RuleEngine
             return PlaybackDecision.Skip($"{currentProcessName ?? "Current app"} is not enabled-only.");
         }
 
-        string group = ResolveGroup(key, activePack);
+        string group = profile.ResolveGroup(key, activePack);
         double volumeMultiplier = ResolveVolumeMultiplier(appRule);
         string? soundPackId = ResolveSoundPackId(appRule);
         return PlaybackDecision.Play(group, volumeMultiplier, soundPackId);
@@ -80,6 +80,13 @@ public sealed class RuleEngine
         };
 
         return HasGroup(pack, preferred) ? preferred : "normal";
+    }
+
+    public static string? ResolveReleaseGroup(SoundPackMetadata? pack, string group)
+    {
+        string release = $"{group}-release";
+        if (HasGroup(pack, release)) return release;
+        return HasGroup(pack, "normal-release") ? "normal-release" : null;
     }
 
     private static bool HasGroup(SoundPackMetadata? pack, string group) =>

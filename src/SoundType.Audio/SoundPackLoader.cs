@@ -118,21 +118,34 @@ public sealed class SoundPackLoader
             throw new InvalidOperationException(string.Join(Environment.NewLine, validation.Errors));
         }
 
+        // Enter bells, for example, belong to normal, enter and a named ding group.
+        // Keep every group entry but decode and normalize its backing file only once.
+        Dictionary<string, LoadedSoundSample> byPath = new(StringComparer.OrdinalIgnoreCase);
         Dictionary<string, IReadOnlyList<LoadedSoundSample>> samples = new(StringComparer.OrdinalIgnoreCase);
         foreach ((string group, List<string> files) in metadata.Groups)
         {
-            samples[group] = files
-                .Select(path => LoadSample(metadata.FolderPath, path))
-                .ToList();
+            List<LoadedSoundSample> entries = new(files.Count);
+            foreach (string relativePath in files)
+            {
+                string path = Path.GetFullPath(Path.Combine(metadata.FolderPath, relativePath));
+                if (!byPath.TryGetValue(path, out LoadedSoundSample? sample))
+                {
+                    sample = LoadSample(path, relativePath);
+                    byPath.Add(path, sample);
+                }
+
+                entries.Add(sample);
+            }
+
+            samples[group] = entries;
         }
 
-        SoundPackAudioProcessor.NormalizePackSamples(samples.Values.SelectMany(groupSamples => groupSamples));
+        SoundPackAudioProcessor.NormalizePackSamples(byPath.Values);
         return new LoadedSoundPack(metadata, samples);
     }
 
-    private static LoadedSoundSample LoadSample(string folderPath, string relativePath)
+    private static LoadedSoundSample LoadSample(string absolutePath, string relativePath)
     {
-        string absolutePath = Path.Combine(folderPath, relativePath);
         SoundSampleFormat format = GetSampleFormat(relativePath);
         byte[] data = File.ReadAllBytes(absolutePath);
         float[] decoded = SoundPackAudioProcessor.DecodeToPlaybackFormat(format, data);

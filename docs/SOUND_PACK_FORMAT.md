@@ -10,11 +10,15 @@ A SoundType sound pack is a folder with a `pack.json` file and WAV or MP3 assets
 ## Optional
 
 - `enter`, `space`, `backspace`, and `tab` groups
-- Preview image
+- A local PNG or JPEG preview and an optional pair of lighting colors
 - Tags for library grouping, such as `switch`, `typewriter`, `clicky`, or `thock`
 - Key overrides
 - Default volume
 - Random sample selection and pitch variation
+
+### Cover lighting
+
+Set `previewImage` to an image inside the pack folder. For a cover with a colored backdrop, supply a square transparent PNG plus `previewBackground` and `previewAccent` in `#RRGGBB` format. The Library draws the background and lights around the subject, and Typing Lab uses the accent for key highlights. The bundled covers are 512 × 512 pixels. Leave the colors out for a conventional photo or an existing full-bleed cover.
 
 ## Example
 
@@ -27,6 +31,8 @@ A SoundType sound pack is a folder with a `pack.json` file and WAV or MP3 assets
   "description": "Soft vintage typewriter sounds with a warm enter ding.",
   "license": "Personal use",
   "previewImage": "preview.png",
+  "previewBackground": "#213E52",
+  "previewAccent": "#96DFFF",
   "tags": [ "typewriter", "vintage" ],
   "groups": {
     "normal": [

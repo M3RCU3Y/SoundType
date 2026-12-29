@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Snappy portable-typewriter strikes from a Brother machine.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#344B75",
+  "previewAccent": "#A2DCFF",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

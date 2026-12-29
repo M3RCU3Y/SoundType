@@ -17,19 +17,12 @@ Exits non-zero when any sample fails.
 """
 import argparse
 import json
-import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
 
-RATE = 44100
-
-
-def decode(path):
-    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'f32le', '-ac', '1',
-                          '-ar', str(RATE), '-'], capture_output=True, check=True).stdout
-    return np.frombuffer(out, dtype='<f4').astype(np.float64)
+from pack_audio import RATE, read_audio
 
 
 def as_played(x):
@@ -110,7 +103,7 @@ def main():
         meta = json.loads((pack_dir / 'pack.json').read_text(encoding='utf-8-sig'))
         system = 'system' in [t.lower() for t in meta.get('tags', [])]
         files = sorted({f for group in meta['groups'].values() for f in group})
-        stats = {f: measure(as_played(decode(pack_dir / f))) for f in files}
+        stats = {f: measure(as_played(read_audio(pack_dir / f))) for f in files}
         normal = [stats[f]['rms_db'] for f in meta['groups']['normal'] if 'rms_db' in stats[f]]
         median = float(np.median(normal)) if normal else 0
         for f, m in stats.items():

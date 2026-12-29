@@ -7,6 +7,44 @@ namespace SoundType.Tests;
 public sealed class AudioProcessingTests
 {
     [Fact]
+    public async Task PreviewMixShapesOnlyItsOwnAudioAndRespectsBypass()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory)
+        {
+            MasterVolume = 0.5, SampleVariationMode = SampleVariationMode.Consistent
+        };
+        engine.LoadPack(CreateLoadedPack("test", Enumerable.Repeat(0.2f, 256).ToArray()));
+        float[] Render(SoundMix? preview)
+        {
+            Assert.True(engine.TryPlay(new PlaybackRequest
+            {
+                Key = new KeyIdentity("F", "F", KeyCategory.Character),
+                SoundGroup = "normal", PreviewMix = preview
+            }));
+            return ReadOutput(factory.CreatedDevices.Single().Provider, 1024);
+        }
+
+        SoundMix mix = new() { VariationMode = SampleVariationMode.Consistent };
+        mix.Eq.PreampDb = -6;
+        float[] flat = Render(null);
+        Assert.True(flat.Max() > 0);
+        Assert.Equal(flat, Render(mix));
+        mix.Eq.Enabled = true;
+        Assert.InRange(Render(mix).Max() / flat.Max(), 0.49f, 0.51f);
+        mix.Pan.Enabled = true;
+        mix.Pan.Balance = 1;
+        float[] right = Render(mix);
+        Assert.True(right.Where((_, i) => i % 2 == 1).Max() > 0);
+        Assert.True(right.Where((_, i) => i % 2 == 0).Max() < 0.001);
+        Assert.Equal(flat, Render(null));
+
+        engine.Eq = mix.Eq;
+        engine.Pan = mix.Pan;
+        Assert.Equal(right, Render(null));
+    }
+
+    [Fact]
     public async Task AudioEngine_ExplicitMissingPackDoesNotPlayPreviousPack()
     {
         FakeAudioOutputDeviceFactory factory = new();
@@ -22,6 +60,90 @@ public sealed class AudioProcessingTests
         Assert.All(ReadOutput(factory.CreatedDevices.Single().Provider, 64), value => Assert.Equal(0f, value));
         Assert.True(engine.Preview());
         Assert.Contains(ReadOutput(factory.CreatedDevices.Single().Provider, 64), value => value != 0f);
+    }
+
+    [Fact]
+    public async Task ForegroundRuleSurvivesLibraryDemosAndActivePackChanges()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory);
+        engine.LoadPack(CreateLoadedPack("default"));
+        engine.LoadPack(CreateLoadedPack("bell", tags: ["system"]), makeActive: false);
+        var routed = CreateLoadedPack("notepad", [0.45f, -0.45f]);
+        await engine.PrepareRulePackAsync(routed.Metadata, _ => routed);
+        engine.LoadPack(CreateLoadedPack("new-default"));
+        foreach (string id in new[] { "preview-A", "preview-B", "preview-C" })
+        {
+            engine.LoadPack(CreateLoadedPack(id), makeActive: false);
+            Assert.True(engine.TryGetLoadedPack(id, out _));
+        }
+
+        Assert.Equal(4, engine.LoadedPackCount);
+        Assert.True(engine.TryGetLoadedPack("bell", out _));
+        Assert.True(engine.TryGetLoadedPack("new-default", out _));
+        Assert.True(engine.TryPlay(new PlaybackRequest
+        {
+            SoundPackId = "notepad", SoundGroup = "normal",
+            Key = new KeyIdentity("A", "A", KeyCategory.Character)
+        }));
+        Assert.Contains(ReadOutput(factory.CreatedDevices.Single().Provider, 64), sample => sample > 0.15f);
+
+        await engine.PrepareRulePackAsync(null, _ => throw new InvalidOperationException());
+        engine.LoadPack(CreateLoadedPack("preview-D"), makeActive: false);
+        engine.LoadPack(CreateLoadedPack("preview-E"), makeActive: false);
+        Assert.False(engine.TryGetLoadedPack("notepad", out _));
+        Assert.True(engine.TryGetLoadedPack("new-default", out _));
+    }
+
+    [Fact]
+    public async Task ForegroundRuleChangesRejectStaleLoadsAndSharePendingWork()
+    {
+        await using AudioEngine engine = new(new FakeAudioOutputDeviceFactory());
+        engine.LoadPack(CreateLoadedPack("default"));
+        var first = CreateLoadedPack("first");
+        var second = CreateLoadedPack("second");
+        TaskCompletionSource<bool> started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        using ManualResetEventSlim release = new();
+        Task delayed = engine.PrepareRulePackAsync(first.Metadata, _ =>
+        {
+            started.TrySetResult(true);
+            if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
+            return first;
+        });
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Same(delayed, engine.PrepareRulePackAsync(first.Metadata, _ => throw new InvalidOperationException()));
+            await engine.PrepareRulePackAsync(second.Metadata, _ => second);
+            Assert.True(engine.TryGetLoadedPack(second.Metadata.Id, out var current));
+            Assert.Same(second, current);
+        }
+        finally
+        {
+            release.Set();
+            await delayed;
+        }
+        Assert.False(engine.TryGetLoadedPack(first.Metadata.Id, out _));
+        Assert.True(engine.TryGetLoadedPack(second.Metadata.Id, out _));
+    }
+
+    [Fact]
+    public async Task ReplacingAnActiveRulePackDiscardsOldSamplesAndKeepsNewRoutePinned()
+    {
+        await using AudioEngine engine = new(new FakeAudioOutputDeviceFactory()) { MaxCachedPacks = 3 };
+        var oldPack = CreateLoadedPack("routed");
+        var replacement = CreateLoadedPack("routed", [0.3f, 0.3f]);
+        engine.LoadPack(oldPack);
+        await engine.PrepareRulePackAsync(oldPack.Metadata, _ => throw new InvalidOperationException());
+        engine.InvalidatePack("ROUTED");
+        Assert.False(engine.SetActivePack("routed"));
+        Assert.False(engine.Preview());
+        await engine.PrepareRulePackAsync(replacement.Metadata, _ => replacement);
+        engine.LoadPack(CreateLoadedPack("other"));
+        engine.LoadPack(CreateLoadedPack("preview-A"), makeActive: false);
+        engine.LoadPack(CreateLoadedPack("preview-B"), makeActive: false);
+        Assert.True(engine.TryGetLoadedPack("routed", out var loaded));
+        Assert.Same(replacement, loaded);
     }
 
     [Fact]
@@ -206,6 +328,74 @@ public sealed class AudioProcessingTests
 
         Assert.Equal(0.0f, meter.Level.Left);
         Assert.Equal(0.0f, meter.Level.Right);
+    }
+
+    [Fact]
+    public void OutputPeakHoldsSeparateStereoAttacksThroughSilenceUntilConsumed()
+    {
+        ArraySampleProvider source = new([-0.8f, 0.1f, 0.2f, -0.7f, 0, 0, 0.1f, 0.3f], channels: 2);
+        StereoOutputMeterSampleProvider meter = new(source);
+        float[] buffer = new float[4];
+
+        Assert.Equal(default, meter.TakeOutputPeak());
+        for (int i = 0; i < 3; i++) Assert.Equal(2, meter.Read(buffer, 1, 2));
+        Assert.Equal(default, meter.Level);
+        Assert.Equal(new StereoOutputLevel(0.8f, 0.7f), meter.TakeOutputPeak());
+        Assert.Equal(default, meter.TakeOutputPeak());
+
+        Assert.Equal(2, meter.Read(buffer, 1, 2));
+        var next = new StereoOutputLevel(0.1f, 0.3f);
+        Assert.Equal(next, meter.TakeOutputPeak());
+        Assert.Equal(next, meter.Level);
+        Assert.Equal(default, meter.TakeOutputPeak());
+    }
+
+    [Fact]
+    public void OutputPeakMirrorsMonoAndSurvivesEndOfStream()
+    {
+        StereoOutputMeterSampleProvider meter = new(new ArraySampleProvider([-0.6f, 0.1f], channels: 1));
+        float[] buffer = new float[2];
+        Assert.Equal(2, meter.Read(buffer, 0, buffer.Length));
+        Assert.Equal(0, meter.Read(buffer, 0, buffer.Length));
+        Assert.Equal(default, meter.Level);
+        Assert.Equal(new StereoOutputLevel(0.6f, 0.6f), meter.TakeOutputPeak());
+        Assert.Equal(default, meter.TakeOutputPeak());
+    }
+
+    [Fact]
+    public async Task AudioEngineExposesTheTransientEvenIfTheLastOutputBufferWasSilent()
+    {
+        FakeAudioOutputDeviceFactory factory = new();
+        await using AudioEngine engine = new(factory) { SampleVariationMode = SampleVariationMode.Consistent };
+        engine.LoadPack(CreateLoadedPack("brief", [-0.8f, 0.4f]));
+        var output = factory.CreatedDevices.Single().Provider;
+        Assert.True(engine.Preview());
+        ReadOutput(output, 64);
+        var transient = engine.OutputLevel;
+        Assert.True(transient.Left > transient.Right && transient.Right > 0);
+        ReadOutput(output, 64);
+        Assert.Equal(default, engine.OutputLevel);
+        Assert.Equal(transient, engine.TakeOutputPeak());
+        Assert.Equal(default, engine.TakeOutputPeak());
+    }
+
+    [Fact]
+    public void MeterReadsAndPollsAllocateNoManagedMemoryAfterWarmup()
+    {
+        StereoOutputMeterSampleProvider meter = new(new ArraySampleProvider(
+            Enumerable.Repeat(0.25f, 2050).ToArray(), channels: 2));
+        float[] buffer = new float[2];
+        meter.Read(buffer, 0, 2);
+        meter.TakeOutputPeak();
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1024; i++)
+        {
+            meter.Read(buffer, 0, 2);
+            meter.TakeOutputPeak();
+        }
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(0L, allocated);
     }
 
     [Fact]
@@ -1015,13 +1205,8 @@ public sealed class AudioProcessingTests
         IReadOnlyList<LoadedSoundSample> samples,
         string keyCode = "A")
     {
-        System.Reflection.MethodInfo? method = typeof(AudioEngine).GetMethod(
-            "SelectSample",
-            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-
-        Assert.NotNull(method);
         KeyIdentity key = new(keyCode, keyCode, KeyCategory.Character);
-        return Assert.IsType<LoadedSoundSample>(method.Invoke(engine, [metadata, group, samples, key]));
+        return engine.SelectSample(metadata, group, samples, key);
     }
 
     private static string FindRepositoryRoot()

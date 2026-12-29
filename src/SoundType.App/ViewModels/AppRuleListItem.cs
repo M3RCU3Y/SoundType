@@ -1,35 +1,34 @@
+using System.ComponentModel;
 using System.Windows.Media;
 using SoundType.Core.Models;
 using MediaBrush = System.Windows.Media.Brush;
 using MediaColor = System.Windows.Media.Color;
-using MediaFontFamily = System.Windows.Media.FontFamily;
 using MediaImageSource = System.Windows.Media.ImageSource;
 
 namespace SoundType.App.ViewModels;
 
-internal sealed class AppRuleListItem(AppRule rule, IReadOnlyDictionary<string, SoundPackMetadata> packsById)
+internal sealed class AppRuleListItem(AppRule rule, IReadOnlyDictionary<string, SoundPackMetadata> packsById, MediaImageSource? packImage) : INotifyPropertyChanged
 {
-    private readonly AppVisual _visual = AppVisual.ForProcess(rule.ProcessName);
-
     public AppRule Rule { get; } = rule;
+    public MediaImageSource ProcessIconSource { get; } = AppVisual.ForProcess(rule.ProcessName);
     public string ProcessName => Rule.ProcessName;
-    public string ProcessInitial => string.IsNullOrWhiteSpace(Rule.ProcessName)
-        ? "?"
-        : Rule.ProcessName.Trim()[0].ToString().ToUpperInvariant();
-    public string ProcessIconText => _visual.IconText;
-    public MediaFontFamily ProcessIconFont => _visual.IconFontFamily;
-    public MediaBrush ProcessIconForeground => _visual.IconForeground;
-    public MediaBrush ProcessIconBackground => _visual.IconBackground;
-    public double ProcessIconFontSize => _visual.IconFontSize;
-    public MediaImageSource? ProcessIconSource => _visual.IconSource;
-    public string ModeLabel => Rule.Mode switch
+    public MediaImageSource? PackImage { get; } = packImage;
+    public static string Label(AppRuleMode mode) => mode switch
     {
-        AppRuleMode.Default => "Default",
-        AppRuleMode.Disabled => "Disabled",
-        AppRuleMode.EnabledOnly => "Enabled Only",
-        AppRuleMode.UseSpecificPack => "Use Specific Pack",
-        _ => Rule.Mode.ToString()
+        AppRuleMode.Default => "Use active pack",
+        AppRuleMode.Disabled => "Mute app",
+        AppRuleMode.EnabledOnly => "Only listed apps",
+        AppRuleMode.UseSpecificPack => "Choose pack",
+        _ => mode.ToString()
     };
+    public static string Status(AppRuleMode mode) => mode switch
+    {
+        AppRuleMode.UseSpecificPack => "Custom pack",
+        AppRuleMode.Default => "Library",
+        AppRuleMode.Disabled => "Muted",
+        _ => Label(mode)
+    };
+    public string ModeLabel => Status(Rule.Mode);
     public MediaBrush ModeBrush => new SolidColorBrush(Rule.Mode == AppRuleMode.Disabled
         ? MediaColor.FromRgb(240, 109, 119)
         : Rule.Mode == AppRuleMode.UseSpecificPack
@@ -42,7 +41,7 @@ internal sealed class AppRuleListItem(AppRule rule, IReadOnlyDictionary<string, 
         {
             if (string.IsNullOrWhiteSpace(Rule.SoundPackId))
             {
-                return Rule.Mode == AppRuleMode.Disabled ? "--" : "(Default)";
+                return Rule.Mode == AppRuleMode.Disabled ? "—" : Rule.Mode == AppRuleMode.UseSpecificPack ? "Unavailable" : "Active pack";
             }
 
             return packsById.TryGetValue(Rule.SoundPackId, out SoundPackMetadata? pack)
@@ -52,17 +51,16 @@ internal sealed class AppRuleListItem(AppRule rule, IReadOnlyDictionary<string, 
     }
 
     public int VolumePercent => (int)Math.Round(Math.Clamp(Rule.VolumeOverride ?? 1.0, 0.0, 1.5) * 100);
-    public string VolumeText => $"{VolumePercent}%";
-    public string LastSeenText => ProcessName.ToLowerInvariant() switch
+    public string VolumeText => Rule.Mode == AppRuleMode.Disabled ? "Muted" : $"{VolumePercent}%";
+    public string LastSeenText { get; private set; } = "—";
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public void SetLastSeen(string label)
     {
-        "discord.exe" => "2m ago",
-        "chrome.exe" => "5m ago",
-        "obs64.exe" => "12m ago",
-        "spotify.exe" => "18m ago",
-        "explorer.exe" => "1h ago",
-        _ => "Now"
-    };
-    public bool IsEnabled => Rule.Mode != AppRuleMode.Disabled;
+        if (LastSeenText == label) return;
+        LastSeenText = label;
+        PropertyChanged?.Invoke(this, new(nameof(LastSeenText)));
+    }
 
     public override string ToString()
     {

@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "CC0 typewriter actions with typing, carriage, paper, and bell gestures trimmed into key-ready hits.",
   "license": "CC0 1.0. Source: Freesound sound 697389 by Gate13.",
+  "previewBackground": "#254C78",
+  "previewAccent": "#78DEFF",
   "previewImage": "preview.png",
   "tags": [
     "typewriter",

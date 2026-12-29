@@ -13,6 +13,7 @@ import sys
 
 import numpy as np
 from scipy import signal
+from pack_art.manifest import preview_fields
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,7 +97,7 @@ def make_pack(folder, title, author, description, tags, filename, page, individu
     metadata = dict(id=folder.lower(), name=title, author=author,
                     version='1.0.1' if folder == 'BigSoundBank-RaspberryPi' else '1.0.0',
                     description=description, license='CC0 1.0; see SOURCE.txt.',
-                    previewImage='preview.png', tags=tags, groups=groups,
+                    **preview_fields(target), tags=tags, groups=groups,
                     keyOverrides={'Space': 'space', 'Enter': 'enter'} if 'space' in groups else {},
                     defaults=dict(volume=.7, pitchVariation=0, randomize=True))
     (target / 'pack.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
@@ -105,7 +106,7 @@ def make_pack(folder, title, author, description, tags, filename, page, individu
         + ('Raspberry Pi voicing: second-order 4.5 kHz low-pass to emphasize the rounded plastic key body; original pitch and timing retained.\n'
            if folder == 'BigSoundBank-RaspberryPi' else '')
         + 'No pitch-shifted duplicates. Unidentified special keys use normal fallback.\n'
-        + 'Artwork: generated with built-in image_gen; see docs/PACK_ARTWORK.md and docs/OCTOBER_ARTWORK_PROMPTS.json.\n\n'
+        + 'Artwork rendered from the original Blender models in tools/pack_art. See docs/PACK_ARTWORK.md.\n\n'
         + '\n'.join(excerpts) + '\n', encoding='utf-8')
     # Artwork is committed separately; rebuilding audio must preserve preview.png.
     print(title, {group: len(files) for group, files in groups.items()})
@@ -128,7 +129,8 @@ def hermes_overlay():
         for i in range(int(np.argmax(levels)) + 1, len(levels)):
             gains[i] = min(1, levels[i - 1] * gains[i - 1] * 1.04 / max(levels[i], 1e-10))
         x *= np.interp(np.arange(len(x)), np.arange(len(levels)) * hop + hop / 2, gains)
-    c.write(target / 'enter/ding-20.wav', c.finish(x, peak=.55, tail=.15))
+    original = np.round(c.finish(x, peak=.55, tail=.15) * 32767) / 32767
+    c.write(target / 'enter/ding-20.wav', c.finish_bell(20, original))
     # Preserve compact group formatting used by existing release checks.
     path = target / 'pack.json'
     text = path.read_text(encoding='utf-8')

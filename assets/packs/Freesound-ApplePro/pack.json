@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Light, hollow taps from a translucent Apple Pro keyboard.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#18516B",
+  "previewAccent": "#C4F9FF",
   "previewImage": "preview.png",
   "tags": [
     "keyboard",

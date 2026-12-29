@@ -38,7 +38,7 @@ for number,name,title,author,sound_id,duration,cutoff in [
             gains[j]=min(1,allowed/max(levels[j],1e-10))
         x*=np.interp(np.arange(len(x)),np.arange(len(levels))*hop+hop/2,gains)
     x=c.finish(x,peak=.48,tail=.18)
-    c.write(target/f'enter/ding-{number:02}.wav',x)
+    c.write(target/f'enter/ding-{number:02}.wav', c.finish_bell(number, np.round(x * 32767) / 32767))
     notes.append(f'{title} (ding-{number:02}): https://freesound.org/people/{author}/sounds/{sound_id}/\nCC0 1.0; HQ MP3 preview, retrieved 2026-09-07. SHA256 {hashlib.sha256((c.CACHE/(name+".mp3")).read_bytes()).hexdigest()}\nSource excerpt {start/c.RATE:.6f}–{(start+len(x))/c.RATE:.6f}s. Mono PCM16 44100 Hz, 90 Hz high-pass, {cutoff} Hz low-pass, exponential decay, edge fades and peak headroom.\n')
     print(title, start/c.RATE, len(x)/c.RATE)
 p=target/'pack.json';s=p.read_text()

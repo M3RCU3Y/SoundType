@@ -1,0 +1,7 @@
+Source: KeyboardSounds Pro desktop/bundled-profiles/opera-gx (MIT).
+Upstream license is preserved in LICENSE.
+
+Version 1.0.1 retains the first of each set of almost identical ticks.
+Aligned at 48 kHz, 4real.wav and 7real.wav match 1real.wav, 5real.wav and
+10real.wav match 2real.wav, and 6real.wav matches 3real.wav (normalized
+cross-correlation above 0.99 in each case). Retained files are unchanged.

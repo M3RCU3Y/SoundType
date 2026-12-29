@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Heavy, ringing buckling-spring clacks from a Unicomp Model M-style board.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#244A49",
+  "previewAccent": "#7BFFD1",
   "previewImage": "preview.png",
   "tags": [
     "switch",

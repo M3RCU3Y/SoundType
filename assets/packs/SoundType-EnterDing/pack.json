@@ -2,9 +2,9 @@
   "id": "soundtype-enter-ding",
   "name": "SoundType Enter Ding",
   "author": "SoundType",
-  "version": "1.5.0",
-  "description": "Hidden Enter ding options with processed CC0 typewriter line bells, warm desk bells, lower deep-bell coloring, and monotonic natural fades for the optional Enter ding overlay setting.",
-  "license": "Processed CC0 source recordings. See SOURCE.txt and THIRD_PARTY_NOTICES.md.",
+  "version": "1.6.1",
+  "description": "Optional Enter sounds including carriage bells, desk bells, glass and a soft porcelain tap.",
+  "license": "Dings 01-20 use CC0 recordings and modeled resonances. Dings 21-24 are original SoundType effects generated with OpenAI Sound. See SOURCE.txt, SOUNDTYPE_BELLS_SOURCE.txt and THIRD_PARTY_NOTICES.md.",
   "tags": [
     "hidden",
     "system",
@@ -32,7 +32,11 @@
       "enter/ding-17.wav",
       "enter/ding-18.wav",
       "enter/ding-19.wav",
-      "enter/ding-20.wav"
+      "enter/ding-20.wav",
+      "enter/ding-21.wav",
+      "enter/ding-22.wav",
+      "enter/ding-23.wav",
+      "enter/ding-24.wav"
     ],
     "enter": [
       "enter/ding-01.wav",
@@ -54,7 +58,11 @@
       "enter/ding-17.wav",
       "enter/ding-18.wav",
       "enter/ding-19.wav",
-      "enter/ding-20.wav"
+      "enter/ding-20.wav",
+      "enter/ding-21.wav",
+      "enter/ding-22.wav",
+      "enter/ding-23.wav",
+      "enter/ding-24.wav"
     ],
     "ding-01": [ "enter/ding-01.wav" ],
     "ding-02": [ "enter/ding-02.wav" ],
@@ -75,7 +83,11 @@
     "ding-17": [ "enter/ding-17.wav" ],
     "ding-18": [ "enter/ding-18.wav" ],
     "ding-19": [ "enter/ding-19.wav" ],
-    "ding-20": [ "enter/ding-20.wav" ]
+    "ding-20": [ "enter/ding-20.wav" ],
+    "ding-21": [ "enter/ding-21.wav" ],
+    "ding-22": [ "enter/ding-22.wav" ],
+    "ding-23": [ "enter/ding-23.wav" ],
+    "ding-24": [ "enter/ding-24.wav" ]
   },
   "keyOverrides": {
     "Enter": "enter"

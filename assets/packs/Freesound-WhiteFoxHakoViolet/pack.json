@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Smooth, muted tactile strokes from a WhiteFox with Hako Violet switches.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#592982",
+  "previewAccent": "#DF9EFF",
   "previewImage": "preview.png",
   "tags": [
     "switch",

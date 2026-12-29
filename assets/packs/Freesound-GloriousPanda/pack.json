@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Sharp, punchy tactile bumps from Glorious Panda switches.",
   "license": "CC0 1.0; see SOURCE.txt.",
+  "previewBackground": "#703C4B",
+  "previewAccent": "#FF8844",
   "previewImage": "preview.png",
   "tags": [
     "switch",
